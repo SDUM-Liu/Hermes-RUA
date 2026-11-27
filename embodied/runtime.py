@@ -44,6 +44,14 @@ class Runtime:
 
     def progress(self, action_id):
         with self.lock:
+            if action_id not in self.actions:
+                import json
+                with self.store.connect() as db:
+                    row = db.execute("select kind,payload,episode from events where kind in ('intent','receipt') and json_extract(payload,'$.id')=? order by seq desc limit 1",(action_id,)).fetchone()
+                if not row: raise KeyError(action_id)
+                saved = dict(json.loads(row[1]),episode=row[2])
+                if row[0] == "intent": saved["status"] = "unknown_after_restart"
+                return saved
             a = self.actions[action_id]
             if a["status"] == "pending":
                 try:

@@ -15,6 +15,8 @@ def capture(runtime, episode, camera):
         tmp.write_bytes(data)
         tmp.replace(path)
     provenance = dict(camera=camera,stamp=stamp,digest=digest,mime=mime,source=runtime.backend.name)
+    if hasattr(runtime.backend,"frame_info"):
+        provenance.update(runtime.backend.frame_info(camera,data))
     event = runtime.store.record(episode,"observation",**provenance)
     return dict(ref=event,**provenance)
 

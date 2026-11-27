@@ -46,6 +46,17 @@ class Device:
             from .ros_camera import read
         return read(self.config, camera)
 
+    def frame_info(self, role, data):
+        import struct
+        if data[:8] != bytes.fromhex("89504e470d0a1a0a"):
+            raise ValueError("expected a lossless PNG")
+        width,height = struct.unpack(">II",data[16:24])
+        cfg = json.loads(self.config.read_text())
+        serial = cfg["serials"][role]
+        calibration = json.loads((self.config.parent/cfg["calibration"]).read_text()).get(role,{})
+        return dict(serial=serial,width=width,height=height,resized=False,lossless=True,available=True,
+                    calibration=calibration if calibration.get("serial")==serial and calibration.get("image_size")==[width,height] else None)
+
     def close(self):
         if self.child and self.child.poll() is None:
             self.child.stdin.close()

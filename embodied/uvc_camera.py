@@ -11,7 +11,7 @@ def read(config,role):
     import os
     args = [os.path.expanduser(options["rgb_python"]),__file__,role,options["serials"][role]]
     frame = json.loads(subprocess.check_output(args,timeout=8))
-    return base64.b64decode(frame["data"],validate=True),"image/jpeg",frame["stamp"]
+    return base64.b64decode(frame["data"],validate=True),"image/png",frame["stamp"]
 
 
 if __name__ == "__main__":
@@ -26,15 +26,21 @@ if __name__ == "__main__":
     else:
         from uvc_identity import color_node
         node = color_node(serial)
-    with av.open(str(node),format="v4l2",options={"video_size":"640x480","framerate":"30"},timeout=(3,2)) as capture:
-        for frame in capture.decode(video=0):
+    options = {"video_size":"640x480","framerate":"30"}
+    if role != "top":
+        options["input_format"] = "yuyv422"
+    with av.open(str(node),format="v4l2",options=options,timeout=(3,2)) as capture:
+        frames = (frame for packet in capture.demux(video=0)
+                  if packet.size and (role == "top" or packet.size >= 640*480*2)
+                  for frame in packet.decode())
+        for frame in frames:
             if not frame.pts or not frame.time_base: continue
             t = float(frame.pts * frame.time_base)
             wall = time.time()
             if abs(t-wall) > 5:
                 t += wall-time.monotonic()
             if abs(wall-t)>5: continue
-            ok,jpg = cv2.imencode(".jpg",frame.to_ndarray(format="bgr24"))
+            ok,jpg = cv2.imencode(".png",frame.to_ndarray(format="bgr24"))
             if not ok: continue
             print(json.dumps(dict(stamp=t,data=base64.b64encode(jpg).decode())))
             break

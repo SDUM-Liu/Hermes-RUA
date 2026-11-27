@@ -8,7 +8,7 @@ from uuid import uuid4
 class Store:
     def __init__(self, home):
         self.home = Path(home)
-        self.home.mkdir(parents=True, exist_ok=True)
+        self.home.mkdir(mode=0o700, parents=True, exist_ok=True)
         with self.connect() as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
@@ -37,10 +37,10 @@ class Store:
             db.execute("insert into episodes values(?,?,?)", (episode, session, goal))
         return episode
 
-    def record(self, episode, kind, **payload):
+    def record(self, episode, event_kind, **payload):
         with self.connect() as db:
             return db.execute("insert into events(episode,stamp,kind,payload) values(?,?,?,?)",
-                              (episode, time.time(), kind, json.dumps(payload, allow_nan=False))).lastrowid
+                              (episode, time.time(), event_kind, json.dumps(payload, allow_nan=False))).lastrowid
 
     def recent(self, episode, limit=20):
         with self.connect() as db:

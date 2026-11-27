@@ -41,6 +41,19 @@ class Tools:
         self.add("progress","Poll action by ID for feedback or a terminal receipt.",fields(action_id=TEXT),runtime.progress)
         self.add("observe","Capture a selected RGB view and return its reference.",fields(episode=TEXT,camera=CAM),
                  lambda **kw:capture(runtime,**kw))
+        from .views import capture_views
+        self.add("observe_views","Capture selected RGB sources concurrently with their calibration references.",
+                 fields(episode=TEXT,cameras={"type":"array","items":CAM,"minItems":1,"maxItems":3,"uniqueItems":True}),
+                 lambda **kw:capture_views(runtime,**kw))
+        def judgment(episode,refs,assessment):
+            for ref in refs:
+                observation(s,episode,ref)
+            return s.record(episode,"model_judgment",refs=refs,assessment=assessment)
+        self.add("judge","Record a model assessment citing existing source frames.",
+                 fields(episode=TEXT,refs={"type":"array","items":INT,"minItems":1},assessment=TEXT),judgment)
+        self.add("model_result","Store the model's proposed outcome and rationale.",
+                 fields(episode=TEXT,outcome={"enum":["success","failure","unknown"]},reason=TEXT),
+                 lambda episode,**kw:s.record(episode,"model_result",**kw))
         self.add("frame","Resolve and verify a referenced frame for on-demand image analysis.",
                  fields(episode=TEXT,ref=INT),lambda **kw:observation(s,**kw))
         self.add("compare","Resolve two same-camera source images in time order.",fields(episode=TEXT,earlier=INT,later=INT),self.compare)
@@ -77,5 +90,6 @@ class Tools:
             except Exception:
                 if result["ok"]:
                     raise
-        Draft202012Validator(OUTPUT).validate(result)
+        from .results import result_schema
+        Draft202012Validator(result_schema(name)).validate(result)
         return result

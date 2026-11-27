@@ -73,5 +73,6 @@
     "top": "AY23B5200TB",
     "left_wrist": "214423023127",
     "right_wrist": "832513020122"
-  }
+  },
+  "calibration": "cameras.json"
 }

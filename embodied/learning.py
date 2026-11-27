@@ -15,6 +15,7 @@ class Learning:
             CREATE TABLE IF NOT EXISTS revisions(name TEXT, rev INTEGER, body TEXT, origin TEXT, tested INTEGER DEFAULT 0, verified INTEGER DEFAULT 0, PRIMARY KEY(name,rev));
             CREATE TABLE IF NOT EXISTS trials(episode TEXT PRIMARY KEY REFERENCES episodes, name TEXT, rev INTEGER, start_seq INTEGER, FOREIGN KEY(name,rev) REFERENCES revisions(name,rev));
             CREATE TABLE IF NOT EXISTS evaluations(episode TEXT PRIMARY KEY REFERENCES trials, outcome TEXT, refs TEXT, reviewer TEXT, explanation TEXT);
+            CREATE TABLE IF NOT EXISTS activations(seq INTEGER PRIMARY KEY,name TEXT,rev INTEGER,stamp TEXT DEFAULT CURRENT_TIMESTAMP);
             CREATE TABLE IF NOT EXISTS active(name TEXT PRIMARY KEY, rev INTEGER, FOREIGN KEY(name,rev) REFERENCES revisions(name,rev));
             """)
 
@@ -91,6 +92,7 @@ class Learning:
             db.execute("begin immediate")
             row = db.execute("select verified from revisions where name=? and rev=?",(name,rev)).fetchone()
             if row != (1,): raise ValueError("revision has no independent physical success")
+            db.execute("insert into activations(name,rev) values(?,?)",(name,rev))
             db.execute("insert or replace into active values(?,?)",(name,rev))
         return self.load(name,rev)
 

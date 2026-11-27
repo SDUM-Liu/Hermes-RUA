@@ -1,0 +1,20 @@
+"""JSON Schema of tool return envelopes, independent of provider tool-call schemas."""
+from .tools import fields,TEXT
+
+OBJECT = {"type":"object"}
+ARRAY = {"type":"array"}
+IDS = {"type":"integer","minimum":1}
+SHAPES = {}
+for kind,names in [
+    (TEXT,"episode acquire"),
+    (IDS,"plan judge model_result remember skill_revise"),
+    (ARRAY,"resume events compare recall skills"),
+    (OBJECT,"release stop state move grip progress observe observe_views frame project triangulate depth skill_load skill_evaluate skill_bind skill_activate"),
+]:
+    for name in names.split():
+        SHAPES["embodied_"+name] = kind
+
+
+def result_schema(name):
+    return {"oneOf":[fields(ok={"const":True},result=SHAPES.get(name,{})),
+                     fields(ok={"const":False},code=TEXT,message=TEXT)]}

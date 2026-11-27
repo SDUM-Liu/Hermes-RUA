@@ -1,0 +1,203 @@
+{
+  "top": {
+    "serial": "AY23B5200TB",
+    "image_size": [
+      640,
+      480
+    ],
+    "camera_matrix": [
+      [
+        457.9411551035843,
+        0.0,
+        320.0
+      ],
+      [
+        0.0,
+        457.9411551035843,
+        240.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_model": "plumb_bob",
+    "distortion_coefficients": [
+      0.06460480323959542,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "right_base_projection": {
+      "arm_interface": "right_piper",
+      "rvec": [
+        1.9235917567999716,
+        1.7794654681546027,
+        -0.6449305270694895
+      ],
+      "tvec_m": [
+        0.037194658843877654,
+        -0.17135273516816923,
+        0.8313032460430667
+      ],
+      "table_height_m": -0.007976072416033791,
+      "table_height_method": "median of right-arm fingertip touch Z",
+      "touch_tool_z_offset_m": 0.145,
+      "touch_count": 9,
+      "touch_z_span_mm": 14.075953504810334,
+      "leave_one_out_rms_mm": 5.434259710493145,
+      "intrinsics_rms_px": 0.29676548413280723,
+      "source": {
+        "project": "operator_console:8765",
+        "file": "../real_robot_demos/top_calib.json",
+        "measured_at": "2026-11-10 20:27:18"
+      }
+    }
+  },
+  "left_wrist": {
+    "serial": "214423023127",
+    "image_size": [
+      640,
+      480
+    ],
+    "camera_matrix": [
+      [
+        608.3191528,
+        0.0,
+        319.416687
+      ],
+      [
+        0.0,
+        607.1601563,
+        252.820816
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_model": "inverse_brown_conrady",
+    "distortion_coefficients": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intrinsics_source": {
+      "kind": "D435 factory RGB 640x480 YUYV",
+      "factory_serial": "213622077612",
+      "read_back_date": "2026-11-21"
+    },
+    "historical_hand_eye": {
+      "arm": "left",
+      "T_sdk_ee_from_optical": [
+        [
+          0.16986280963915734,
+          0.91174142558555,
+          0.373997591934387,
+          -0.0742056139260771
+        ],
+        [
+          -0.9853626095972732,
+          0.16268082744047796,
+          0.0509458142631288,
+          -0.007913106497766123
+        ],
+        [
+          -0.014392828392750606,
+          -0.3771770423216534,
+          0.9260293328163783,
+          0.03883051589556845
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_spread_mm_mean": 22.318344607707175,
+      "rotation_spread_deg_mean": 2.083163934431001,
+      "source": {
+        "file": "../calibration_20260923/left_handeye.json",
+        "measured_at": "2026-09-23"
+      }
+    }
+  },
+  "right_wrist": {
+    "serial": "832513020122",
+    "image_size": [
+      640,
+      480
+    ],
+    "camera_matrix": [
+      [
+        613.6846313,
+        0.0,
+        315.6192017
+      ],
+      [
+        0.0,
+        614.1287842,
+        252.7859955
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_model": "inverse_brown_conrady",
+    "distortion_coefficients": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "intrinsics_source": {
+      "kind": "D435 factory RGB 640x480 YUYV",
+      "factory_serial": "831612073038",
+      "read_back_date": "2026-11-21"
+    },
+    "historical_hand_eye": {
+      "arm": "right",
+      "T_sdk_ee_from_optical": [
+        [
+          -0.08065825155930506,
+          0.9350468151319548,
+          0.34522702670414407,
+          -0.07234392726451552
+        ],
+        [
+          -0.9967192840011746,
+          -0.07333523888572602,
+          -0.034243417436923274,
+          0.020290286433847147
+        ],
+        [
+          -0.006701891940471799,
+          -0.34685644905228646,
+          0.9378942842321072,
+          0.04105274846583977
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation_spread_mm_mean": 13.540949716555561,
+      "rotation_spread_deg_mean": 1.2878962749265326,
+      "source": {
+        "file": "../calibration_20260923/right_handeye.json",
+        "measured_at": "2026-09-23"
+      }
+    }
+  }
+}
