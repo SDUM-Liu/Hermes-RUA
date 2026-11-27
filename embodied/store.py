@@ -29,6 +29,7 @@ class Store:
                     yield db
             finally:
                 db.close()
+
         return transaction()
 
     def begin(self, session, goal):
@@ -39,15 +40,33 @@ class Store:
 
     def record(self, episode, event_kind, **payload):
         with self.connect() as db:
-            return db.execute("insert into events(episode,stamp,kind,payload) values(?,?,?,?)",
-                              (episode, time.time(), event_kind, json.dumps(payload, allow_nan=False))).lastrowid
+            return db.execute(
+                "insert into events(episode,stamp,kind,payload) values(?,?,?,?)",
+                (
+                    episode,
+                    time.time(),
+                    event_kind,
+                    json.dumps(payload, allow_nan=False),
+                ),
+            ).lastrowid
 
     def recent(self, episode, limit=20):
         with self.connect() as db:
-            rows = db.execute("select seq,stamp,kind,payload from events where episode=? order by seq desc limit ?",
-                              (episode, min(100,max(1,limit)))).fetchall()
-        return [dict(seq=i, stamp=t, kind=k, payload=json.loads(p)) for i,t,k,p in reversed(rows)]
+            rows = db.execute(
+                "select seq,stamp,kind,payload from events where episode=? order by seq desc limit ?",
+                (episode, min(100, max(1, limit))),
+            ).fetchall()
+        return [
+            dict(seq=i, stamp=t, kind=k, payload=json.loads(p))
+            for i, t, k, p in reversed(rows)
+        ]
 
     def sessions(self, session):
         with self.connect() as db:
-            return [dict(id=i, goal=g) for i,g in db.execute("select id,goal from episodes where session=? order by rowid desc limit 50", (session,))]
+            return [
+                dict(id=i, goal=g)
+                for i, g in db.execute(
+                    "select id,goal from episodes where session=? order by rowid desc limit 50",
+                    (session,),
+                )
+            ]

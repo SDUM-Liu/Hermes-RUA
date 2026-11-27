@@ -1,0 +1,33 @@
+[
+  {
+    "id": "pour-20261025",
+    "skill": "review-pour-flow",
+    "goal": "Assess flow, cutoff and new spills",
+    "files": {
+      "runs/pour_retry_20261025/left_wrist_tilt111.jpg": "68beb02ef86a49375628d0143c64d1c4b915d88d4f9523fad5d83a2e154b951a",
+      "runs/pour_retry_20261025/left_wrist_flow_cutoff.jpg": "a2d7fe94995e3a1022e6960b355a3ef10ad77dc5654d0ecb664c004d5f0fd8b0",
+      "runs/pour_retry_20261025/left_wrist_final_confirmed.jpg": "5e07c25caca64e2d32346388972f66a77e7aa2aa4ec5b61ec8a4644d0d365bdd",
+      "runs/pour_retry_20261025/onsite_confirmation.json": "3fa26e9da1c00fcc08cb6b6a0f2518b057ba6a8e83dba8fc930e28dbac4589f0",
+      "runs/pour_retry_20261025/acceptance.md": "519cde83d8b64bec5dbd227717ff5e5db3f4857320b950f74ab3104c673b5f78"
+    },
+    "memories": {
+      "semantic": "倒水重试：左腕帧记录水流入杯，现场用户确认本次没有新增洒水。未测量倒水量。",
+      "failure": "前一次倒水有少量洒水。旧水迹是否擦净未知。"
+    }
+  },
+  {
+    "id": "placement-20261103",
+    "skill": "review-retained-placement",
+    "goal": "Review shuttle retention after gripper withdrawal",
+    "files": {
+      "runs/task_20261102_113811_6b9cf221/final_review.json": "1997e33304f97f0166562fa17c1dd26dbe9f6fb8e204a0a91ad12298f29c4117",
+      "runs/task_20261102_113811_6b9cf221/final_observation/top.png": "f8a37faeecac76952d4034db5f3e867d4050445f9a6d45b8810fbc9665f8ac67",
+      "runs/task_20261102_113811_6b9cf221/final_observation/left_wrist.png": "daa648aad15936cc484533ed4fdc4c3dc718f61e4704927e5b9f1ce53304fe5c",
+      "runs/task_20261102_113811_6b9cf221/final_observation/right_wrist.png": "f517c670ced04f2b823ac8f9a59934912e6e4add5bb7a806e7041f7e0dbc8975"
+    },
+    "memories": {
+      "semantic": "羽毛球入筒：历史视觉复核记录张爪、退离后球留筒内且筒独立站立。",
+      "failure": "第一次浅夹短提未带起；采集视频没有覆盖完整拾球阶段。"
+    }
+  }
+]

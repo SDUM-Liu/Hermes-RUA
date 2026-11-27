@@ -1,11 +1,10 @@
 from hashlib import sha256
 import json
-from pathlib import Path
 from uuid import uuid4
 
 
 def capture(runtime, episode, camera):
-    data,mime,stamp = runtime.backend.image(camera)
+    data, mime, stamp = runtime.backend.image(camera)
     digest = sha256(data).hexdigest()
     directory = runtime.store.home / "frames"
     directory.mkdir(exist_ok=True)
@@ -14,20 +13,29 @@ def capture(runtime, episode, camera):
         tmp = directory / uuid4().hex
         tmp.write_bytes(data)
         tmp.replace(path)
-    provenance = dict(camera=camera,stamp=stamp,digest=digest,mime=mime,source=runtime.backend.name)
-    if hasattr(runtime.backend,"frame_info"):
-        provenance.update(runtime.backend.frame_info(camera,data))
-    event = runtime.store.record(episode,"observation",**provenance)
-    return dict(ref=event,**provenance)
+    provenance = dict(
+        camera=camera,
+        stamp=stamp,
+        digest=digest,
+        mime=mime,
+        source=runtime.backend.name,
+    )
+    if hasattr(runtime.backend, "frame_info"):
+        provenance.update(runtime.backend.frame_info(camera, data))
+    event = runtime.store.record(episode, "observation", **provenance)
+    return dict(ref=event, **provenance)
 
 
-def observation(store,episode,ref):
+def observation(store, episode, ref):
     with store.connect() as db:
-        record = db.execute("select payload from events where seq=? and episode=? and kind='observation'",(ref,episode)).fetchone()
+        record = db.execute(
+            "select payload from events where seq=? and episode=? and kind='observation'",
+            (ref, episode),
+        ).fetchone()
     if not record:
         raise ValueError("unknown observation in episode")
     item = json.loads(record[0])
     path = store.home / "frames" / item["digest"]
     if sha256(path.read_bytes()).hexdigest() != item["digest"]:
         raise ValueError("observation digest mismatch")
-    return dict(item,path=str(path.resolve()))
+    return dict(item, path=str(path.resolve()))

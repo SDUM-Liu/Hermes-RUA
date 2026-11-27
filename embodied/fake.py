@@ -3,8 +3,11 @@ import time
 
 class FakeBackend:
     name = "fake"
+
     def __init__(self):
-        self.arms = {arm: {"pose": [0.0]*6, "width_m": 0.0} for arm in ("left","right")}
+        self.arms = {
+            arm: {"pose": [0.0] * 6, "width_m": 0.0} for arm in ("left", "right")
+        }
         self.pending = {}
 
     def state(self, arm):
@@ -24,4 +27,8 @@ class FakeBackend:
         self.pending.pop(arm, None)
 
     def image(self, camera):
-        return b"P6\\n1 1\\n255\\n" + bytes([30,80,140]), "image/x-portable-pixmap", time.time()
+        return (
+            b"P6\\n1 1\\n255\\n" + bytes([30, 80, 140]),
+            "image/x-portable-pixmap",
+            time.time(),
+        )

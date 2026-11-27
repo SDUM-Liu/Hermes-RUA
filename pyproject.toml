@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "embodied-agent-framework"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["jsonschema>=4,<5"]
+dependencies = ["jsonschema==4.26.0", "cryptography==50.0.2"]
 
 [project.optional-dependencies]
-geometry = ["numpy", "scipy", "opencv-python-headless"]
+geometry = ["numpy==2.5.5", "scipy==1.18.1", "opencv-python-headless==5.1.0.95"]
 
 [project.scripts]
 embodied = "embodied.cli:main"

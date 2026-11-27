@@ -11,7 +11,7 @@ cd /mnt/data/geqingyu/workspace/embodied-agent-framework
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Both demos run the actual Hermes agent against a local model fixture. The second exercises model → tool registry → simulated arm → model. A configured model can run `embodied run --model MODEL --provider PROVIDER --session SESSION "task"`. Reusing the session restores its conversation. Desktop and gateway integration use the Hermes plugin entry point and the same Unix runtime.
+Both demos run the actual Hermes agent against a local model fixture. The second executes ten model-selected fixture calls through Hermes, including observation, simulated movement, gripper feedback and release. A configured model can run `embodied run --model MODEL --provider PROVIDER --session SESSION "task"`. Reusing the session restores its conversation. Desktop and gateway integration use the Hermes plugin entry point and the same Unix runtime.
 
 ## Documentation
 

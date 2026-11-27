@@ -14,3 +14,7 @@ export EMBODIED_DEVICE="$PWD/config/jszx2.json"
 ```
 
 In a second shell set the same variables and run the agent. Closing the foreground broker with Ctrl-C terminates pending requests using the runtime stop path. Gateway or desktop clients may use the installed Hermes plugin and the same socket. No broker service is installed at boot.
+
+## Recreate the environment
+
+Use uv 0.13.10 or a compatible newer version. On this workstation UV_BIN="$PWD/.upstream/uv/uv" selects the project-local installer. The upstream index was slow here. Setting UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple/ makes bootstrap export the complete upstream lock with MCP extras and validate package hashes at that index. Source code comes from the pinned official GitHub commit. Run scripts/bootstrap.sh from a new checkout. To restore the two digest-checked historical experiences on this server, run .venv/bin/python scripts/import_field_memory.py ../pika_ros/quickstart/astra_VLA .state.

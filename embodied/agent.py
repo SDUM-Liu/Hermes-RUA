@@ -1,11 +1,21 @@
 """Programmatic production entry point using the same engine and registry as Hermes CLI."""
+
 import argparse
 import os
-from pathlib import Path
 from uuid import uuid4
 
 
-def run(prompt,model,session,provider=None,base_url=None,api_mode=None,api_key=None,reasoning=None,tier=None):
+def run(
+    prompt,
+    model,
+    session,
+    provider=None,
+    base_url=None,
+    api_mode=None,
+    api_key=None,
+    reasoning=None,
+    tier=None,
+):
     from hermes_cli.runtime_provider import resolve_runtime_provider
     from hermes_state import SessionDB
     from run_agent import AIAgent
@@ -14,19 +24,33 @@ def run(prompt,model,session,provider=None,base_url=None,api_mode=None,api_key=N
 
     class AgentRegistry:
         register_tool = staticmethod(registry.register)
+
     register(AgentRegistry())
-    resolved = resolve_runtime_provider(requested=provider,target_model=model,explicit_base_url=base_url,
-                                        explicit_api_key=api_key)
+    resolved = resolve_runtime_provider(
+        requested=provider,
+        target_model=model,
+        explicit_base_url=base_url,
+        explicit_api_key=api_key,
+    )
     db = SessionDB()
     try:
         history = db.get_messages_as_conversation(session) or []
-        settings = {k:resolved[k] for k in ("provider","base_url","api_key","api_mode","credential_pool") if resolved.get(k)}
-        if api_mode: settings["api_mode"] = api_mode
-        if reasoning: settings["reasoning_config"] = {"effort":reasoning}
-        if tier: settings["service_tier"] = tier
-        agent = AIAgent(model=model,session_id=session,session_db=db,**settings)
+        settings = {
+            k: resolved[k]
+            for k in ("provider", "base_url", "api_key", "api_mode", "credential_pool")
+            if resolved.get(k)
+        }
+        if api_mode:
+            settings["api_mode"] = api_mode
+        if reasoning:
+            settings["reasoning_config"] = {"effort": reasoning}
+        if tier:
+            settings["service_tier"] = tier
+        agent = AIAgent(
+            model=model, session_id=session, session_db=db, quiet_mode=True, **settings
+        )
         try:
-            return agent.run_conversation(prompt,conversation_history=history)
+            return agent.run_conversation(prompt, conversation_history=history)
         finally:
             agent.close()
     finally:
@@ -36,15 +60,27 @@ def run(prompt,model,session,provider=None,base_url=None,api_mode=None,api_key=N
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("prompt")
-    p.add_argument("--model",default=os.getenv("EMBODIED_MODEL"),required=not os.getenv("EMBODIED_MODEL"))
+    p.add_argument(
+        "--model",
+        default=os.getenv("EMBODIED_MODEL"),
+        required=not os.getenv("EMBODIED_MODEL"),
+    )
     p.add_argument("--provider")
     p.add_argument("--base-url")
-    p.add_argument("--api-mode",choices=["chat_completions","codex_responses"])
-    p.add_argument("--session",default=uuid4().hex)
+    p.add_argument("--api-mode", choices=["chat_completions", "codex_responses"])
+    p.add_argument("--session", default=uuid4().hex)
     p.add_argument("--reasoning")
     p.add_argument("--tier")
     args = p.parse_args()
-    reply = run(args.prompt,args.model,args.session,args.provider,args.base_url,args.api_mode,
-                reasoning=args.reasoning,tier=args.tier)
+    reply = run(
+        args.prompt,
+        args.model,
+        args.session,
+        args.provider,
+        args.base_url,
+        args.api_mode,
+        reasoning=args.reasoning,
+        tier=args.tier,
+    )
     print(reply.get("final_response"))
-    print("session",args.session)
+    print("session", args.session)
