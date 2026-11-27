@@ -18,6 +18,12 @@ class Learning:
             CREATE TABLE IF NOT EXISTS active(name TEXT PRIMARY KEY, rev INTEGER, FOREIGN KEY(name,rev) REFERENCES revisions(name,rev));
             """)
 
+        from pathlib import Path
+        with self.store.connect() as db:
+            for doc in sorted((Path(__file__).parent / "skills").glob("*/SKILL.md")):
+                db.execute("insert or ignore into revisions(name,rev,body,origin) values(?,1,?,?)",
+                           (doc.parent.name,doc.read_text(),"local-source:"+doc.parent.name))
+
     def remember(self,episode,kind,body):
         with self.store.connect() as db:
             return db.execute("insert into memories(episode,kind,body) values(?,?,?)",(episode,kind,body)).lastrowid

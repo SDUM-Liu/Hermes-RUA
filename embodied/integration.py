@@ -25,8 +25,13 @@ def build(home,device_config=None):
 
 
 def register(ctx):
-    catalog = build(Path(os.environ.get("EMBODIED_HOME",".state")),os.environ.get("EMBODIED_DEVICE"))
+    home = Path(os.environ.get("EMBODIED_HOME",".state"))
+    catalog = build(home)
+    socket = os.environ.get("EMBODIED_SOCKET")
+    if os.environ.get("EMBODIED_DEVICE") and not socket:
+        socket = home / "runtime.sock"
+    from .broker import call
     for name,(schema,_) in catalog.entries.items():
         def handler(args, _name=name, **kwargs):
-            return json.dumps(catalog.call(_name,args),allow_nan=False)
+            return json.dumps(call(socket,_name,args) if socket else catalog.call(_name,args),allow_nan=False)
         ctx.register_tool(name=name,toolset="embodied",schema=schema,handler=handler)

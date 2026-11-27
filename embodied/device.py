@@ -40,7 +40,10 @@ class Device:
     def stop(self, arm, kind): return self.call("stop",arm,kind)
 
     def image(self, camera):
-        from .ros_camera import read
+        if json.loads(self.config.read_text()).get("camera_transport") == "uvc":
+            from .uvc_camera import read
+        else:
+            from .ros_camera import read
         return read(self.config, camera)
 
     def close(self):

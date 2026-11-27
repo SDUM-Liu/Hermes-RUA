@@ -6,6 +6,9 @@ import sys
 
 def main():
     os.environ.setdefault("HERMES_HOME", str(Path(os.environ.get("EMBODIED_HOME", ".state")).resolve() / "hermes"))
+    if sys.argv[1:2] == ["serve"]:
+        from .broker import serve
+        return serve()
     if sys.argv[1:2] == ["demo"]:
         from .demo import main as demo
         return demo()
