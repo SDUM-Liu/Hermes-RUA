@@ -1,0 +1,36 @@
+{
+  "arms": {
+    "left": {
+      "coherent": true,
+      "joints": 6,
+      "error": 0,
+      "age_s": 0.018
+    },
+    "right": {
+      "coherent": true,
+      "joints": 6,
+      "error": 0,
+      "age_s": 0.018
+    }
+  },
+  "cameras": {
+    "top": {
+      "width": 640,
+      "height": 480,
+      "stamp": 1795769681.7124853,
+      "mime": "image/png"
+    },
+    "left_wrist": {
+      "width": 640,
+      "height": 480,
+      "stamp": 1795769681.5713527,
+      "mime": "image/png"
+    },
+    "right_wrist": {
+      "width": 640,
+      "height": 480,
+      "stamp": 1795769681.4913607,
+      "mime": "image/png"
+    }
+  }
+}
