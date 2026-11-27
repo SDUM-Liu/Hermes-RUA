@@ -1,0 +1,70 @@
+{
+  "sdk_python": "~/anaconda3/envs/pika/bin/python",
+  "interfaces": {
+    "left": "left_piper",
+    "right": "right_piper"
+  },
+  "transforms": {
+    "left": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.145
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "right": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.145
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "lock_dirs": [
+    "/mnt/data/geqingyu/workspace/pika_ros/quickstart/astra_VLA/.runtime",
+    "/mnt/data/geqingyu/workspace/piper-craft/.runtime"
+  ],
+  "topics": {
+    "top": "/top_camera/color/image_raw",
+    "left_wrist": "/left_wrist_camera/color/image_raw",
+    "right_wrist": "/right_wrist_camera/color/image_raw"
+  }
+}
