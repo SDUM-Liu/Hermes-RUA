@@ -9,3 +9,9 @@ def pose_sdk(transform):
     xyz = np.rint(value[:3, 3] * 1e6)
     rpy = np.rint(Rotation.from_matrix(value[:3, :3]).as_euler("xyz", degrees=True) * 1000)
     return tuple(int(x) for x in np.r_[xyz, rpy])
+
+def pose(state):
+    transform = np.eye(4)
+    transform[:3, :3] = Rotation.from_euler('xyz', state['ee_pose']['rpy_deg'], degrees=True).as_matrix()
+    transform[:3, 3] = state['ee_pose']['position_m']
+    return transform
