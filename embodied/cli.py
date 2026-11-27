@@ -1,0 +1,14 @@
+"""Use the upstream CLI for chat, providers, sessions, plugins and gateway."""
+import os
+from pathlib import Path
+import sys
+
+
+def main():
+    os.environ.setdefault("HERMES_HOME", str(Path(os.environ.get("EMBODIED_HOME", ".state")).resolve() / "hermes"))
+    if sys.argv[1:2] == ["demo"]:
+        from .demo import main as demo
+        return demo()
+    from hermes_cli.main import main as hermes
+    sys.argv[0] = "hermes"
+    return hermes()
