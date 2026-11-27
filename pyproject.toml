@@ -19,3 +19,6 @@ embodied = "embodied.integration"
 
 [tool.setuptools.packages.find]
 include = ["embodied*"]
+
+[tool.setuptools.package-data]
+embodied = ["skills/*/SKILL.md"]
