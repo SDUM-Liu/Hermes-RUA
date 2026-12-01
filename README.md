@@ -16,3 +16,7 @@ Both demos run the actual Hermes agent against a local model fixture. The second
 ## Documentation
 
 [Getting started](docs/getting-started.md) · [Architecture](ARCHITECTURE.md) · [Device contract](docs/embodied-runtime.md) · [Tools](docs/tools.md) · [Validation and remaining work](docs/evaluation.md) · [Phase ledger](architecture/phases.md).
+
+## License
+
+Released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for Hermes and Piper-Craft attribution.
