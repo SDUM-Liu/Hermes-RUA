@@ -13,7 +13,7 @@ export EMBODIED_DEVICE="$PWD/config/jszx2.json"
 .venv/bin/embodied serve
 ```
 
-In a second shell set the same variables and run the agent. Closing the foreground broker with Ctrl-C terminates pending requests using the runtime stop path. Gateway or desktop clients may use the installed Hermes plugin and the same socket. No broker service is installed at boot.
+In a second shell set the same variables and run the agent. Use the stop tool to send an explicit actuator stop. Gateway or desktop clients may use the installed Hermes plugin and the same socket. No broker service is installed at boot.
 
 ## Recreate the environment
 

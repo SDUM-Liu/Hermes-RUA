@@ -20,6 +20,12 @@ def fields(**properties):
     }
 
 
+def command_fields(**properties):
+    schema = fields(**properties)
+    schema["properties"]["episode"] = TEXT
+    return schema
+
+
 def array(n, subtype):
     return {"type": "array", "minItems": n, "maxItems": n, "items": subtype}
 
@@ -62,19 +68,10 @@ class Tools:
             lambda episode, **kw: s.record(episode, "plan", **kw),
         )
         self.add(
-            "acquire",
-            "Acquire the single writer for both arms.",
-            fields(episode=TEXT),
-            runtime.acquire,
-        )
-        self.add(
-            "release",
-            "Release holder and terminate unfinished actions.",
-            fields(token=TEXT),
-            runtime.release,
-        )
-        self.add(
-            "stop", "Cancel pending actions on this runtime.", fields(), runtime.stop
+            "stop",
+            "Submit a stop command to the selected actuator.",
+            command_fields(arm=ARM, kind={"enum": ["move", "grip"]}),
+            lambda arm, kind, episode=None: runtime.stop(episode, arm, kind),
         )
         self.add(
             "state",
@@ -85,28 +82,26 @@ class Tools:
         self.add(
             "move",
             "Submit native TCP pose in arm base, XYZ metres and XYZ Euler degrees.",
-            fields(
-                token=TEXT,
+            command_fields(
                 arm=ARM,
                 pose=array(6, {"type": "number"}),
                 speed={"type": "integer", "minimum": 1, "maximum": 100},
             ),
-            lambda token, arm, **kw: runtime.submit(token, arm, "move", **kw),
+            lambda arm, episode=None, **kw: runtime.submit(episode, arm, "move", **kw),
         )
         self.add(
             "grip",
             "Submit independent gripper width (metres) and effort (newton metres).",
-            fields(
-                token=TEXT,
+            command_fields(
                 arm=ARM,
                 width_m={"type": "number", "minimum": 0},
                 effort={"type": "number", "minimum": 0},
             ),
-            lambda token, arm, **kw: runtime.submit(token, arm, "grip", **kw),
+            lambda arm, episode=None, **kw: runtime.submit(episode, arm, "grip", **kw),
         )
         self.add(
             "progress",
-            "Poll action by ID for feedback or a terminal receipt.",
+            "Read the dispatch record and current device feedback.",
             fields(action_id=TEXT),
             runtime.progress,
         )
@@ -205,8 +200,6 @@ class Tools:
                 "message": str(exc) or "operation failed",
             }
         episode = args.get("episode")
-        if not episode and self.runtime.holder:
-            episode = self.runtime.holder[1]
         if episode:
             try:
                 self.runtime.store.record(

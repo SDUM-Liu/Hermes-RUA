@@ -1,26 +1,23 @@
 test_general_and_fake_agent (test_agent.Engine.test_general_and_fake_agent) ... ok
 test_provider_switch_and_session_history (test_agent.Engine.test_provider_switch_and_session_history) ... ok
-test_two_clients_stop_the_same_writer (test_broker.Broker.test_two_clients_stop_the_same_writer) ... ok
+test_independent_requests_to_one_broker (test_broker.Broker.test_independent_requests_to_one_broker) ... ok
+test_an_unbound_command_needs_no_task_approval (test_framework.Framework.test_an_unbound_command_needs_no_task_approval) ... ok
 test_complete_fake_task (test_framework.Framework.test_complete_fake_task) ... ok
 test_cross_session_and_resume (test_framework.Framework.test_cross_session_and_resume) ... ok
+test_fault_is_observable_without_automatic_stop (test_framework.Framework.test_fault_is_observable_without_automatic_stop) ... ok
 test_geometry_errors (test_framework.Framework.test_geometry_errors) ... ok
 test_invalid_invocations (test_framework.Framework.test_invalid_invocations) ... ok
+test_multiple_episodes_write_same_arm_and_read_raw_state (test_framework.Framework.test_multiple_episodes_write_same_arm_and_read_raw_state) ... ok
 test_physical_evidence_boundary_and_rollback (test_framework.Framework.test_physical_evidence_boundary_and_rollback) ... ok
 test_piper_sdk_adapter (test_framework.Framework.test_piper_sdk_adapter) ... ok
 test_revisions_cannot_verify_themselves (test_framework.Framework.test_revisions_cannot_verify_themselves) ... ok
-test_stop_fault_and_retry (test_framework.Framework.test_stop_fault_and_retry) ... ok
-test_stop_submission_race (test_framework.Framework.test_stop_submission_race) ... ok
-test_writer_covers_both_arms (test_framework.Framework.test_writer_covers_both_arms) ... ok
 test_estimates (test_geometry.Geometry.test_estimates) ... ok
 test_stdio_discovery_and_call (test_mcp.DesktopClient.test_stdio_discovery_and_call) ... ok
-test_cross_process_compatible_port_lock (test_recovery.Recovery.test_cross_process_compatible_port_lock) ... ok
-test_persistent_action (test_recovery.Recovery.test_persistent_action) ... ok
-test_late_response_cannot_acknowledge_a_later_request (test_sdk_transport.Transport.test_late_response_cannot_acknowledge_a_later_request) ... /mnt/data/geqingyu/workspace/embodied-agent-framework/embodied/device.py:149: ResourceWarning: unclosed file <_io.FileIO name=7 mode='rb' closefd=True>
-  self.child = None
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
+test_dispatch_history_survives_runtime_restart (test_recovery.Recovery.test_dispatch_history_survives_runtime_restart) ... ok
+test_independent_sdk_connections (test_recovery.Recovery.test_independent_sdk_connections) ... ok
+test_concurrent_requests_get_their_own_reply (test_sdk_transport.Transport.test_concurrent_requests_get_their_own_reply) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 9.677s
+Ran 18 tests in 9.728s
 
 OK

@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import threading
 import unittest
 from unittest.mock import MagicMock
 
@@ -28,16 +27,15 @@ class Framework(unittest.TestCase):
 
     def test_complete_fake_task(self):
         e = self.episode
-        holder = self.call("acquire", episode=e)
         before = self.call("observe", episode=e, camera="top")
         action = self.call(
-            "move", token=holder, arm="left", pose=[0.1, 0, 0, 0, 0, 0], speed=5
+            "move", episode=e, arm="left", pose=[0.1, 0, 0, 0, 0, 0], speed=5
         )
         self.assertEqual(
             self.call("progress", action_id=action["id"])["status"],
-            "controller_complete",
+            "submitted",
         )
-        grip = self.call("grip", token=holder, arm="right", width_m=0.02, effort=0.1)
+        grip = self.call("grip", episode=e, arm="right", width_m=0.02, effort=0.1)
         self.assertEqual(
             self.call("progress", action_id=grip["id"])["feedback"]["width_m"], 0.02
         )
@@ -50,59 +48,36 @@ class Framework(unittest.TestCase):
             ),
             2,
         )
-        self.call("release", token=holder)
         self.assertTrue(any(v["kind"] == "receipt" for v in self.store.recent(e, 100)))
 
-    def test_writer_covers_both_arms(self):
-        token = self.rt.acquire(self.episode)
-        with self.assertRaises(RuntimeError):
-            self.rt.acquire(self.episode)
-        ids = [
-            self.rt.submit(token, a, "grip", width_m=0.01, effort=0.1)["id"]
-            for a in ("left", "right")
-        ]
-        self.rt.release(token)
-        self.assertEqual(
-            [self.rt.progress(i)["status"] for i in ids], ["cancelled"] * 2
+    def test_multiple_episodes_write_same_arm_and_read_raw_state(self):
+        ep2 = self.store.begin("other", "grip")
+        first = self.rt.submit(self.episode, "right", "grip", width_m=0.012, effort=0.1)
+        self.rt.submit(ep2, "right", "grip", width_m=0.06, effort=0.1)
+        for width in (0.06, 0.012):
+            self.rt.backend.arms["right"]["width_m"] = width
+            result = self.rt.progress(first["id"])
+            self.assertEqual(result["feedback"]["width_m"], width)
+            self.assertEqual(result["status"], "submitted")
+        self.assertFalse(
+            {"embodied_acquire", "embodied_release"} & self.catalog.entries.keys()
         )
-        with self.assertRaises(PermissionError):
-            self.rt.submit(token, "left", "move", pose=[0] * 6, speed=5)
 
-    def test_stop_submission_race(self):
-        token = self.rt.acquire(self.episode)
-        gate = threading.Barrier(2)
-        actions = []
+    def test_fault_is_observable_without_automatic_stop(self):
+        a = self.rt.submit(self.episode, "left", "move", pose=[0] * 6, speed=5)
+        self.rt.backend.state = MagicMock(return_value={"error": 42, "motion": 3})
+        self.rt.backend.stop = MagicMock()
+        self.assertEqual(self.rt.progress(a["id"])["feedback"]["error"], 42)
+        self.rt.backend.stop.assert_not_called()
+        self.rt.stop(self.episode, "left", "move")
+        self.rt.backend.stop.assert_called_once_with("left", "move")
 
-        def submit():
-            gate.wait()
-            try:
-                actions.append(
-                    self.rt.submit(token, "right", "grip", width_m=0.03, effort=0.1)
-                )
-            except PermissionError:
-                pass
-
-        thread = threading.Thread(target=submit)
-        thread.start()
-        gate.wait()
-        self.rt.stop()
-        thread.join(3)
-        self.assertFalse(thread.is_alive())
-        for a in actions:
-            self.assertEqual(self.rt.progress(a["id"])["status"], "cancelled")
-        self.assertFalse(self.rt.backend.pending)
-
-    def test_stop_fault_and_retry(self):
-        token = self.rt.acquire(self.episode)
-        action = self.rt.submit(token, "left", "grip", width_m=0, effort=0)
-        stop = self.rt.backend.stop
-        self.rt.backend.stop = MagicMock(side_effect=OSError("bus"))
-        with self.assertRaises(RuntimeError):
-            self.rt.stop()
-        self.assertEqual(self.rt.progress(action["id"])["status"], "stop_unconfirmed")
-        self.rt.backend.stop = stop
-        self.rt.stop()
-        self.assertEqual(self.rt.progress(action["id"])["status"], "cancelled")
+    def test_an_unbound_command_needs_no_task_approval(self):
+        action = self.call("grip", arm="right", width_m=0.05, effort=0.1)
+        self.assertTrue(action["episode"])
+        self.assertEqual(
+            self.call("stop", arm="right", kind="grip")["status"], "stop_submitted"
+        )
 
     def test_invalid_invocations(self):
         for name, (schema, _) in self.catalog.entries.items():
@@ -147,8 +122,7 @@ class Framework(unittest.TestCase):
                 self.episode, "success", [frame["ref"]], "observer", "fake"
             )
         self.learning.review(self.episode, "failure", [], "observer", "occluded")
-        with self.assertRaises(ValueError):
-            self.learning.activate(name, rev)
+        self.assertFalse(self.learning.activate(name, rev)["verified"])
         self.assertEqual(self.learning.load(name, 1)["body"], body)
 
     def test_physical_evidence_boundary_and_rollback(self):

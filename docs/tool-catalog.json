@@ -253,131 +253,32 @@
     }
   },
   {
-    "name": "embodied_acquire",
-    "description": "Acquire the single writer for both arms.",
+    "name": "embodied_stop",
+    "description": "Submit a stop command to the selected actuator.",
     "parameters": {
       "type": "object",
       "properties": {
+        "arm": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "move",
+            "grip"
+          ]
+        },
         "episode": {
           "type": "string",
           "minLength": 1
         }
       },
       "required": [
-        "episode"
+        "arm",
+        "kind"
       ],
-      "additionalProperties": false
-    },
-    "output": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "const": true
-            },
-            "result": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "ok",
-            "result"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "const": false
-            },
-            "code": {
-              "type": "string",
-              "minLength": 1
-            },
-            "message": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "ok",
-            "code",
-            "message"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    }
-  },
-  {
-    "name": "embodied_release",
-    "description": "Release holder and terminate unfinished actions.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "token": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "required": [
-        "token"
-      ],
-      "additionalProperties": false
-    },
-    "output": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "const": true
-            },
-            "result": {
-              "type": "object"
-            }
-          },
-          "required": [
-            "ok",
-            "result"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "ok": {
-              "const": false
-            },
-            "code": {
-              "type": "string",
-              "minLength": 1
-            },
-            "message": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "ok",
-            "code",
-            "message"
-          ],
-          "additionalProperties": false
-        }
-      ]
-    }
-  },
-  {
-    "name": "embodied_stop",
-    "description": "Cancel pending actions on this runtime.",
-    "parameters": {
-      "type": "object",
-      "properties": {},
-      "required": [],
       "additionalProperties": false
     },
     "output": {
@@ -490,10 +391,6 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "token": {
-          "type": "string",
-          "minLength": 1
-        },
         "arm": {
           "enum": [
             "left",
@@ -512,10 +409,13 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 100
+        },
+        "episode": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
-        "token",
         "arm",
         "pose",
         "speed"
@@ -571,10 +471,6 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "token": {
-          "type": "string",
-          "minLength": 1
-        },
         "arm": {
           "enum": [
             "left",
@@ -588,10 +484,13 @@
         "effort": {
           "type": "number",
           "minimum": 0
+        },
+        "episode": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
-        "token",
         "arm",
         "width_m",
         "effort"
@@ -643,7 +542,7 @@
   },
   {
     "name": "embodied_progress",
-    "description": "Poll action by ID for feedback or a terminal receipt.",
+    "description": "Read the dispatch record and current device feedback.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -1504,7 +1403,7 @@
   },
   {
     "name": "embodied_skill_bind",
-    "description": "Pin an evaluated revision to a trial episode.",
+    "description": "Pin a revision to a trial episode.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -1644,7 +1543,7 @@
   },
   {
     "name": "embodied_skill_activate",
-    "description": "Promote or roll back to an independently verified revision.",
+    "description": "Select the active skill revision.",
     "parameters": {
       "type": "object",
       "properties": {

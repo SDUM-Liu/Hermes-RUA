@@ -11,7 +11,7 @@ from embodied.broker import call
 
 
 class Broker(unittest.TestCase):
-    def test_two_clients_stop_the_same_writer(self):
+    def test_independent_requests_to_one_broker(self):
         with TemporaryDirectory() as home:
             socket = Path(home) / "runtime.sock"
             env = dict(os.environ, EMBODIED_HOME=home, EMBODIED_SOCKET=str(socket))
@@ -32,11 +32,11 @@ class Broker(unittest.TestCase):
                     return msg["result"]
 
                 episode = invoke("episode", session="test", goal="inspect")
-                token = invoke("acquire", episode=episode)
-                a = invoke("grip", token=token, arm="right", effort=0, width_m=0.01)
-                invoke("stop")
+                a = invoke("grip", episode=episode, arm="right", effort=0, width_m=0.01)
+                invoke("stop", episode=episode, arm="right", kind="grip")
                 self.assertEqual(
-                    invoke("progress", action_id=a["id"])["status"], "cancelled"
+                    invoke("progress", action_id=a["id"])["feedback"]["last_stop"],
+                    "grip",
                 )
                 invoke("plan", episode=episode, phase="inspect", goal="inspect changes")
                 views = invoke(

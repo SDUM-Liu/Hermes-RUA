@@ -2,14 +2,12 @@
 
 import math
 import struct
-import threading
 
 
 class CoherentArmFeedback:
     IDS = tuple(range(0x2A2, 0x2A8))
 
     def __init__(self):
-        self.lock = threading.Lock()
         self.pending = []
         self.completed = None
         self.generation = 0
@@ -19,35 +17,33 @@ class CoherentArmFeedback:
         if identifier not in self.IDS:
             return
         stamp = float(frame.timestamp)
-        with self.lock:
-            if identifier == self.IDS[0]:
-                self.pending = []
-                if self.completed and stamp <= self.completed[0][0][0]:
-                    return
-            if (
-                getattr(frame, "is_extended_id", False)
-                or getattr(frame, "is_error_frame", False)
-                or getattr(frame, "is_remote_frame", False)
-                or len(frame.data) != 8
-                or not math.isfinite(stamp)
-                or stamp <= 0
-                or identifier != self.IDS[len(self.pending)]
-                or (
-                    self.pending
-                    and not self.pending[-1][0] <= stamp <= self.pending[0][0] + 0.003
-                )
-            ):
-                self.pending = []
+        if identifier == self.IDS[0]:
+            self.pending = []
+            if self.completed and stamp <= self.completed[0][0][0]:
                 return
-            self.pending.append((stamp, struct.unpack(">ii", frame.data)))
-            if len(self.pending) == len(self.IDS):
-                self.generation += 1
-                self.completed = (tuple(self.pending), self.generation)
-                self.pending = []
+        if (
+            getattr(frame, "is_extended_id", False)
+            or getattr(frame, "is_error_frame", False)
+            or getattr(frame, "is_remote_frame", False)
+            or len(frame.data) != 8
+            or not math.isfinite(stamp)
+            or stamp <= 0
+            or identifier != self.IDS[len(self.pending)]
+            or (
+                self.pending
+                and not self.pending[-1][0] <= stamp <= self.pending[0][0] + 0.003
+            )
+        ):
+            self.pending = []
+            return
+        self.pending.append((stamp, struct.unpack(">ii", frame.data)))
+        if len(self.pending) == len(self.IDS):
+            self.generation += 1
+            self.completed = (tuple(self.pending), self.generation)
+            self.pending = []
 
     def snapshot(self):
-        with self.lock:
-            completed = self.completed
+        completed = self.completed
         if completed is None:
             return None
         parts, generation = completed

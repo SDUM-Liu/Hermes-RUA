@@ -10,4 +10,4 @@
 |gateway/, hermes_cli/|Client interfaces, credential/config resolution and CLI|
 |evals/, website/docs/developer-guide/|Upstream evaluation and developer guide organization|
 
-Robot-specific feedback, stop, paired ownership, provenance and physical verification need new implementation. These interfaces are independent of the conversation provider.
+Robot-specific feedback, stop, provenance and physical verification need new implementation. These interfaces are independent of the conversation provider.

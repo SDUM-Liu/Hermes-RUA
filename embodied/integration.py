@@ -1,4 +1,3 @@
-import atexit
 import json
 import os
 from pathlib import Path
@@ -17,7 +16,6 @@ def build(home, device_config=None):
 
         backend = FakeBackend()
     runtime = Runtime(backend, Store(home))
-    atexit.register(runtime.stop)
     catalog = Tools(runtime)
     from .learning import add_tools
 

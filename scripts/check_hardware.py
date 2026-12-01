@@ -15,33 +15,30 @@ def main():
     p.add_argument("config")
     a = p.parse_args()
     backend = Device(a.config)
-    try:
-        result = {"arms": {}, "cameras": {}}
-        for arm in ("left", "right"):
-            row = backend.state(arm)
-            if not row["valid"] or len(row.get("joints_rad", [])) != 6:
-                raise RuntimeError(f"{arm} missing coherent state")
-            result["arms"][arm] = dict(
-                coherent=True,
-                joints=6,
-                error=row["error"],
-                age_s=round(time.time() - row["pose_stamp"], 3),
-            )
-        with tempfile.TemporaryDirectory() as root:
-            store = Store(root)
-            e = store.begin("read-only-check", "source validation")
-            views = capture_views(
-                Runtime(backend, store), e, ["top", "left_wrist", "right_wrist"]
-            )
-            for name, v in views.items():
-                if not v["calibration"] or v["width"] <= 0 or v["height"] <= 0:
-                    raise RuntimeError(f"{name} uncalibrated frame")
-                result["cameras"][name] = {
-                    k: v[k] for k in ("width", "height", "stamp", "mime")
-                }
-        print(json.dumps(result, indent=2))
-    finally:
-        backend.close()
+    result = {"arms": {}, "cameras": {}}
+    for arm in ("left", "right"):
+        row = backend.state(arm)
+        if not row["valid"] or len(row.get("joints_rad", [])) != 6:
+            raise RuntimeError(f"{arm} missing coherent state")
+        result["arms"][arm] = dict(
+            coherent=True,
+            joints=6,
+            error=row["error"],
+            age_s=round(time.time() - row["pose_stamp"], 3),
+        )
+    with tempfile.TemporaryDirectory() as root:
+        store = Store(root)
+        e = store.begin("read-only-check", "source validation")
+        views = capture_views(
+            Runtime(backend, store), e, ["top", "left_wrist", "right_wrist"]
+        )
+        for name, v in views.items():
+            if not v["calibration"] or v["width"] <= 0 or v["height"] <= 0:
+                raise RuntimeError(f"{name} uncalibrated frame")
+            result["cameras"][name] = {
+                k: v[k] for k in ("width", "height", "stamp", "mime")
+            }
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

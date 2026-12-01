@@ -1,7 +1,5 @@
 # Embodied runtime
 
-acquire returns one holder for both arms. submit requires that holder and serializes SDK dispatch with progress, release and stop. Each arm has at most one pending action. Different arms may have pending actions concurrently. A second writer receives device_busy. A stale holder receives holder_lost.
+Move and grip take an arm and target. An optional episode ID groups records. Each request creates an action ID and records the SDK submission or error. Concurrent requests run independently and can target the same arm.
 
-A stop or release sends cancellation for each pending arm and records its own terminal receipt. If a stop transmission fails, the action becomes stop_unconfirmed and the runtime retains ownership for retry. Cancelled means the backend returned from its stop command. It does not independently measure zero velocity. Controller_complete requires backend feedback. Object-level outcomes use a separate review.
-
-The Unix broker lets separate clients address one manager. Piper uses nonblocking fcntl locks on both CAN names in the configured directories. They coordinate programs that participate in those locks; a separate arbitrary CAN writer is outside this contract. A hard process or power loss can leave physical state unknown.
+Query progress by action ID to retrieve the submitted target, dispatch status and the latest device sample. A sample describes the arm at its timestamp, even if another client issued a later command. The agent interprets motion and task outcomes. Stop takes an arm and actuator kind and returns a command dispatch receipt.

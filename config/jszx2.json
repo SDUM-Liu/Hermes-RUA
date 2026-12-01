@@ -58,10 +58,6 @@
       ]
     ]
   },
-  "lock_dirs": [
-    "/mnt/data/geqingyu/workspace/pika_ros/quickstart/astra_VLA/.runtime",
-    "/mnt/data/geqingyu/workspace/piper-craft/.runtime"
-  ],
   "topics": {
     "top": "/top_camera/color/image_raw",
     "left_wrist": "/left_wrist_camera/color/image_raw",

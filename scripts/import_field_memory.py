@@ -26,14 +26,12 @@ def main():
             if sha256((a.source / ref).read_bytes()).hexdigest() != digest:
                 raise ValueError("source evidence changed: " + ref)
         with store.connect() as db:
-            db.execute("begin immediate")
             key = "archive-" + case["id"]
-            if db.execute("select 1 from episodes where id=?", (key,)).fetchone():
-                continue
-            db.execute(
-                "insert into episodes values(?,?,?)",
+            if not db.execute(
+                "insert or ignore into episodes values(?,?,?)",
                 (key, "field-history", case["goal"]),
-            )
+            ).rowcount:
+                continue
             db.execute(
                 "insert into events(episode,stamp,kind,payload) values(?,?,?,?)",
                 (

@@ -7,12 +7,12 @@ ARRAY = {"type": "array"}
 IDS = {"type": "integer", "minimum": 1}
 SHAPES = {}
 for kind, names in [
-    (TEXT, "episode acquire"),
+    (TEXT, "episode"),
     (IDS, "plan judge model_result remember skill_revise"),
     (ARRAY, "resume events compare recall skills"),
     (
         OBJECT,
-        "release stop state move grip progress observe observe_views frame project triangulate depth skill_load skill_evaluate skill_replay skill_bind skill_activate",
+        "stop state move grip progress observe observe_views frame project triangulate depth skill_load skill_evaluate skill_replay skill_bind skill_activate",
     ),
 ]:
     for name in names.split():

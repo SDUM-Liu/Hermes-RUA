@@ -11,7 +11,7 @@ cd /mnt/data/geqingyu/workspace/embodied-agent-framework
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Both demos run the actual Hermes agent against a local model fixture without hardware or cloud credentials. `embodied demo fake` executes ten model-selected tool calls through Hermes, including observation, simulated movement, gripper feedback and release. Desktop and gateway clients share the same tool catalog through the Hermes plugin entry point and Unix runtime socket.
+Both demos run the actual Hermes agent against a local model fixture without hardware or cloud credentials. `embodied demo fake` executes eight fixture tool calls through Hermes, including observation, simulated movement, gripper feedback and result recording. Desktop and gateway clients share the same tool catalog through the Hermes plugin entry point and Unix runtime socket.
 
 ## Model Access: OAuth & API Configuration
 
@@ -86,7 +86,6 @@ To deploy on another Piper bimanual station without code changes, copy [`config/
 - `sdk_python`: Python interpreter containing the vendor SDK (`piper_sdk`, `numpy`, `scipy`). Runs as an isolated stdio worker so its Python/ABI version can differ from the Hermes Python 3.14 environment.
 - `interfaces`: Logical arm mapping (`{"left": "<can_if>", "right": "<can_if>"}`).
 - `transforms`: Per-arm $4 	imes 4$ homogeneous flange-to-TCP matrices (metres).
-- `lock_dirs`: Directories where cooperative non-blocking `fcntl` `<port>.lock` files are acquired while holding write ownership.
 - `camera_transport`: `"uvc"` (on-demand V4L2 capture using `rgb_python` and USB `serials`) or `"ros"` (ROS Noetic `sensor_msgs/Image` capture using `topics`).
 - `serials` / `topics` & `calibration`: Camera identifiers for `top`, `left_wrist` and `right_wrist`, paired with the relative path to the camera intrinsics/extrinsics JSON (`image_size`, `camera_matrix`, `distortion_coefficients` and base/hand-eye transforms).
 
@@ -111,19 +110,17 @@ To support a different robot platform (for example UR, Franka, Realman, Unitree 
 
 | Attribute / Method | Required | Contract |
 |---|---|---|
-| `name: str` | Yes | Backend identifier recorded in episode `acquire` and `observation` events. |
-| `state(arm) -> dict` | Yes | Read-only state for `"left"` or `"right"` (joint angles, TCP pose, gripper width/effort, controller faults and source timestamps). Must not require write ownership. |
+| `name: str` | Yes | Backend identifier recorded in episode and observation events. |
+| `state(arm) -> dict` | Yes | Read-only state for `"left"` or `"right"` (joint angles, TCP pose, gripper width/effort, controller faults and source timestamps). |
 | `submit(arm, kind, target) -> None` | Yes | Non-blocking command dispatch. `kind == "move"` passes `{"pose": [x, y, z, rx, ry, rz], "speed": 1..100}` (arm-base XYZ metres and XYZ Euler degrees); `kind == "grip"` passes `{"width_m": float, "effort": float}`. |
-| `feedback(action) -> (dict, bool)` | Yes | Poll controller progress for a pending `action`, returning `(state_dict, arrived)`. Raise on controller fault so `Runtime` triggers emergency `stop()`. |
-| `stop(arm, kind) -> None` | Yes | Immediately cancel pending motion or gripper actuation on `arm`. If `stop()` raises, the action is recorded as `stop_unconfirmed` and further writes stay blocked until cleared. |
+| `stop(arm, kind) -> None` | Yes | Dispatch a stop request to the specified actuator and surface SDK errors. |
 | `image(camera) -> (bytes, str, float)` | Yes | Capture `"top"`, `"left_wrist"` or `"right_wrist"` and return `(image_bytes, mime_type, source_timestamp)`. |
-| `acquire() -> None` / `release() -> None` | Optional | Claim and release exclusive hardware connections or OS port locks around an episode writer lease. |
 | `frame_info(camera, data) -> dict` | Optional | Return frame provenance and matched calibration metadata (`serial`, `width`, `height`, `lossless`, `calibration`) for geometry and depth tools. |
 
 Integration workflow for a new platform:
 
 1. **Choose the process boundary**: If the vendor SDK installs cleanly into `.venv`, instantiate the backend directly in `embodied.integration.build(home, device_config)` (for example dispatching on a `"backend"` key in your device JSON). If the SDK requires ROS or a separate Python ABI, reuse the newline-delimited JSON subprocess bridge in [`embodied/device.py`](embodied/device.py) and implement a worker module alongside [`embodied/sdk_worker.py`](embodied/sdk_worker.py).
-2. **Add an offline SDK double**: Cover unit conversions, TCP transforms, arrival tolerances, cancellation and `stop_unconfirmed` handling in `tests/` (see [`embodied/fake.py`](embodied/fake.py) and `tests/test_sdk_transport.py`) without requiring physical hardware.
+2. **Add an offline SDK double**: Cover unit conversions, TCP transforms, raw feedback and explicit stop dispatch in `tests/` (see [`embodied/fake.py`](embodied/fake.py) and `tests/test_sdk_transport.py`) without requiring physical hardware.
 3. **Verify read-only before actuation**: Validate `state()` and `image()` against the live station with `scripts/check_hardware.py`, then test short-stroke motion, empty gripper travel and mid-motion `stop` cancellation through `embodied serve`.
 
 ## Documentation

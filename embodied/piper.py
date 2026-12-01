@@ -1,9 +1,6 @@
 """Native SDK commands. Input pose is TCP in the selected arm base, metres and XYZ Euler degrees."""
 
 from contextlib import ExitStack
-import fcntl
-import math
-from pathlib import Path
 import time
 
 
@@ -20,17 +17,11 @@ class PiperBackend:
         self.collectors = {}
 
     @classmethod
-    def connect(cls, interfaces, transforms, lock_dirs, camera=None, factory=None):
+    def connect(cls, interfaces, transforms, camera=None, factory=None):
         if factory is None:
             from piper_sdk import C_PiperInterface_V2 as factory
         backend = cls({}, transforms, camera)
         try:
-            for folder in sorted(set(map(Path, lock_dirs))):
-                for port in sorted(interfaces.values()):
-                    file = backend.resources.enter_context(
-                        open(folder / (port + ".lock"), "a")
-                    )
-                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
             for arm, port in interfaces.items():
                 motor = factory(port)
                 motor.ConnectPort(can_init=False, piper_init=False, start_thread=True)
@@ -125,36 +116,6 @@ class PiperBackend:
         m.MotionCtrl_2(1, 0, target["speed"], 0)
         m.EndPoseCtrl(*packet)
         m.MotionCtrl_1(0, 2, 0)
-
-    def feedback(self, action):
-        s = self.state(action["arm"])
-        if s["error"] or s["arm_status"]:
-            raise RuntimeError(f"controller fault {s}")
-        if action["kind"] == "grip":
-            arrived = (
-                s["grip_stamp"] > action["issued"]
-                and abs(s["width_m"] - action["target"]["width_m"]) < 0.001
-            )
-        else:
-            packet = self.packet(action["arm"], action["target"]["pose"])
-            delta = [abs(a - b) for a, b in zip(packet, s["ee_packet"])]
-            from scipy.spatial.transform import Rotation
-
-            rotations = Rotation.from_euler(
-                "xyz",
-                [[v / 1000 for v in row[3:]] for row in (packet, s["ee_packet"])],
-                degrees=True,
-            )
-            angle_error = math.degrees((rotations[0].inv() * rotations[1]).magnitude())
-            arrived = (
-                s["valid"]
-                and min(s["pose_stamp"], s["status_stamp"]) > action["issued"]
-                and s["move_mode"] == 0
-                and s["motion"] == 0
-                and max(delta[:3]) <= 2000
-                and angle_error <= 1
-            )
-        return s, arrived
 
     def stop(self, arm, kind):
         motor = self.motors[arm]

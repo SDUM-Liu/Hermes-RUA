@@ -15,6 +15,6 @@ Catalog --> Learning --> EpisodeDB
 Reviewer --> Learning
 ```
 
-SDK and camera workers run in the interpreters matching the device libraries. The broker spans client lifetimes. The execution manager serializes command packets and stop. SQLite stores episode events and immutable skill revisions. Content-addressed files store images. The physical reviewer signs the evidence and exact skill revision outside the agent.
+SDK and camera workers run in the interpreters matching the device libraries. The broker spans client lifetimes. Each command has its own request and dispatch record. SQLite stores episode events and immutable skill revisions. Content-addressed files store images. The physical reviewer signs the evidence and exact skill revision outside the agent.
 
 Read [module mappings](architecture/module_mapping.md), [dependency analysis](architecture/dependency_analysis.md) and [migration inventory](architecture/migration_plan.md) for source-level decisions.

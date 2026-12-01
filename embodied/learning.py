@@ -57,15 +57,11 @@ class Learning:
         if not re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", name):
             raise ValueError("invalid skill name")
         with self.store.connect() as db:
-            db.execute("begin immediate")
-            rev = db.execute(
-                "select coalesce(max(rev),0)+1 from revisions where name=?", (name,)
-            ).fetchone()[0]
-            db.execute(
-                "insert into revisions(name,rev,body,origin) values(?,?,?,?)",
-                (name, rev, body, origin),
-            )
-            return rev
+            row = db.execute(
+                "insert into revisions(name,rev,body,origin) select ?,coalesce(max(rev),0)+1,?,? from revisions where name=? returning rev",
+                (name, body, origin, name),
+            ).fetchone()
+            return row[0]
 
     def load(self, name, rev):
         with self.store.connect() as db:
@@ -109,13 +105,10 @@ class Learning:
 
     def bind(self, episode, name, rev):
         with self.store.connect() as db:
-            db.execute("begin immediate")
-            if db.execute(
-                "select tested from revisions where name=? and rev=?", (name, rev)
-            ).fetchone() != (1,):
-                raise ValueError("revision must pass offline evaluation")
-            seq = db.execute("select coalesce(max(seq),0) from events").fetchone()[0]
-            db.execute("insert into trials values(?,?,?,?)", (episode, name, rev, seq))
+            db.execute(
+                "insert into trials select ?,?,?,coalesce(max(seq),0) from events",
+                (episode, name, rev),
+            )
         return self.load(name, rev)
 
     def check_trial(self, episode, ref, path, expected):
@@ -132,9 +125,8 @@ class Learning:
                 observation(self.store, episode, ref)
                 measured = event
             elif (
-                row[2] == "receipt"
+                row[2] in ("feedback", "receipt")
                 and event.get("feedback", {}).get("source") == "fake"
-                and event["status"] == "controller_complete"
             ):
                 measured = event["feedback"]
             else:
@@ -193,7 +185,6 @@ class Learning:
         ):
             raise ValueError("invalid independent review")
         with self.store.connect() as db:
-            db.execute("begin immediate")
             trial = db.execute(
                 "select name,rev,start_seq from trials where episode=?", (episode,)
             ).fetchone()
@@ -246,12 +237,6 @@ class Learning:
 
     def activate(self, name, rev):
         with self.store.connect() as db:
-            db.execute("begin immediate")
-            row = db.execute(
-                "select verified from revisions where name=? and rev=?", (name, rev)
-            ).fetchone()
-            if row != (1,):
-                raise ValueError("revision has no independent physical success")
             db.execute("insert into activations(name,rev) values(?,?)", (name, rev))
             db.execute("insert or replace into active values(?,?)", (name, rev))
         return self.load(name, rev)
@@ -307,7 +292,7 @@ def add_tools(catalog):
     )
     catalog.add(
         "skill_bind",
-        "Pin an evaluated revision to a trial episode.",
+        "Pin a revision to a trial episode.",
         fields(episode=TEXT, name=TEXT, rev=INT),
         learning.bind,
     )
@@ -319,7 +304,7 @@ def add_tools(catalog):
     )
     catalog.add(
         "skill_activate",
-        "Promote or roll back to an independently verified revision.",
+        "Select the active skill revision.",
         fields(name=TEXT, rev=INT),
         learning.activate,
     )

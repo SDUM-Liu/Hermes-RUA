@@ -1,34 +1,23 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
-
 from embodied.device import Device
 
 
 class Transport(TestCase):
-    def test_late_response_cannot_acknowledge_a_later_request(self):
+    def test_concurrent_requests_get_their_own_reply(self):
         with TemporaryDirectory() as root:
-            config = Path(root) / "site.json"
-            config.write_text('{"sdk_python":"python"}')
-            device = Device(config)
+            cfg = Path(root) / "site.json"
+            cfg.write_text('{"sdk_python":"python"}')
+            device = Device(cfg)
             device.command = [
                 sys.executable,
-                "-u",
                 "-c",
-                """
-import sys,json,time
-for line in sys.stdin:
-    rid,method,args=json.loads(line)
-    if method=="slow": time.sleep(.15)
-    print(json.dumps(dict(request=rid,result=method)))
-""",
+                "import json,sys; op,args=json.load(sys.stdin); print(json.dumps({'result':args[0]}))",
             ]
-            try:
-                device.reply_timeout = 0.04
-                with self.assertRaises(TimeoutError):
-                    device.call("slow")
-                device.reply_timeout = 1
-                self.assertEqual(device.call("next"), "next")
-            finally:
-                device.close()
+            with ThreadPoolExecutor(4) as pool:
+                self.assertEqual(
+                    list(pool.map(device.state, range(10))), list(range(10))
+                )

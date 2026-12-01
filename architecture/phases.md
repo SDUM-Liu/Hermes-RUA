@@ -1,4 +1,6 @@
 # Phase ledger
+
+The historical rows below describe the initial November release. On December 1 the device API changed to independent command dispatch and raw feedback. The current contract is in docs/embodied-runtime.md.
 |Phase|Added or reused|Migrated|Check performed|Remaining at the boundary|
 |---|---|---|---|---|
 |0|Hermes v0.23.4 source audit and local device inventory|Source mapping only|Release commit, actual registry/agent signatures, license, Git and working-tree comparison|Runtime implementation|

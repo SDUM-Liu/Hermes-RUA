@@ -6,30 +6,18 @@ from embodied.piper import PiperBackend
 
 
 class Recovery(TestCase):
-    def test_persistent_action(self):
+    def test_dispatch_history_survives_runtime_restart(self):
         with TemporaryDirectory() as root:
-            catalog = build(root)
-            r = catalog.runtime
-            episode = r.store.begin("s", "g")
-            token = r.acquire(episode)
-            a = r.submit(token, "right", "grip", width_m=0.02, effort=0.1)
+            runtime = build(root).runtime
+            ep = runtime.store.begin("s", "g")
+            a = runtime.submit(ep, "right", "grip", width_m=0.02, effort=0.1)
             fresh = build(root).runtime
-            self.assertEqual(fresh.progress(a["id"])["status"], "unknown_after_restart")
-            r.stop()
-            self.assertEqual(fresh.progress(a["id"])["status"], "cancelled")
+            self.assertEqual(fresh.progress(a["id"])["status"], "submitted")
+            runtime.store.record(ep, "intent", id="lost", arm="left")
+            self.assertEqual(fresh.progress("lost")["status"], "dispatch_unknown")
 
-    def test_cross_process_compatible_port_lock(self):
-        with TemporaryDirectory() as root:
-            options = dict(
-                interfaces={"left": "l", "right": "r"},
-                transforms={},
-                lock_dirs=[root],
-                factory=MagicMock(),
-            )
-            first = PiperBackend.connect(**options)
-            try:
-                with self.assertRaises(BlockingIOError):
-                    PiperBackend.connect(**options)
-            finally:
-                first.resources.close()
-            PiperBackend.connect(**options).resources.close()
+    def test_independent_sdk_connections(self):
+        options = dict(interfaces={"left": "l"}, transforms={}, factory=MagicMock())
+        first = PiperBackend.connect(**options)
+        with first.resources, PiperBackend.connect(**options).resources:
+            self.assertEqual(options["factory"].call_count, 2)

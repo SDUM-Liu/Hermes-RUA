@@ -117,25 +117,27 @@ def fixture(use_tool=False):
                         session="offline", goal="test a simulated pick observation"
                     ),
                 ),
-                ("acquire", lambda: dict(episode=replies[0]["result"])),
                 ("observe", lambda: dict(episode=replies[0]["result"], camera="top")),
                 (
                     "move",
                     lambda: dict(
-                        token=replies[1]["result"],
+                        episode=replies[0]["result"],
                         arm="left",
                         pose=[0.1, 0, 0.15, 0, 0, 0],
                         speed=5,
                     ),
                 ),
-                ("progress", lambda: dict(action_id=replies[3]["result"]["id"])),
+                ("progress", lambda: dict(action_id=replies[2]["result"]["id"])),
                 (
                     "grip",
                     lambda: dict(
-                        token=replies[1]["result"], arm="left", width_m=0.02, effort=0.1
+                        episode=replies[0]["result"],
+                        arm="left",
+                        width_m=0.02,
+                        effort=0.1,
                     ),
                 ),
-                ("progress", lambda: dict(action_id=replies[5]["result"]["id"])),
+                ("progress", lambda: dict(action_id=replies[4]["result"]["id"])),
                 (
                     "observe",
                     lambda: dict(episode=replies[0]["result"], camera="left_wrist"),
@@ -148,7 +150,6 @@ def fixture(use_tool=False):
                         reason="Simulated receipts and a fixture image do not show an object being held.",
                     ),
                 ),
-                ("release", lambda: dict(token=replies[1]["result"])),
             ]
             calling = (
                 use_tool and step < len(plan) and all(r.get("ok") for r in replies)
@@ -264,7 +265,7 @@ def _run_fake_profile(use_tool=False):
             session_id=uuid4().hex,
         )
         result = agent.run_conversation(
-            "Run the simulated motion and gripper experiment, inspect the images, then release the writer."
+            "Run the simulated motion and gripper experiment, inspect the images."
             if use_tool
             else "Reply to the offline smoke test."
         )
@@ -276,7 +277,7 @@ def _run_fake_profile(use_tool=False):
         if result.get("final_response") != "Hermes offline demo complete." or (
             use_tool
             and (
-                len(tool_results) != 10
+                len(tool_results) != 8
                 or any(not json.loads(m).get("ok") for m in tool_results)
             )
         ):

@@ -8,23 +8,16 @@ class FakeBackend:
         self.arms = {
             arm: {"pose": [0.0] * 6, "width_m": 0.0} for arm in ("left", "right")
         }
-        self.pending = {}
 
     def state(self, arm):
         return dict(self.arms[arm], source=self.name, stamp=time.time())
 
     def submit(self, arm, kind, target):
-        self.pending[arm] = (kind, target)
-
-    def feedback(self, action):
-        arm = action["arm"]
-        kind, target = self.pending.pop(arm)
         key = "pose" if kind == "move" else "width_m"
         self.arms[arm][key] = target[key]
-        return self.state(arm), True
 
     def stop(self, arm, kind):
-        self.pending.pop(arm, None)
+        self.arms[arm]["last_stop"] = kind
 
     def image(self, camera):
         return (
