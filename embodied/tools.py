@@ -70,14 +70,19 @@ class Tools:
         self.add(
             "stop",
             "Submit a stop command to the selected actuator.",
-            command_fields(arm=ARM, kind={"enum": ["move", "grip"]}),
+            command_fields(
+                arm={"enum": ["left", "right", "base"]}
+                if runtime.backend.name == "robowild"
+                else ARM,
+                kind={"enum": ["move", "grip"]},
+            ),
             lambda arm, kind, episode=None: runtime.stop(episode, arm, kind),
         )
         self.add(
             "state",
             "Read timestamped SDK or simulated state for one arm.",
-            fields(arm=ARM),
-            runtime.backend.state,
+            command_fields(arm=ARM),
+            self.state,
         )
         self.add(
             "move",
@@ -139,7 +144,7 @@ class Tools:
             "Record a model assessment citing existing source frames.",
             fields(
                 episode=TEXT,
-                refs={"type": "array", "items": INT, "minItems": 1},
+                refs={"type": "array", "items": INT},
                 assessment=TEXT,
             ),
             judgment,
@@ -167,12 +172,16 @@ class Tools:
             self.compare,
         )
 
+    def state(self, arm, episode=None):
+        sample = self.runtime.backend.state(arm)
+        if episode is None:
+            episode = self.runtime.store.begin("observation", "state")
+        self.runtime.store.record(episode, "state", arm=arm, sample=sample)
+        return dict(sample, episode=episode)
+
     def compare(self, episode, earlier, later):
         frames = [observation(self.runtime.store, episode, i) for i in (earlier, later)]
-        if (
-            frames[0]["camera"] != frames[1]["camera"]
-            or frames[0]["stamp"] >= frames[1]["stamp"]
-        ):
+        if frames[0]["camera"] != frames[1]["camera"] or earlier >= later:
             raise ValueError("need ordered frames from the same camera")
         return frames
 
@@ -206,6 +215,7 @@ class Tools:
                     episode,
                     "tool",
                     name=name,
+                    arguments=args,
                     ok=result["ok"],
                     elapsed=time.monotonic() - start,
                     error=result.get("message"),

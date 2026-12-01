@@ -261,7 +261,8 @@
         "arm": {
           "enum": [
             "left",
-            "right"
+            "right",
+            "base"
           ]
         },
         "kind": {
@@ -335,6 +336,10 @@
             "left",
             "right"
           ]
+        },
+        "episode": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [
@@ -754,8 +759,7 @@
           "items": {
             "type": "integer",
             "minimum": 1
-          },
-          "minItems": 1
+          }
         },
         "assessment": {
           "type": "string",
@@ -1021,7 +1025,7 @@
   },
   {
     "name": "embodied_remember",
-    "description": "Store episode-linked experience.",
+    "description": "Store episode-linked experience with optional observation references.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -1039,6 +1043,13 @@
         "body": {
           "type": "string",
           "minLength": 1
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       },
       "required": [
@@ -1774,6 +1785,297 @@
       },
       "required": [
         "bundle"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "result": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "ok",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "embodied_sim_action",
+    "description": "Submit one native physics control step. Arms: six absolute joint radians. Grippers: [closure], 0 open, 1 closed. Base: absolute odom x m, y m, yaw rad. Omitted terms retain their targets.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "terms": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "arm_action_left": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "number"
+              }
+            },
+            "gripper_action_left": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "number"
+              }
+            },
+            "arm_action_right": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "type": "number"
+              }
+            },
+            "gripper_action_right": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "number"
+              }
+            },
+            "base_action": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "episode": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "result": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "ok",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "embodied_sim_depth",
+    "description": "Capture optical-axis depth in metres as a float32 NPY artifact.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "episode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "camera": {
+          "enum": [
+            "top",
+            "left_wrist",
+            "right_wrist"
+          ]
+        }
+      },
+      "required": [
+        "episode",
+        "camera"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "result": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "ok",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "embodied_sim_reset",
+    "description": "Reset the simulator and capture the initial targets.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "episode": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "episode"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "result": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "ok",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "embodied_sim_end",
+    "description": "End this simulation run, preserving its final observations.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "episode": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "episode"
       ],
       "additionalProperties": false
     },

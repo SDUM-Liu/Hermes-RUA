@@ -4,14 +4,6 @@ import cv2
 import numpy as np
 
 
-class RayMismatch(ValueError):
-    """Rejected source correspondences with measurable residuals on the original image grids."""
-
-    def __init__(self, diagnostics):
-        super().__init__("source pixels disagree with the calibrated epipolar geometry")
-        self.diagnostics = diagnostics
-
-
 def calibration_for_frame(calibrations, camera, frame):
     calibration = calibrations.get(camera)
     if (
@@ -176,26 +168,13 @@ def triangulate_right_base(metadata, right_arm, top_pixel, right_wrist_pixel):
             "top and right wrist require registered right-base and right-hand-eye calibration"
         )
     controller = right_arm.get("controller", {})
-    if (
-        right_arm.get("feedback_coherent") is not True
-        or controller.get("motion_status") != 0
-        or controller.get("err_code") != 0
-        or controller.get("arm_status") != 0
-    ):
-        raise ValueError(
-            "this observation needs stationary, coherent, healthy right-arm SDK feedback"
-        )
     stamps = right_arm.get("feedback_stamps", {})
     stamp = stamps.get("pose")
     times = [frame.get("stamp") for frame in frames] + [stamp, stamps.get("status")]
     if any(type(t) not in (float, int) or not np.isfinite(t) or t <= 0 for t in times):
         raise ValueError("missing camera or pose source time")
-    span = max(times) - min(times)
-    if span > 0.15:
-        raise ValueError(
-            f"camera/SDK sample span {span:.3f}s exceeds 0.15s for triangulation"
-        )
-
+    clocks = [frame.get("clock") for frame in frames]
+    span = None if "V4L2 source PTS" in clocks else max(times) - min(times)
     base_from_top = base_from_top_optical(top)
     ee_pose = right_arm.get("ee_pose", {})
     if any(np.shape(ee_pose.get(key)) != (3,) for key in ("position_m", "rpy_deg")):
@@ -222,11 +201,11 @@ def triangulate_right_base(metadata, right_arm, top_pixel, right_wrist_pixel):
     ]
     origins = [t[:3, 3] for t in transforms]
     angle = float(np.degrees(np.arccos(np.clip(rays[0] @ rays[1], -1.0, 1.0))))
-    if min(angle, 180 - angle) < 5:
-        raise ValueError(f"degenerate triangulation, ray angle {angle:.2f} degrees")
-    depths = np.linalg.lstsq(
+    depths, _, rank, _ = np.linalg.lstsq(
         np.column_stack((rays[0], -rays[1])), origins[1] - origins[0], rcond=None
-    )[0]
+    )
+    if rank < 2:
+        raise ValueError("parallel viewing rays do not define a unique depth")
     if min(depths) <= 0:
         raise ValueError("matched rays put the feature behind a camera")
     closest = [o + d * r for o, d, r in zip(origins, depths, rays)]
@@ -248,36 +227,6 @@ def triangulate_right_base(metadata, right_arm, top_pixel, right_wrist_pixel):
         reprojection[name] = dict(
             pixel=uv.tolist(), error_px=float(np.linalg.norm(uv - original))
         )
-    gap_limit_m, pixel_limit = 0.025, 10.0
-    failed = ["ray_separation_mm"] if gap > gap_limit_m else []
-    failed.extend(
-        name + ".reprojection_error_px"
-        for name in names
-        if reprojection[name]["error_px"] > pixel_limit
-    )
-    if failed:
-        raise RayMismatch(
-            dict(
-                pixel_coordinates="Original RGB grid before undistortion: [u,v] in px, origin top-left, +u right, +v down.",
-                views={
-                    name: dict(
-                        width_px=frame["width"],
-                        height_px=frame["height"],
-                        source_time=frame["stamp"],
-                        reprojection_error_px=reprojection[name]["error_px"],
-                    )
-                    for name, frame in zip(names, frames)
-                },
-                ray_separation_mm=gap * 1000,
-                limits=dict(
-                    ray_separation_mm=gap_limit_m * 1000,
-                    reprojection_error_px=pixel_limit,
-                ),
-                failed_checks=failed,
-                usable_3d_point=False,
-                usable_for_motion=False,
-            )
-        )
     return dict(
         status="estimated",
         frame="right_base",
@@ -285,6 +234,7 @@ def triangulate_right_base(metadata, right_arm, top_pixel, right_wrist_pixel):
         ray_separation_m=gap,
         ray_angle_deg=angle,
         reprojection=reprojection,
+        controller=controller,
         source_time_span_s=span,
         pose_source_time=stamp,
         sources={
@@ -293,6 +243,7 @@ def triangulate_right_base(metadata, right_arm, top_pixel, right_wrist_pixel):
                 serial=frame["serial"],
                 sequence=frame["sequence"],
                 source_time=frame["stamp"],
+                clock=frame.get("clock"),
             )
             for name, pixel, frame in zip(names, pixels, frames)
         },

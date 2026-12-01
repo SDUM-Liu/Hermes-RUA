@@ -37,3 +37,5 @@ Site configuration JSON (see `config/jszx2.json` and `config/cameras.json`) defi
    - Implement the backend methods above in a new module (either in-process if compatible with `.venv`, or behind `Device` / a dedicated JSON-RPC worker if the vendor SDK needs ROS or another Python ABI).
    - Select the backend in `embodied/integration.py:build(home, device_config)` (for example from a `"backend"` field in the JSON config, defaulting to `Device` for Piper).
    - Add an offline SDK test double in `tests/` verifying unit scaling, TCP transforms, raw observations and explicit stop dispatch before connecting live actuators.
+
+The RoboWild backend sends native ALOHA actions to an independent Isaac worker. Its action terms, sensor frames, installation and CLI selection are documented in the [RoboWild guide](robowild.md).

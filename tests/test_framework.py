@@ -66,7 +66,7 @@ class Framework(unittest.TestCase):
     def test_fault_is_observable_without_automatic_stop(self):
         a = self.rt.submit(self.episode, "left", "move", pose=[0] * 6, speed=5)
         self.rt.backend.state = MagicMock(return_value={"error": 42, "motion": 3})
-        self.rt.backend.stop = MagicMock()
+        self.rt.backend.stop = MagicMock(return_value=None)
         self.assertEqual(self.rt.progress(a["id"])["feedback"]["error"], 42)
         self.rt.backend.stop.assert_not_called()
         self.rt.stop(self.episode, "left", "move")

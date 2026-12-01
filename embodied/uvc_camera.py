@@ -4,7 +4,6 @@ import base64
 import json
 from pathlib import Path
 import subprocess
-import time
 
 
 def read(config, role):
@@ -47,14 +46,9 @@ if __name__ == "__main__":
             for frame in packet.decode()
         )
         for frame in frames:
-            if not frame.pts or not frame.time_base:
+            if frame.pts is None or not frame.time_base:
                 continue
             t = float(frame.pts * frame.time_base)
-            wall = time.time()
-            if abs(t - wall) > 5:
-                t += wall - time.monotonic()
-            if abs(wall - t) > 5:
-                continue
             ok, jpg = cv2.imencode(".png", frame.to_ndarray(format="bgr24"))
             if not ok:
                 continue

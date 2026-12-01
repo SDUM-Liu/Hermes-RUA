@@ -12,7 +12,7 @@ for kind, names in [
     (ARRAY, "resume events compare recall skills"),
     (
         OBJECT,
-        "stop state move grip progress observe observe_views frame project triangulate depth skill_load skill_evaluate skill_replay skill_bind skill_activate",
+        "sim_action sim_reset sim_end sim_depth stop state move grip progress observe observe_views frame project triangulate depth skill_load skill_evaluate skill_replay skill_bind skill_activate",
     ),
 ]:
     for name in names.split():

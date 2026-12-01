@@ -9,7 +9,7 @@ The container and object are visible from complementary cameras. Historical case
 
 ## Method
 
-Compare grasp, release and post-withdrawal views. Cite where the object is visible relative to the rim and where empty fingertips are visible. Track the motion of the container separately. Preserve a failed initial lift in the episode.
+The historical record includes release and withdrawal views, container motion and an earlier lift attempt.
 
 ## Limitations
 

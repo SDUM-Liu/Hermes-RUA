@@ -17,7 +17,7 @@ def server():
     home = Path(os.environ.get("EMBODIED_HOME", ".state"))
     catalog = build(home)
     address = os.environ.get("EMBODIED_SOCKET")
-    if not address and os.environ.get("EMBODIED_DEVICE"):
+    if not address and catalog.runtime.backend.name == "piper":
         address = str(home / "runtime.sock")
 
     async def list_tools(ctx, params):
@@ -36,7 +36,9 @@ def server():
     async def invoke(ctx, params):
         args = params.arguments or {}
         if address:
-            result = await asyncio.to_thread(call, address, params.name, args)
+            result = await asyncio.to_thread(
+                call, address, params.name, args, catalog.runtime.store.context
+            )
         else:
             result = await asyncio.to_thread(catalog.call, params.name, args)
         return types.CallToolResult(

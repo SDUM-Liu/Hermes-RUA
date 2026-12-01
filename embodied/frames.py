@@ -22,3 +22,18 @@ def pose(state):
     ).as_matrix()
     transform[:3, 3] = state["ee_pose"]["position_m"]
     return transform
+
+
+def tcp_in_bases(link, offset, bases):
+    """Compose world<-link<-TCP and express the result in each named base (metres, xyzw)."""
+    link_rotation = Rotation.from_quat(link[3:])
+    world_point = link[:3] + link_rotation.apply(offset.pos)
+    world_orientation = link_rotation * Rotation.from_quat(offset.rot)
+    result = {}
+    for name, base in bases.items():
+        inverse = Rotation.from_quat(base[3:]).inv()
+        result[name] = dict(
+            position_m=inverse.apply(world_point - base[:3]).tolist(),
+            quaternion_xyzw=(inverse * world_orientation).as_quat().tolist(),
+        )
+    return result

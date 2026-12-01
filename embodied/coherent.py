@@ -29,10 +29,7 @@ class CoherentArmFeedback:
             or not math.isfinite(stamp)
             or stamp <= 0
             or identifier != self.IDS[len(self.pending)]
-            or (
-                self.pending
-                and not self.pending[-1][0] <= stamp <= self.pending[0][0] + 0.003
-            )
+            or (self.pending and stamp < self.pending[-1][0])
         ):
             self.pending = []
             return

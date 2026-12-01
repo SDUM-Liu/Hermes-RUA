@@ -21,16 +21,21 @@ class Device:
         self.reply_timeout = 4.0
 
     def call(self, method, *args):
-        response = subprocess.run(
-            self.command,
-            input=json.dumps([method, args]),
-            text=True,
-            capture_output=True,
-            timeout=self.reply_timeout,
-            check=True,
-            cwd=Path(__file__).resolve().parent.parent,
-        )
-        message = json.loads(response.stdout)
+        try:
+            response = subprocess.run(
+                self.command,
+                input=json.dumps([method, args]),
+                text=True,
+                capture_output=True,
+                timeout=self.reply_timeout,
+                check=True,
+                cwd=Path(__file__).resolve().parent.parent,
+            )
+            message = json.loads(response.stdout)
+        except (subprocess.CalledProcessError, ValueError) as exc:
+            raise ConnectionError(
+                f"SDK worker did not return a complete reply for {method}: {exc}"
+            ) from exc
         if "error" in message:
             raise RuntimeError(message["error"])
         return message["result"]
@@ -64,6 +69,9 @@ class Device:
         ).get(role, {})
         return dict(
             serial=serial,
+            clock="V4L2 source PTS"
+            if cfg.get("camera_transport") == "uvc"
+            else "ROS header",
             width=width,
             height=height,
             resized=False,

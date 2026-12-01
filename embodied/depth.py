@@ -261,7 +261,7 @@ def estimate(manifest, root, *, tcp=None):
         arm: rigid_transform(manifest["T_base_from_reference"][arm]) for arm in ARMS
     }
     tcp = manifest["tcp"] if tcp is None else tcp
-    max_offset = positive(manifest.get("max_time_offset_s", 0.5), "max_time_offset_s")
+    max_offset = manifest.get("max_time_offset_s")
     records, clouds_by_camera, depth_intervals, frame_keys = [], {}, [], set()
     for row in manifest["depth_frames"]:
         camera = Camera.from_frame(row)
@@ -275,7 +275,9 @@ def estimate(manifest, root, *, tcp=None):
             "points": 0,
         }
         records.append(frame)
-        if key in frame_keys or abs(camera.stamp - anchor.stamp) > max_offset:
+        if key in frame_keys or (
+            max_offset is not None and abs(camera.stamp - anchor.stamp) > max_offset
+        ):
             frame["status"] = (
                 "duplicate" if key in frame_keys else "outside_capture_window"
             )

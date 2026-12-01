@@ -228,7 +228,7 @@ def run_agent_demo(use_tool=False):
 
     with (
         tempfile.TemporaryDirectory() as profile,
-        patch.dict(os.environ, HERMES_HOME=profile),
+        patch.dict(os.environ, HERMES_HOME=profile, EMBODIED_BACKEND="fake"),
         patch.object(tempfile, "tempdir", tempfile.gettempdir()),
     ):
         os.environ.pop("EMBODIED_DEVICE", None)

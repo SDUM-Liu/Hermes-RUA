@@ -9,7 +9,7 @@ Choosing an observation for an occluded task feature.
 
 ## Method
 
-Inspect the available camera roles. Select the view where the feature is visible. Record the frame reference, timestamp and occlusion.
+Camera roles, timestamps and source frame references are available individually.
 
 ## Limitations
 

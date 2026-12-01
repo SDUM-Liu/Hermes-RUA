@@ -7,6 +7,7 @@ from uuid import uuid4
 
 class Store:
     def __init__(self, home):
+        self.context = {}
         self.home = Path(home)
         self.home.mkdir(mode=0o700, parents=True, exist_ok=True)
         with self.connect() as db:
@@ -36,6 +37,7 @@ class Store:
         episode = uuid4().hex
         with self.connect() as db:
             db.execute("insert into episodes values(?,?,?)", (episode, session, goal))
+        self.record(episode, "episode_start", session=session, goal=goal)
         return episode
 
     def record(self, episode, event_kind, **payload):
@@ -46,7 +48,7 @@ class Store:
                     episode,
                     time.time(),
                     event_kind,
-                    json.dumps(payload, allow_nan=False),
+                    json.dumps(self.context | payload, allow_nan=False),
                 ),
             ).lastrowid
 

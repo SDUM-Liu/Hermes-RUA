@@ -9,7 +9,7 @@ Original RGB mask and registered scene-stable depth bundle are available.
 
 ## Method
 
-Inspect the selected mask. Supply source-specific intrinsics, depth scale and extrinsics. Use the depth estimate to compare the per-arm candidate intervals.
+The depth tool accepts a source mask, intrinsics, depth scale and extrinsics. Its outputs include per-base geometric intervals.
 
 ## Limitations
 

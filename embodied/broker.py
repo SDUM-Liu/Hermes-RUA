@@ -9,13 +9,18 @@ import socketserver
 MAX_LINE = 4 * 1024 * 1024
 
 
-def call(socket_path, name, args):
+def call(socket_path, name, args, expected_backend=None):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
         client.settimeout(15)
-        client.connect(str(socket_path))
-        client.sendall(json.dumps([name, args]).encode() + b"\n")
-        with client.makefile("rb") as stream:
-            return json.loads(stream.readline(MAX_LINE))
+        try:
+            client.connect(str(socket_path))
+            client.sendall(json.dumps([name, args, expected_backend]).encode() + b"\n")
+            with client.makefile("rb") as stream:
+                return json.loads(stream.readline(MAX_LINE))
+        except (TimeoutError, ConnectionError, ValueError) as exc:
+            return dict(
+                ok=False, code="communication_unknown", message=f"{name}: {exc}"
+            )
 
 
 def serve():
@@ -30,7 +35,17 @@ def serve():
         def handle(self):
             self.connection.settimeout(15)
             try:
-                name, args = json.loads(self.rfile.readline(MAX_LINE))
+                name, args, *selection = json.loads(self.rfile.readline(MAX_LINE))
+                expected = selection[0] if selection else None
+                actual = (
+                    catalog.runtime.store.context
+                    if isinstance(expected, dict)
+                    else catalog.runtime.backend.name
+                )
+                if expected is not None and expected != actual:
+                    raise ValueError(
+                        "selected backend or configuration differs from broker"
+                    )
                 result = catalog.call(name, args)
             except Exception as exc:
                 result = dict(ok=False, code=type(exc).__name__, message=str(exc))

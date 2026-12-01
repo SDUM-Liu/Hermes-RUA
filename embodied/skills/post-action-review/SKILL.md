@@ -9,7 +9,7 @@ A controller receipt exists and an object-level effect is in question.
 
 ## Method
 
-Compare timestamped frames before and after the action. State the observed change and cite the references. Record unresolved conditions individually.
+Receipts carry dispatch information. Timestamped images and device samples can be linked to a model assessment.
 
 ## Limitations
 

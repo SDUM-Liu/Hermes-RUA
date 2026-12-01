@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -7,15 +8,32 @@ from .tools import Tools
 
 
 def build(home, device_config=None):
-    if device_config:
+    device_config = device_config or os.environ.get("EMBODIED_DEVICE")
+    selection = os.environ.get("EMBODIED_BACKEND", "piper" if device_config else "fake")
+    if selection == "piper":
+        if not device_config:
+            raise ValueError("EMBODIED_DEVICE must name a Piper configuration")
         from .device import Device
 
         backend = Device(device_config)
-    else:
+    elif selection == "robowild":
+        from .robowild import RoboWild
+
+        backend = RoboWild(home)
+    elif selection == "fake":
         from .fake import FakeBackend
 
         backend = FakeBackend()
-    runtime = Runtime(backend, Store(home))
+    else:
+        raise ValueError(f"unknown EMBODIED_BACKEND {selection!r}")
+    store = Store(home)
+    config = getattr(backend, "config", None)
+    if isinstance(config, Path):
+        config = dict(path=str(config), sha256=sha256(config.read_bytes()).hexdigest())
+    store.context = dict(
+        environment=selection, robot_config=config or {"robot": backend.name}
+    )
+    runtime = Runtime(backend, store)
     catalog = Tools(runtime)
     from .learning import add_tools
 
@@ -23,6 +41,10 @@ def build(home, device_config=None):
     from .perception import add_tools as geometry
 
     geometry(catalog)
+    if selection == "robowild":
+        from .robowild import add_tools as sim_tools
+
+        sim_tools(catalog)
     return catalog
 
 
@@ -30,7 +52,7 @@ def register(ctx):
     home = Path(os.environ.get("EMBODIED_HOME", ".state"))
     catalog = build(home)
     socket = os.environ.get("EMBODIED_SOCKET")
-    if os.environ.get("EMBODIED_DEVICE") and not socket:
+    if catalog.runtime.backend.name == "piper" and not socket:
         socket = home / "runtime.sock"
     from .broker import call
 
@@ -38,7 +60,9 @@ def register(ctx):
 
         def handler(args, _name=name, **kwargs):
             return json.dumps(
-                call(socket, _name, args) if socket else catalog.call(_name, args),
+                call(socket, _name, args, catalog.runtime.store.context)
+                if socket
+                else catalog.call(_name, args),
                 allow_nan=False,
             )
 

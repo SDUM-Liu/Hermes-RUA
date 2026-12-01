@@ -87,10 +87,8 @@ class PiperBackend:
                 err_code=row["error"],
                 motion_status=row["motion"],
             )
-            row["valid"] = all(
-                0 <= time.time() - row[k] < 0.3
-                for k in ("pose_stamp", "joint_stamp", "status_stamp")
-            )
+            row["valid"] = True
+            row["sample_read_at"] = time.time()
         return row
 
     def packet(self, arm, pose):

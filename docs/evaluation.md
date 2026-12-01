@@ -35,3 +35,5 @@ scripts/check_hardware.py 通过 SDK 读取两臂状态并并发采集三个相�
 - **部分迁移。** 深度工具消费已有标定数据和 SAM2 掩膜。在线深度采集及分割推理仍需接入。其他型号机器人后端属于后续扩展。
 
 建议下一次现场验收从短行程 MOVE_P、空夹爪行程和中途取消开始，保存源帧、SDK 反馈、停止回执和独立签名。
+
+RoboWild deployment evidence, including the host compatibility failure, is in the [simulator validation record](robowild.md#workstation-validation).

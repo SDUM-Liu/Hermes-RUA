@@ -9,7 +9,7 @@ Starting or resuming an episode.
 
 ## Method
 
-Bind the goal to a session. On resume, inspect recent observations, receipts and unresolved actions. Save new state references before continuing.
+A session groups episodes. The event history includes observations, receipts and model-authored notes.
 
 ## Limitations
 

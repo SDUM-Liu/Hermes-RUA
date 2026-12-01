@@ -3,8 +3,12 @@ import json
 from uuid import uuid4
 
 
-def capture(runtime, episode, camera):
-    data, mime, stamp = runtime.backend.image(camera)
+def capture(runtime, episode, camera, channel="rgb"):
+    extra = {}
+    if hasattr(runtime.backend, "capture"):
+        data, mime, stamp, extra = runtime.backend.capture(camera, channel)
+    else:
+        data, mime, stamp = runtime.backend.image(camera)
     digest = sha256(data).hexdigest()
     directory = runtime.store.home / "frames"
     directory.mkdir(exist_ok=True)
@@ -22,6 +26,7 @@ def capture(runtime, episode, camera):
     )
     if hasattr(runtime.backend, "frame_info"):
         provenance.update(runtime.backend.frame_info(camera, data))
+    provenance.update(extra)
     event = runtime.store.record(episode, "observation", **provenance)
     return dict(ref=event, **provenance)
 

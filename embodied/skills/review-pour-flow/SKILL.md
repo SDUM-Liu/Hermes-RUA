@@ -9,7 +9,7 @@ A pouring episode has a view of both the bottle mouth and cup opening. Historica
 
 ## Method
 
-Check whether visible flow intersects the cup opening. Compare flow, cutoff and final upright frames. Record the observer's statement about newly spilled water separately from what the camera can resolve. Preserve the preceding failed attempt when summarizing the retry.
+The historical record includes flow and cutoff frames, an earlier attempt and an onsite assessment of spilled water.
 
 ## Limitations
 

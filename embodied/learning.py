@@ -14,6 +14,7 @@ class Learning:
         with store.connect() as db:
             db.executescript("""
             CREATE TABLE IF NOT EXISTS memories(id INTEGER PRIMARY KEY, episode TEXT REFERENCES episodes, kind TEXT, body TEXT);
+            CREATE TABLE IF NOT EXISTS memory_provenance(id INTEGER PRIMARY KEY REFERENCES memories, payload TEXT);
             CREATE TABLE IF NOT EXISTS revisions(name TEXT, rev INTEGER, body TEXT, origin TEXT, tested INTEGER DEFAULT 0, verified INTEGER DEFAULT 0, PRIMARY KEY(name,rev));
             CREATE TABLE IF NOT EXISTS trials(episode TEXT PRIMARY KEY REFERENCES episodes, name TEXT, rev INTEGER, start_seq INTEGER, FOREIGN KEY(name,rev) REFERENCES revisions(name,rev));
             CREATE TABLE IF NOT EXISTS evaluations(episode TEXT PRIMARY KEY REFERENCES trials, outcome TEXT, refs TEXT, reviewer TEXT, explanation TEXT);
@@ -27,28 +28,48 @@ class Learning:
 
         with self.store.connect() as db:
             for doc in sorted((Path(__file__).parent / "skills").glob("*/SKILL.md")):
+                name, body = doc.parent.name, doc.read_text()
+                origin = "local-source:" + name
                 db.execute(
-                    "insert or ignore into revisions(name,rev,body,origin) values(?,1,?,?)",
-                    (
-                        doc.parent.name,
-                        doc.read_text(),
-                        "local-source:" + doc.parent.name,
-                    ),
+                    "insert into revisions(name,rev,body,origin) "
+                    "select ?,coalesce((select max(rev) from revisions where name=?),0)+1,?,? "
+                    "where not exists(select 1 from revisions where name=? and origin=? and body=?)",
+                    (name, name, body, origin, name, origin, body),
                 )
 
-    def remember(self, episode, kind, body):
+    def remember(self, episode, kind, body, refs=()):
+        sources = []
+        for ref in refs:
+            frame = observation(self.store, episode, ref)
+            sources.append(
+                {k: frame[k] for k in ("source", "camera", "stamp", "digest")}
+                | {"ref": ref}
+            )
         with self.store.connect() as db:
-            return db.execute(
+            key = db.execute(
                 "insert into memories(episode,kind,body) values(?,?,?)",
                 (episode, kind, body),
             ).lastrowid
+            db.execute(
+                "insert into memory_provenance values(?,?)",
+                (key, json.dumps(self.store.context | {"observations": sources})),
+            )
+            return key
 
     def recall(self, query):
         with self.store.connect() as db:
             return [
-                dict(episode=e, kind=k, body=b)
-                for e, k, b in db.execute(
-                    "select episode,kind,body from memories where instr(lower(body),lower(?))>0 order by id desc limit 20",
+                dict(
+                    episode=e,
+                    kind=k,
+                    body=b,
+                    provenance=json.loads(origin) if origin else None,
+                )
+                for e, k, b, origin in db.execute(
+                    "select m.episode,m.kind,m.body,coalesce(p.payload,(select payload from events "
+                    "where episode=m.episode and kind='episode_start' order by seq limit 1)) "
+                    "from memories m left join memory_provenance p on p.id=m.id "
+                    "where instr(lower(m.body),lower(?))>0 order by m.id desc limit 20",
                     (query,),
                 )
             ]
@@ -244,14 +265,14 @@ class Learning:
 
 def add_tools(catalog):
     learning = Learning(catalog.runtime.store)
+    memory_schema = fields(
+        episode=TEXT, kind={"enum": ["semantic", "failure", "reflection"]}, body=TEXT
+    )
+    memory_schema["properties"]["refs"] = {"type": "array", "items": INT}
     catalog.add(
         "remember",
-        "Store episode-linked experience.",
-        fields(
-            episode=TEXT,
-            kind={"enum": ["semantic", "failure", "reflection"]},
-            body=TEXT,
-        ),
+        "Store episode-linked experience with optional observation references.",
+        memory_schema,
         learning.remember,
     )
     catalog.add(

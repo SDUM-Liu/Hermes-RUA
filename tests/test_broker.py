@@ -31,6 +31,13 @@ class Broker(unittest.TestCase):
                     self.assertTrue(msg["ok"], msg)
                     return msg["result"]
 
+                mismatch = call(
+                    socket,
+                    "embodied_grip",
+                    dict(arm="right", effort=0, width_m=0.04),
+                    "piper",
+                )
+                self.assertFalse(mismatch["ok"])
                 episode = invoke("episode", session="test", goal="inspect")
                 a = invoke("grip", episode=episode, arm="right", effort=0, width_m=0.01)
                 invoke("stop", episode=episode, arm="right", kind="grip")
