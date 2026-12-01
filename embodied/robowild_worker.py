@@ -18,7 +18,7 @@ from threading import Thread, current_thread, main_thread
 from types import SimpleNamespace
 from uuid import uuid4
 
-from .robowild import CAMERAS, TERMS, validate_targets
+from .robowild import CAMERAS, SENSORIMOTOR, TERMS, validate_targets
 
 
 _SHUTDOWN = object()
@@ -68,6 +68,9 @@ class Simulation:
     def __init__(self, env, task, *, isaac45=False):
         self.env, self.task = env, task
         self.isaac45 = isaac45
+        self.features = (SENSORIMOTOR,) if isaac45 else ()
+        if isaac45:
+            self._anchors = {}
         self.robot = env.scene["robot"]
         self.manager = env.action_manager
         self.order = list(self.manager.active_terms)
@@ -120,7 +123,13 @@ class Simulation:
             self.targets["gripper_action_" + arm] = lane(grip.hold_command()).tolist()
         return dict(**self.stamp(), episode=episode, step_dt_s=self.env.step_dt)
 
-    def state(self, arm):
+    def state(self, arm, kinematics=False):
+        if kinematics and not self.isaac45:
+            raise ValueError("Measured ALOHA TCP kinematics require the Isaac Sim 4.5 worker.")
+        if self.isaac45 and arm == "both":
+            return {side: self.state(side, kinematics) for side in ("left", "right")}
+        if kinematics and (not self.run_id or self.ended):
+            raise RuntimeError("Open a simulation episode before reading live TCP kinematics.")
         from robowild.robots.aloha import AlohaIKActionsCfg
 
         from .frames import tcp_in_bases
@@ -150,7 +159,7 @@ class Simulation:
                 contacts[sensor_name] = (
                     None if forces is None else lane(forces).tolist()
                 )
-        return dict(
+        state = dict(
             **self.stamp(),
             contact_forces_world_n=contacts,
             arm=arm,
@@ -171,6 +180,11 @@ class Simulation:
             ).tolist(),
             targets=self.targets,
         )
+        if kinematics:
+            from .robowild_kinematics45 import measured_state
+
+            return measured_state(self, arm, state, lane)
+        return state
 
     def step(self, terms):
         import torch
@@ -335,7 +349,9 @@ class Worker:
             rid, op, args = wire["request_id"], wire["op"], wire["args"]
             if wire["task"] != self.sim.task:
                 raise ValueError("worker task differs from configured task")
-            if op == "submit":
+            if op == "capabilities":
+                result = {"features": list(getattr(self.sim, "features", ()))}
+            elif op == "submit":
                 action_id = args["action_id"]
                 validate_targets(args["terms"])
                 result = dict(

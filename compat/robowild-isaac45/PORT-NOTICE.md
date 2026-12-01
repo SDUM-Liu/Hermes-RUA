@@ -8,3 +8,8 @@ The installer extracts the original USD transforms module from the stated Isaac 
 commit. That file retains its copyright and SPDX header. See LICENSE-IsaacLab
 for the BSD 3-Clause license. NVIDIA Isaac Sim, the separate RoboWild dataset and
 other dependencies are obtained from their respective publishers.
+
+The EAF deployment helpers adapt validation of typed contact-map keys and
+normalize identifiers in external ASCII USD layers that the 4.5 reader rejects.
+They operate on derived cache files. Geometry, textures, simulator binaries
+and modified copies of dataset assets are not distributed in this source package.

@@ -1,4 +1,4 @@
-"""Run pinned RoboWild task 01-01 using the isolated Lab 2 / Isaac Sim 4.5 port."""
+"""Run a pinned RoboWild ALOHA task on the isolated Lab 2 / Isaac Sim 4.5 port."""
 import argparse
 import json
 import os
@@ -13,10 +13,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=("catalog", "prepare", "config", "reset", "step"))
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--task", default=os.environ.get("ROBOWILD_TASK", "01-01"))
     args = parser.parse_args()
     if args.stage == "catalog":
-        from robowild.tasks import load_task, prepare_task
-        task = load_task("robowild", "01-01")
+        from robowild.tasks import load_task
+        task = load_task("robowild", args.task)
         data = {"task_id": task.task_id, "scene": str(task.scene), "instruction": task.instruction}
         print("PORT45", json.dumps(data), flush=True)
         completed(args.stage)
@@ -28,7 +29,7 @@ def main():
         from runtime45 import install_runtime45
         install_runtime45()
         from robowild.tasks import load_task, make_env_cfg, make_env, prepare_task
-        task = prepare_task(load_task("robowild", "01-01"))
+        task = prepare_task(load_task("robowild", args.task))
         print("PORT45 prepare", task.evaluator_cls.__name__, flush=True)
         if args.stage == "prepare":
             completed(args.stage)

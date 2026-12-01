@@ -49,21 +49,37 @@ def build(home, device_config=None):
 
 
 def register(ctx):
+    """Register the Hermes plugin, including native RoboWild RGB tool results."""
+    _register(ctx, native_rgb=True)
+
+
+def register_raw(ctx):
+    """Register JSON-only handlers for protocol clients and custom media adapters."""
+    _register(ctx, native_rgb=False)
+
+
+def _register(ctx, *, native_rgb):
     home = Path(os.environ.get("EMBODIED_HOME", ".state"))
     catalog = build(home)
     socket = os.environ.get("EMBODIED_SOCKET")
     if catalog.runtime.backend.name == "piper" and not socket:
         socket = home / "runtime.sock"
     from .broker import call
+    from .robowild_vision import VISUAL_TOOLS, visual_result
+
+    native_rgb = native_rgb and catalog.runtime.backend.name == "robowild"
+
+    def dispatch(name, args):
+        if socket:
+            return call(socket, name, args, catalog.runtime.store.context)
+        return catalog.call(name, args)
 
     for name, (schema, _) in catalog.entries.items():
 
         def handler(args, _name=name, **kwargs):
-            return json.dumps(
-                call(socket, _name, args, catalog.runtime.store.context)
-                if socket
-                else catalog.call(_name, args),
-                allow_nan=False,
-            )
+            reply = dispatch(_name, args)
+            if native_rgb and _name in VISUAL_TOOLS and reply["ok"]:
+                return visual_result(_name, args, reply, dispatch)
+            return json.dumps(reply, allow_nan=False)
 
         ctx.register_tool(name=name, toolset="embodied", schema=schema, handler=handler)

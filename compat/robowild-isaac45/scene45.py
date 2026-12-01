@@ -11,19 +11,23 @@ import sys
 from types import ModuleType
 
 
-# These four Scene01 layers use the Unicode prim identifiers added after USD 22.
-_UNICODE_ASSETS = {
-    "blenderkit/e0fbf8a5-9baa-4dde-87d6-0b44e07a70fa/model.usda",
-    "blenderkit/8e8c432b-3c23-40d1-8a07-ee4b248e9ebd/model.usda",
-    "blenderkit/e0b35dc0-da3f-4f30-9c6f-a3c9cde170d1/key_ring/model.usda",
-    "blenderkit/e0b35dc0-da3f-4f30-9c6f-a3c9cde170d1/key01/model.usda",
-}
-
 # Capture only prim declarations, path literals and asset literals. Texture
 # filenames and Blender metadata strings may legitimately contain Unicode.
 _USDA_REFERENCES = re.compile(
     r'(?m)^(?P<declaration>[ \t]*(?:def|over|class)(?:[ \t]+[A-Za-z_]\w*)?[ \t]+)"(?P<name>[^"\n]+)"'
     r'|<(?P<target>[^<>\n]+)>|@(?P<asset>[^@\n]+)@'
+)
+
+
+# USD 22 also restricts the namespaced identifier of an authored primvar.
+# These expressions only match its declaration and a shader's primvar binding.
+_PRIMVAR_DECL = re.compile(
+    r"(?m)^(?P<prefix>[ \t]*(?:(?:custom|uniform|varying)[ \t]+)*"
+    r"[a-zA-Z][a-zA-Z0-9_]*(?:\[\])?[ \t]+primvars:)(?P<name>[\w:]+)"
+)
+_PRIMVAR_READER = re.compile(
+    r'(?m)^(?P<prefix>[ \t]*(?:uniform[ \t]+)?(?:token|string)[ \t]+'
+    r'inputs:(?:varname|geomprop)[ \t]*=[ \t]*)"(?P<name>[^"\n]+)"'
 )
 
 
@@ -33,22 +37,32 @@ def legacy_prim_path(path: str) -> str:
 
 
 @cache
-def _convert_asset(asset_id: str, source: str) -> str:
+def _convert_asset(asset_id: str, source: str) -> str | None:
     """Write an isolated USDA layer, keeping geometry and texture resources intact."""
     path = Path(source)
     raw = path.read_bytes()
     # Absolute asset references in the generated layer depend on its source directory.
     texture_base = path.parent.resolve()
-    digest = sha256(b"robowild-usd22-v2\0" + os.fsencode(texture_base / path.name) + b"\0" + raw).hexdigest()
-    output = Path(__file__).resolve().parent / "usd22-assets" / digest / asset_id
+    digest = sha256(b"robowild-usd22-v3\0" + os.fsencode(texture_base / path.name) + b"\0" + raw).hexdigest()
+    cache_dir = Path(os.environ.get("ROBOWILD45_ASSET_CACHE", Path(__file__).with_name("usd22-assets")))
+    # Native asset IDs can also be absolute. Use the hashed source identity and
+    # its file name so every derived layer stays under the selected cache.
+    output = cache_dir.resolve() / digest / path.name
     if output.is_file():
         return str(output)
 
+    changed_name = False
+    def encode_identifier(name):
+        nonlocal changed_name
+        result = legacy_prim_path(name)
+        changed_name |= result != name
+        return result
+
     def replace(match):
         if match["name"] is not None:
-            return f'{match["declaration"]}"{legacy_prim_path(match["name"])}"'
+            return f'{match["declaration"]}"{encode_identifier(match["name"])}"'
         if match["target"] is not None:
-            return f'<{legacy_prim_path(match["target"])}>'
+            return f'<{encode_identifier(match["target"])}>'
         # With the USD layer in a separate cache, resolve its native relative assets.
         target = match["asset"]
         if target.startswith("./") or target.startswith("../"):
@@ -56,16 +70,54 @@ def _convert_asset(asset_id: str, source: str) -> str:
         return match.group()
 
     converted = _USDA_REFERENCES.sub(replace, raw.decode("utf-8"))
+    renamed_vars = {}
+
+    def primvar(match):
+        name = match["name"]
+        # The optional :indices attribute belongs to the same indexed primvar.
+        base = name.removesuffix(":indices")
+        if not base.isascii():
+            renamed_vars[base] = encode_identifier(base)
+        return match["prefix"] + renamed_vars.get(base, base) + name[len(base):]
+
+    converted = _PRIMVAR_DECL.sub(primvar, converted)
+    if not changed_name:
+        return None
+    if renamed_vars:
+        def binding(match):
+            return match["prefix"] + '"' + renamed_vars.get(match["name"], match["name"]) + '"'
+        converted = _PRIMVAR_READER.sub(binding, converted)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False) as handle:
-        tmp = Path(handle.name)
-        try:
+    handle = NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=output.parent, delete=False)
+    tmp = Path(handle.name)
+    try:
+        with handle:
             handle.write(converted)
-            handle.flush()
-            os.replace(tmp, output)
-        finally:
-            tmp.unlink(missing_ok=True)
+        os.replace(tmp, output)
+    finally:
+        tmp.unlink(missing_ok=True)
     return str(output)
+
+
+@cache
+def compatible_asset_file(asset_id: str, path: str) -> str:
+    if not path.lower().endswith(".usda"):
+        return path
+    from pxr import Sdf, Tf
+    try:
+        if not Sdf.Layer.FindOrOpen(path):
+            raise ValueError(f"Could not open USD layer: {path}")
+    except Tf.ErrorException:
+        # The old C++ parser may quote one byte of a UTF-8 identifier in an
+        # error. Formatting that diagnostic as Python text would itself fail.
+        mapped = _convert_asset(asset_id, path)
+        if mapped is None:
+            raise
+        # Unsupported syntax beyond an identifier must still surface.
+        if not Sdf.Layer.FindOrOpen(mapped):
+            raise ValueError(f"Could not open converted USD layer: {mapped}")
+        return mapped
+    return path
 
 
 def _install_asset_paths():
@@ -73,9 +125,9 @@ def _install_asset_paths():
 
     native_find = asset_loader.find_asset_file
 
+    @cache
     def find_asset_file(asset_id: str, source: str | None = None) -> str:
-        path = native_find(asset_id, source=source)
-        return _convert_asset(asset_id, path) if asset_id in _UNICODE_ASSETS else path
+        return compatible_asset_file(asset_id, native_find(asset_id, source=source))
 
     asset_loader.find_asset_file = find_asset_file
 

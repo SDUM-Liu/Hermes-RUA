@@ -18,6 +18,9 @@ for kind, names in [
     for name in names.split():
         SHAPES["embodied_" + name] = kind
 
+for name in ("tcp_state", "tcp", "bimanual_tcp", "hold", "backproject", "region_stats", "project", "pixel_view"):
+    SHAPES["embodied_sim_" + name] = OBJECT
+
 
 def result_schema(name):
     return {

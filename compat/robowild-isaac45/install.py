@@ -1,4 +1,4 @@
-"""Install the RoboWild 01-01 / ALOHA compatibility source into a new directory."""
+"""Install RoboWild ALOHA compatibility sources into a new directory."""
 
 import argparse
 import hashlib
@@ -13,7 +13,7 @@ import tempfile
 
 
 def git(repo, *args):
-    return subprocess.check_output(["git", "-C", str(repo), *args])
+    return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", str(repo), *args])
 
 
 def digest(data):
@@ -79,11 +79,12 @@ def main():
         for variable in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
             patch_env.pop(variable, None)
         patch_env["GIT_CEILING_DIRECTORIES"] = str(stage.parent)
-        subprocess.run(["git", "apply", "--no-index", "--whitespace=nowarn", str(package / "port.patch")],
+        subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "apply",
+                        "--no-index", "--whitespace=nowarn", str(package / "port.patch")],
                        cwd=stage, env=patch_env, check=True)
-        for name in ("pose45.py", "runtime45.py", "scene45.py", "task45.py",
-                     "LICENSE-RoboWild", "LICENSE-IsaacLab", "PORT-NOTICE.md", "run45.sh"):
-            shutil.copyfile(package / name, stage / name)
+        for name in (*manifest["package_sha256"], "PORT-NOTICE.md"):
+            if name != "port.patch":
+                shutil.copyfile(package / name, stage / name)
         (stage / "run45.sh").chmod(0o755)
         source = manifest["isaaclab_usd_utils"] + ":source/isaaclab/isaaclab/sim/utils/transforms.py"
         (stage / "usd_transforms45.py").write_bytes(git(args.lab3, "show", source))

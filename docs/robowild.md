@@ -4,6 +4,8 @@ Hermes uses the existing EAF catalog, episode store and memory. The RoboWild bac
 
 ## Run the validated Isaac Sim 4.5 task on jszx2
 
+The source port also accepts a task ID with `--task` or `ROBOWILD_TASK`. The multi-scene guide covers Lab 2 contact mappings, isolated USD conversion caches, and CPU asset checks for 01-01, 22-10, 27-02 and 03-09. [Multi-scene reproduction](../compat/robowild-isaac45/README.md#多场景复现)
+
 Task `01-01` runs on Ubuntu 20.04.6 with the NVIDIA Isaac Sim 4.5.0 standalone distribution, Isaac Lab v2.0.2 and a source adaptation of the pinned RoboWild task. The port uses the original task definition and evaluator. The source package includes the installation instructions, dependency list, upstream revisions and licenses. [4.5 source port](../compat/robowild-isaac45/README.md)
 
 From the EAF checkout on jszx2, start the worker in one shell.
@@ -27,6 +29,32 @@ unset EMBODIED_SOCKET
 ```
 
 The smoke captures three RGB images and three float32 optical-axis depth arrays, reads the left arm's measured state, sends one small joint target, reads its receipt and updated state, captures a subsequent image, ends the episode, and resets again. The result includes artifact paths, simulation times, frame identifiers and run IDs. A step advances 48 physics substeps at 240 Hz (0.2 s). The model-backed `embodied run` command below uses the same environment.
+
+### RGB-D measurements and Cartesian arm control
+
+Install the client dependencies in the EAF environment. Start the 4.5 worker from this checkout, then start the agent. The agent discovers the worker's tools when it builds its catalog. The following probe lists the available tools without opening an episode or advancing physics.
+
+```bash
+uv pip install --python .venv/bin/python -e '.[robowild]'
+.venv/bin/python - <<'PY'
+import os
+from embodied.integration import build
+catalog = build(os.environ["EMBODIED_HOME"])
+print(sorted(name for name in catalog.entries if name.startswith("embodied_sim_")))
+PY
+```
+
+These tools share the episode ID returned by `embodied_episode`. Call `embodied_sim_reset` to start that simulation episode.
+
+| Tools | Inputs and results |
+| --- | --- |
+| `embodied_sim_tcp_state` | Reads the selected arm's world TCP pose, joint angles, aperture, gripper-pad centers, and measured contacts. Positions are in metres and quaternions are XYZW. |
+| `embodied_sim_tcp`, `embodied_sim_bimanual_tcp` | Choose a world position for each selected arm. Orientation may be a quaternion or a pair of world directions for approach (local +Z) and closing (local +X). Each bimanual tick submits both targets in one native action. The response includes before/after measurements and per-step action IDs. |
+| `embodied_sim_hold` | Holds named native joint, gripper or base targets for the requested `control_steps` or `duration_s`. The TCP tools accept the same timing parameters. |
+| `embodied_sim_backproject`, `embodied_sim_region_stats`, `embodied_sim_project` | Resolve matching RGB and depth from an episode to measure pixels or regions, or project world points and the measured TCP into the image. Supply the source `rgb_ref` and optionally its matching `depth_ref`. |
+| `embodied_sim_pixel_view` | Crops or enlarges RGB by original pixel coordinates, with optional numbered marks or grid. Hermes receives the derived PNG. The JSON result includes the derived observation ref, source ref, crop bounds and scale. |
+
+The default `ROBOWILD_IK=measured` uses the differential controller exercised in the GPU simulator. For a separate experiment, `ROBOWILD_IK=bounded` selects a CPU-tested controller that solves for actuator speed and joint limits together. Set this variable in the agent process before it builds the catalog. EAF records the selected solver in the episode's robot configuration.
 
 ## Reproduce the upstream Isaac Sim 6 installation
 

@@ -6,12 +6,14 @@
   "package_sha256": {
     "LICENSE-IsaacLab": "df351ebfa8af317bf5a9ad83df63a8b68e4f5c04b71f30767cdb27aa434eac62",
     "LICENSE-RoboWild": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "audit_assets.py": "49606d51592639dba5c3794ae21d407e9ea2fb61c2ab717201595b3d79b8b519",
+    "audit_uv_geometry.py": "d3b027245fa8c525690a57253bfe507d60ab65bfa0e0aa8c9cc9e8fe53428355",
     "port.patch": "8e59b18bb6f03384edac8a6a8117e383e35ad1e681e05789cdd3b9596f2ab2af",
     "pose45.py": "fce3fdf40ddcda4f035e4a93b5d24703c25f5995415951ffe8396b194b8a78c5",
     "run45.sh": "e6b0fc2ccd2d256a3aa2ab65af6a23c6efce193378e78fca3a4b04dd9e998169",
-    "runtime45.py": "757650d523d7b28c660ae370628b9015454b37b10028f7b57f16a1d27c0985c8",
-    "scene45.py": "a398acbb74bf73a867a2628cc8980025234bc132c5bd8ad03d8702f9c8994e34",
-    "task45.py": "68e304c0e32728fcb49a57fd4c223c0cc838d2b25b81d34236e5e270cdbda166"
+    "runtime45.py": "6054079db61e2bc50c6def1cb3a3fade74fa82c33274de4460c181a39704e12b",
+    "scene45.py": "385936abcf29ecb97ccebcc780921bec61283bea8dca113f5a86e7c3a3a0eb3d",
+    "task45.py": "f9270b0161cadb77474e7f91855b52f1a5f50b485fb4ddd8f30e83a5f69ac759"
   },
   "usd_transforms45_sha256": "ef40d7ddf3b4977b13a145bddc241abbb02efacc64d8dfe2ca23406273f07791",
   "python_sha256": {

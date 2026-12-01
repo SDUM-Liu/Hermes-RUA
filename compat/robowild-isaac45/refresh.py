@@ -17,12 +17,13 @@ import tarfile
 
 ROBOWILD = "c947884b3b449db225cb0afc76ffa8876c41cdda"
 LAB3 = "354168560f6fd25a3983126fab05f632d858c5d1"
-HELPERS = ("pose45.py", "runtime45.py", "scene45.py", "task45.py")
+HELPERS = ("pose45.py", "runtime45.py", "scene45.py", "task45.py",
+           "audit_assets.py", "audit_uv_geometry.py")
 EXPORTS = (*HELPERS, "run45.sh", "port.patch", "manifest.json", "LICENSE-RoboWild", "LICENSE-IsaacLab")
 
 
 def git(repo, *args):
-    return subprocess.check_output(["git", "-C", str(repo), *args])
+    return subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", str(repo), *args])
 
 
 def checksum(data):
@@ -35,6 +36,9 @@ def portable_runner(source):
     start = 'rw45="$(dirname "$p")"\n'
     end = 'unset CONDA_PREFIX VIRTUAL_ENV PYTHONEXE PYTHONHOME\n'
     launch = '"$rw45/engine/python.sh"'
+    if ('"${ISAACSIM45_ROOT:?Set ISAACSIM45_ROOT' in source and
+            'exec "$ISAACSIM45_ROOT/python.sh" -m embodied.robowild_worker' in source):
+        return source.encode()
     if source.count(start) != 1 or source.count(end) != 1 or source.count(launch) != 1:
         raise ValueError("Review the changed deployment launcher before refreshing.")
     head, rest = source.split(start)
@@ -89,7 +93,7 @@ def make_snapshot(repo, lab3, port):
     old = (b'    checkout = Path(__file__).resolve().parents[2] / "rw" / "IsaacLab"\n'
            b'    source = checkout / "source/isaaclab/isaaclab/sim/utils/transforms.py"')
     new = b'    source = Path(__file__).with_name("usd_transforms45.py")'
-    if blobs["scene45.py"].count(old) != 1:
+    if blobs["scene45.py"].count(old) != 1 and blobs["scene45.py"].count(new) != 1:
         raise ValueError("Review the new scene45 transform-module lookup before refreshing.")
     blobs["scene45.py"] = blobs["scene45.py"].replace(old, new)
     blobs["run45.sh"] = portable_runner((port / "run45.sh").read_text())

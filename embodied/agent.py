@@ -23,7 +23,12 @@ def run(
     from .integration import register
 
     class AgentRegistry:
-        register_tool = staticmethod(registry.register)
+        @staticmethod
+        def register_tool(**tool):
+            if os.environ.get("EMBODIED_BACKEND") == "robowild":
+                # Profile tools take precedence over the process-global registry.
+                tool["scope"] = registry.current_scope_key()
+            registry.register(**tool)
 
     register(AgentRegistry())
     resolved = resolve_runtime_provider(

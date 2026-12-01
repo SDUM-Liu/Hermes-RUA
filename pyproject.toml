@@ -12,6 +12,7 @@ dependencies = ["jsonschema==4.26.0", "cryptography==50.0.2"]
 
 [project.optional-dependencies]
 geometry = ["numpy==2.5.5", "scipy==1.18.1", "opencv-python-headless==5.1.0.95"]
+robowild = ["numpy>=1.24", "scipy>=1.10", "Pillow>=9.1"]
 
 [project.scripts]
 embodied = "embodied.cli:main"

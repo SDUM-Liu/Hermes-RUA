@@ -13,6 +13,7 @@ CAMERAS = {
     "left_wrist": "wrist_cam_fl",
     "right_wrist": "wrist_cam_fr",
 }
+SENSORIMOTOR = "aloha_sensorimotor_v1"
 TERMS = {
     "arm_action_left": 6,
     "gripper_action_left": 1,
@@ -83,6 +84,16 @@ class RoboWild:
         validate_targets(terms)
         return self.request("submit", action_id=action["id"], terms=terms)
 
+    def features(self):
+        """Read the worker's advertised features without resetting or advancing physics."""
+        if not self.path.exists():
+            return ()
+        try:
+            return self.request("capabilities")["features"]
+        except (OSError, RuntimeError, KeyError):
+            # Workers predating capability negotiation retain their native tool catalog.
+            return ()
+
     def state(self, arm):
         return self.request("state", arm=arm)
 
@@ -137,3 +148,24 @@ def add_tools(catalog):
             return result
 
         catalog.add("sim_" + operation, description, fields(episode=TEXT), invoke)
+
+    if SENSORIMOTOR in backend.features():
+        try:
+            from . import robowild_control, robowild_perception
+        except ModuleNotFoundError as exc:
+            if exc.name not in {"numpy", "scipy", "PIL"}:
+                raise
+            import warnings
+
+            warnings.warn("Install the robowild extra to enable RGB-D and TCP tools.", stacklevel=2)
+            return
+        solver = os.environ.get("ROBOWILD_IK", "measured")
+        if solver == "bounded":
+            from .robowild_bounded_ik import ik_target
+        elif solver == "measured":
+            ik_target = robowild_control.ik_target
+        else:
+            raise ValueError("ROBOWILD_IK must be 'measured' or 'bounded'")
+        backend.config.update(sensorimotor=SENSORIMOTOR, ik_solver=solver)
+        robowild_control.add_tools(catalog, solver=ik_target)
+        robowild_perception.add_tools(catalog)
