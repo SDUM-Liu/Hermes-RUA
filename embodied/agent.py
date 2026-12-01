@@ -58,25 +58,40 @@ def run(
 
 
 def main():
+    from hermes_cli.config import load_config, split_model_config_default
+
+    config = load_config()
+    model_config = config.get("model") or {}
+    model_config = (
+        {"default": model_config} if isinstance(model_config, str) else model_config
+    )
+    configured_model, configured_provider = split_model_config_default(
+        model_config.get("default") or model_config.get("model")
+    )
+
     p = argparse.ArgumentParser()
     p.add_argument("prompt")
     p.add_argument(
         "--model",
-        default=os.getenv("EMBODIED_MODEL"),
-        required=not os.getenv("EMBODIED_MODEL"),
+        default=os.getenv("EMBODIED_MODEL") or configured_model,
+        help="Override the model configured in the Hermes profile.",
     )
     p.add_argument("--provider")
     p.add_argument("--base-url")
     p.add_argument("--api-mode", choices=["chat_completions", "codex_responses"])
     p.add_argument("--session", default=uuid4().hex)
-    p.add_argument("--reasoning")
+    p.add_argument(
+        "--reasoning", default=(config.get("agent") or {}).get("reasoning_effort")
+    )
     p.add_argument("--tier")
     args = p.parse_args()
+    if not args.model:
+        p.error("configure model.default in the Hermes profile or pass --model")
     reply = run(
         args.prompt,
         args.model,
         args.session,
-        args.provider,
+        args.provider or configured_provider or None,
         args.base_url,
         args.api_mode,
         reasoning=args.reasoning,
