@@ -27,8 +27,8 @@ def main():
     print("episode", episode, flush=True)
     reset = call("sim_reset", episode=episode)
 
-    def observe():
-        item = call("observe", episode=episode, camera="top")
+    def observe(camera):
+        item = call("observe", episode=episode, camera=camera)
         frame = call("frame", episode=episode, ref=item["ref"])
         from PIL import Image
 
@@ -49,7 +49,28 @@ def main():
                 )
         return frame
 
-    before = observe()
+    def depth(camera):
+        import numpy as np
+
+        item = call("sim_depth", episode=episode, camera=camera)
+        frame = call("frame", episode=episode, ref=item["ref"])
+        pixels = np.load(frame["path"], allow_pickle=False)
+        if (
+            frame["source"] != "robowild"
+            or frame["run_id"] != reset["run_id"]
+            or pixels.dtype != np.float32
+            or pixels.shape not in {
+                (frame["height"], frame["width"]),
+                (frame["height"], frame["width"], 1),
+            }
+        ):
+            raise ValueError(f"invalid simulator depth artifact for {camera}")
+        frame["finite_positive_samples"] = int(np.count_nonzero(np.isfinite(pixels) & (pixels > 0)))
+        return frame
+
+    before = observe("top")
+    wrists = {camera: observe(camera) for camera in ("left_wrist", "right_wrist")}
+    depths = {camera: depth(camera) for camera in ("top", *wrists)}
     state = call("state", episode=episode, arm="left")
     target = list(state["joints_rad"])
     lo, hi = state["joint_position_limits_rad"][0]
@@ -73,7 +94,8 @@ def main():
         or feedback["execution"]["run_id"] != reset["run_id"]
     ):
         raise RuntimeError(str(feedback))
-    after = observe()
+    after = observe("top")
+    measured = call("state", episode=episode, arm="left")
     if after["stamp"] <= before["stamp"] or after["sequence"] <= before["sequence"]:
         raise ValueError("no new simulator RGB frame after physics step")
     end = call("sim_end", episode=episode)
@@ -88,9 +110,13 @@ def main():
                 episode=episode,
                 reset=reset,
                 before=before,
+                wrists=wrists,
+                depths=depths,
+                state_before=state,
                 action=action,
                 feedback=feedback,
                 after=after,
+                state_after=measured,
                 end=end,
                 next_reset=second,
             ),

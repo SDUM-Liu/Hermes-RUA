@@ -5,7 +5,7 @@ An agent application for general conversation and embodied experiments. Hermes v
 
 ## Piper, RoboWild and fake environments
 
-Set `EMBODIED_BACKEND` to `piper`, `robowild` or `fake`. Hermes and MCP expose tools through the selected backend. The RoboWild worker hosts a persistent ALOHA scene with native joint targets, RGB, depth and timestamped feedback. On jszx2 the Isaac Sim wheel requires a newer glibc than the installed OS provides. Deployment commands, the model-free smoke and measured results are in the [RoboWild guide](docs/robowild.md).
+Set `EMBODIED_BACKEND` to `piper`, `robowild` or `fake`. Hermes and MCP expose tools through the selected backend. On jszx2, the Isaac Sim 4.5 source adaptation runs RoboWild task 01-01 with ALOHA on Ubuntu 20.04. The model-free EAF smoke reads three RGB-D cameras, submits a joint target, reads measured feedback and starts a second episode. See the [installation, environment selection and measurements](docs/robowild.md).
 
 ## Quick Verification (Offline Demo & Tests)
 

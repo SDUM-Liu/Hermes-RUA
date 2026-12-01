@@ -2,7 +2,33 @@
 
 Hermes uses the existing EAF catalog, episode store and memory. The RoboWild backend sends local Unix socket requests to a persistent Isaac process. Kit and physics run on its main thread. A separate socket event loop accepts commands while physics is running. Each native action advances one control step. Between requests the scene stays at the last simulation time. Camera reads sample that scene.
 
-## Reproduce the simulator installation
+## Run the validated Isaac Sim 4.5 task on jszx2
+
+Task `01-01` runs on Ubuntu 20.04.6 with the NVIDIA Isaac Sim 4.5.0 standalone distribution, Isaac Lab v2.0.2 and a source adaptation of the pinned RoboWild task. The port uses the original task definition and evaluator. The source package includes the installation instructions, dependency list, upstream revisions and licenses. [4.5 source port](../compat/robowild-isaac45/README.md)
+
+From the EAF checkout on jszx2, start the worker in one shell.
+
+```bash
+export ISAACSIM45_ROOT="$PWD/.upstream/rw45/engine"
+export ISAACLAB45_ROOT="$PWD/.upstream/rw45/IsaacLab"
+export ASSETS_DIR="$PWD/.upstream/rw/assets"
+export ROBOWILD45_PYTHON_DEPS="$PWD/.upstream/rw45/lab-deps"
+export EMBODIED_HOME="$PWD/.state/robowild45" ROBOWILD_TASK=01-01
+export ROBOWILD_SCORE_DIR="$EMBODIED_HOME/scores"
+"$PWD/.upstream/rw45/robowild-01/run45.sh" worker --device cuda:0
+```
+
+In a second shell in the same checkout, choose the RoboWild backend explicitly.
+
+```bash
+export EMBODIED_HOME="$PWD/.state/robowild45" EMBODIED_BACKEND=robowild ROBOWILD_TASK=01-01
+unset EMBODIED_SOCKET
+.venv/bin/python scripts/smoke_robowild.py
+```
+
+The smoke captures three RGB images and three float32 optical-axis depth arrays, reads the left arm's measured state, sends one small joint target, reads its receipt and updated state, captures a subsequent image, ends the episode, and resets again. The result includes artifact paths, simulation times, frame identifiers and run IDs. A step advances 48 physics substeps at 240 Hz (0.2 s). The model-backed `embodied run` command below uses the same environment.
+
+## Reproduce the upstream Isaac Sim 6 installation
 
 Use Linux x86_64, Python 3.12, an NVIDIA RTX GPU and a supported driver. The Linux Isaac Sim wheel needs glibc 2.35 or newer. NVIDIA lists Ubuntu 22.04/24.04 and Linux driver 595.58.03 in the Isaac Sim 6.0.1 requirements. The pinned installer also requires the CUDA **12.8 toolkit**, including nvcc, Git LFS, uv, CMake, make and a C++ compiler. The CUDA version printed by nvidia-smi describes driver support. [NVIDIA requirements](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/installation/requirements.html)
 
@@ -129,7 +155,34 @@ On jszx2 the project and simulator use separate Python environments. The host ha
 
 Installed RoboWild 0.1.0 and the matching Harness 0.3.0 from pinned source under Python 3.12.12. Applied the upstream patch to the pinned Isaac Lab source and installed its editable packages (isaaclab 6.1.18, isaaclab-assets 0.3.5 and isaaclab-tasks 1.10.9). The asset checkout materialized all 9,073 LFS paths (6,737 distinct objects). Zero working-tree pointers remained and git lfs fsck returned OK. The official task catalog resolved all 38 distinct scene paths. All 48 object paths referenced by task 01-01 were present, and OpenUSD opened scene01/scene_split.usda at /World. OpenUSD opened the 18,830,204-byte ALOHA asset and confirmed rigid bodies for footprint, both front bases, both link6 bodies and the camera stand. Its SHA-256 matched the LFS OID `20f4e475cadb39670c27f6891217633d0de13db0c85ce519a93cbee48f40742e`.
 
-`python -m embodied.robowild_worker --headless` reached Isaac Lab’s Kit experience resolution and stopped with `KeyError: 'EXP_PATH'` in the incomplete Isaac Sim environment. The real smoke reached sim_reset and returned a missing worker socket. There is no live physics, RGB, depth, model task success or robot motion result from this host. The upstream test.py explicitly sets observations.rgb_camera to None before stepping. Its output cannot establish RGB rendering. The EAF smoke checks pre/post PNGs, sensor counters, simulation times and a new run ID after reset. [Upstream test.py](https://github.com/xlang-ai/RoboWild/blob/c947884b3b449db225cb0afc76ffa8876c41cdda/test.py)
+The 6.x worker reached Isaac Lab’s Kit experience resolution and stopped with `KeyError: 'EXP_PATH'` in the incomplete 6.x environment. The official 6.x binary stack remains unverified on jszx2. Upstream test.py disables camera observations in its example. The EAF smoke retains the camera streams. [Upstream test.py](https://github.com/xlang-ai/RoboWild/blob/c947884b3b449db225cb0afc76ffa8876c41cdda/test.py)
 
+The 4.5 task test ran the pinned evaluator, created the original scene and executed a control step. The separate EAF test ran the project worker, called its tools over a Unix socket, read left-arm feedback and three RGB-D sensors, ended the episode and obtained a new run ID after a second reset. For the first run the external evaluator returned `success=false` and `hook_through_ring=false`. Ending immediately after the second reset recorded the evaluator's missing-observation message. It requires a control step to score a new run. The host's 4.5 PhysX schema cannot apply the task's `solve_articulation_contact_last` option. Some thin collision hulls use CPU collision and the renderer reports material and environment-map warnings. The tests cover task 01-01 on ALOHA. They did not measure grasp performance, train a policy or evaluate model autonomy.
 
-The offline suite passed 26 tests with `.venv/bin/python -m unittest discover -s tests`. It covers the existing Hermes fixture, Unix broker, SDK packet doubles, native simulator layout, TCP transforms, measured actuator holds, delayed and missing feedback, socket concurrency, raw RGB/depth transport fixtures, persistent receipts, explicit backend selection and independent evaluation output. Running the plugin registration and MCP stdio client under EMBODIED_BACKEND=robowild exposed 31 tools on each entry point. Both reported a missing simulator socket for an actual state request on this host.
+In the EAF test the left arm's first joint started at 0 rad and measured 0.001868 rad after one 0.2 s step toward 0.005 rad. The top camera advanced from sequence 2 to 3. Each depth frame had 307,200 positive finite samples. On reset the 4.5 worker renders 24 times at the same simulation time and refreshes all three sensors together so the initial RGB includes the scene lighting. The source port and the worker were tested after installation into a fresh directory.
+
+All 30 offline tests passed, covering the Hermes fixture, Unix broker, joint frame conversions, actuator holds, delayed feedback, socket concurrency, RGB/depth transport, persistent receipts, backend selection, independent evaluation output and 4.5 worker shutdown. Run them with `.venv/bin/python -m unittest discover -s tests`.
+
+### Isaac Sim 4.5 robot and camera experiment
+
+The independent robot experiment on jszx2 ran the published ALOHA asset on Isaac Sim 4.5.0 with the Isaac Lab v2.0.2 source checkout. It loaded RoboWild's original spawn function, virtual base, actuator gains and initial joint configuration. PhysX exposed 42 degrees of freedom. The probe used three 640 × 480 onboard RGB-D cameras and one external RGB camera.
+
+From the EAF project directory, use the Isaac Sim 4.5 standalone installation and a directory name that has not been used for a previous capture.
+
+```bash
+rw45="$PWD/.upstream/rw45"
+rw="$PWD/.upstream/rw"
+export PYTHONNOUSERSITE=1
+export PYTHONPATH="$rw45/lab-deps"
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+export VK_DRIVER_FILES="$VK_ICD_FILENAMES"
+"$rw45/engine/python.sh" scripts/probe_aloha_isaac45.py \
+  --isaac-lab "$rw45/IsaacLab" --robowild "$rw/RoboWild" --assets "$rw/assets" \
+  --output "$rw45/aloha-calibration-$(date +%Y%m%d-%H%M%S)"
+```
+
+On the initial floor-only run each phase advanced 192 physics steps at 240 Hz. At the end of the left phase, PhysX measured `fl_joint1` at 0.17672 rad against a target of 0.18 rad. At the end of the right phase, `fr_joint1` measured −0.15709 rad against −0.16 rad. Both left finger coordinates settled at +0.012 and −0.012 m, and both right fingers at +0.024 and −0.024 m. In the rest frame, the middle, left wrist and right wrist cameras returned 94,720, 4,475 and 4,479 valid depth pixels respectively.
+
+The reproducible probe adds red, green and blue world-fixed targets for the middle, left wrist and right wrist cameras. Each capture writes RGB PNGs, raw optical-axis depth arrays in metres and a JSON report. The camera matrices map OpenGL column vectors to world coordinates. The probe computes them from the live PhysX link pose and each fixed optical mount. It projects each marker's known world position into the image and records the observed color centroid and pixel residual where visible.
+
+On jszx2 the calibration run produced 12 color images and nine depth arrays. An independent full-image check selected the largest connected region of the expected color in each onboard PNG. In all nine captures its centroid agreed with the projection from the recorded camera matrix within 0.56–1.03 pixels. In the left wrist image the green marker moved from column 251.6 at rest to 359.5 after the left command. In the right wrist image the blue marker stayed at column 378.1 during that command, then moved to 285.9 after the right command. The stand-mounted camera's red marker stayed within 0.2 pixels of its starting image position.

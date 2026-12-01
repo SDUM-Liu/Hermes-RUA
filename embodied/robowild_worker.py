@@ -6,17 +6,42 @@ import io
 import asyncio
 import json
 import math
+import signal
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 import os
 import time
 from concurrent.futures import Future
 from pathlib import Path
-from queue import SimpleQueue
-from threading import Thread
+from queue import Empty, SimpleQueue
+from threading import Thread, current_thread, main_thread
+from types import SimpleNamespace
 from uuid import uuid4
 
 from .robowild import CAMERAS, TERMS, validate_targets
+
+
+_SHUTDOWN = object()
+
+
+@contextmanager
+def shutdown_signals(queue, enabled):
+    """Wake Kit's main thread so normal socket and simulator cleanup runs."""
+    if not enabled or current_thread() is not main_thread():
+        yield False
+        return
+
+    def request_shutdown(signum, frame):
+        queue.put(_SHUTDOWN)
+
+    previous = {}
+    try:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            previous[signum] = signal.signal(signum, request_shutdown)
+        yield True
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
 
 
 def lane(value):
@@ -25,9 +50,24 @@ def lane(value):
     return as_torch(value)[0].detach().cpu().numpy()
 
 
+def camera_pose_isaac45(link_state, mount):
+    """Compose the measured WXYZ link pose and fixed OpenGL mount into a ROS optical pose."""
+    from scipy.spatial.transform import Rotation
+
+    if mount.convention != "opengl":
+        raise ValueError(f"Unsupported ALOHA camera mount convention: {mount.convention}")
+    world_link = Rotation.from_quat(link_state[[4, 5, 6, 3]])
+    link_camera = Rotation.from_quat([*mount.rot[1:], mount.rot[0]])
+    opengl_to_ros = Rotation.from_quat([1., 0., 0., 0.])
+    position = link_state[:3] + world_link.apply(mount.pos)
+    rotation = (world_link * link_camera * opengl_to_ros).as_quat()
+    return position, rotation
+
+
 class Simulation:
-    def __init__(self, env, task):
+    def __init__(self, env, task, *, isaac45=False):
         self.env, self.task = env, task
+        self.isaac45 = isaac45
         self.robot = env.scene["robot"]
         self.manager = env.action_manager
         self.order = list(self.manager.active_terms)
@@ -59,6 +99,12 @@ class Simulation:
 
     def reset(self, episode):
         self.env.reset()
+        if self.isaac45:
+            # RTX needs render frames after a reset even while physics time is fixed.
+            for _ in range(24):
+                self.env.sim.render()
+            for name in CAMERAS.values():
+                self.env.scene[name].update(0.0, force_recompute=True)
         self.run_id = uuid4().hex
         self.ended = False
         self.targets = {
@@ -83,9 +129,15 @@ class Simulation:
         robot = self.robot
         ids = self.joints[arm]
         names = [prefix + "_base_link", "footprint", prefix + "_link6"]
-        poses = lane(robot.data.body_link_pose_w)
-        body = {name: poses[robot.body_names.index(name)] for name in names}
         offset = getattr(AlohaIKActionsCfg(), "arm_action_" + arm).body_offset
+        if self.isaac45:
+            poses = lane(robot.data.body_link_state_w)[:, [0, 1, 2, 4, 5, 6, 3]]
+            offset = SimpleNamespace(pos=offset.pos, rot=[*offset.rot[1:], offset.rot[0]])
+            joint_limits = robot.data.joint_limits
+        else:
+            poses = lane(robot.data.body_link_pose_w)
+            joint_limits = robot.data.joint_pos_limits
+        body = {name: poses[robot.body_names.index(name)] for name in names}
         frames = tcp_in_bases(
             body[names[2]], offset, {name: body[name] for name in names[:2]}
         )
@@ -104,7 +156,7 @@ class Simulation:
             arm=arm,
             joint_names=[robot.joint_names[i] for i in ids],
             joints_rad=pos[ids].tolist(),
-            joint_position_limits_rad=lane(robot.data.joint_pos_limits)[ids].tolist(),
+            joint_position_limits_rad=lane(joint_limits)[ids].tolist(),
             joint_position_targets_rad=lane(robot.data.joint_pos_target)[ids].tolist(),
             effort_targets_nm=lane(robot.data.joint_effort_target)[ids].tolist(),
             joint_velocity_rad_s=lane(robot.data.joint_vel)[ids].tolist(),
@@ -166,8 +218,17 @@ class Simulation:
         from isaaclab.sim import find_matching_prims
 
         sensor = self.env.scene[CAMERAS[camera]]
-        (prim,) = find_matching_prims(sensor.cfg.prim_path, sensor.stage)
         frame = sensor.data
+        if self.isaac45:
+            (prim,) = find_matching_prims(sensor.cfg.prim_path)
+            body_index = self.robot.body_names.index(prim.GetParent().GetName())
+            link_state = lane(self.robot.data.body_link_state_w)[body_index]
+            position, orientation = camera_pose_isaac45(link_state, sensor.cfg.offset)
+            sensor_time = float(lane(sensor._timestamp_last_update))
+        else:
+            (prim,) = find_matching_prims(sensor.cfg.prim_path, sensor.stage)
+            position, orientation = lane(frame.pos_w), lane(frame.quat_w_ros)
+            sensor_time = float(sensor._timestamp_last_update.numpy()[0])
         stream = io.BytesIO()
         if channel == "rgb":
             pixels = lane(frame.output["rgb"])
@@ -190,14 +251,14 @@ class Simulation:
             data=base64.b64encode(stream.getbuffer()).decode("ascii"),
             mime=mime,
             sensor=CAMERAS[camera],
-            sensor_time_s=float(sensor._timestamp_last_update.numpy()[0]),
+            sensor_time_s=sensor_time,
             sequence=int(lane(sensor.frame)),
             frame_id=str(prim.GetPath()),
             height=pixels.shape[0],
             width=pixels.shape[1],
             channel=channel,
-            position_world_m=lane(frame.pos_w).tolist(),
-            quaternion_world_ros_xyzw=lane(frame.quat_w_ros).tolist(),
+            position_world_m=position.tolist(),
+            quaternion_world_ros_xyzw=orientation.tolist(),
             intrinsics=lane(frame.intrinsic_matrices).tolist(),
         )
 
@@ -339,7 +400,7 @@ class Worker:
             else:
                 done.set_result(result)
 
-    def serve(self, path):
+    def serve(self, path, *, poll_signals=False):
         import socket
 
         listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -361,7 +422,15 @@ class Worker:
 
             Thread(target=asyncio.run, args=(listen(),), daemon=True).start()
             while True:
-                self.execute(self.queue.get())
+                # Kit has native threads. A signal delivered to one of them
+                # can await a Python checkpoint while this queue is idle.
+                try:
+                    job = self.queue.get(timeout=0.5 if poll_signals else None)
+                except Empty:
+                    continue
+                if job is _SHUTDOWN:
+                    break
+                self.execute(job)
         finally:
             listener.close()
             path.unlink(missing_ok=True)
@@ -369,16 +438,28 @@ class Worker:
 
 def main():
     from isaaclab.app import AppLauncher
-    from robowild.utils.extensions import append_robowild_extension_kit_args
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", default=os.environ.get("ROBOWILD_TASK", "01-01"))
+    parser.add_argument("--isaac45", action="store_true",
+                        help="use the Isaac Sim 4.5 / Isaac Lab 2.0 RoboWild port on PYTHONPATH")
     AppLauncher.add_app_launcher_args(parser)
     parser.set_defaults(headless=True, enable_cameras=True, visualizer=["kit"])
     args = parser.parse_args()
-    args.kit_args = append_robowild_extension_kit_args(args.kit_args)
-    app = AppLauncher(vars(args).copy()).app
+    launcher_args = vars(args).copy()
+    del launcher_args["isaac45"]
+    if args.isaac45:
+        launcher_args.pop("visualizer", None)
+    else:
+        from robowild.utils.extensions import append_robowild_extension_kit_args
+
+        launcher_args["kit_args"] = append_robowild_extension_kit_args(args.kit_args)
+    app = AppLauncher(launcher_args).app
     try:
+        if args.isaac45:
+            from runtime45 import install_runtime45
+
+            install_runtime45()
         from robowild.tasks import load_task, make_env, make_env_cfg, prepare_task
 
         task = prepare_task(load_task("robowild", args.task))
@@ -390,9 +471,12 @@ def main():
             device=args.device,
         )
         cfg.recorders = None
-        cfg.num_rerenders_on_reset = max(1, cfg.num_rerenders_on_reset)
-        for sensor in CAMERAS.values():
-            getattr(cfg.scene, sensor).update_latest_camera_pose = True
+        if args.isaac45:
+            cfg.rerender_on_reset = True
+        else:
+            cfg.num_rerenders_on_reset = max(1, cfg.num_rerenders_on_reset)
+            for sensor in CAMERAS.values():
+                getattr(cfg.scene, sensor).update_latest_camera_pose = True
         cfg.terminations.time_out = None
         cfg.actions.base_action.stall_time_s = None
         env = make_env(task, cfg)
@@ -400,10 +484,10 @@ def main():
             home = Path(os.environ.get("EMBODIED_HOME", ".state")).resolve()
             home.mkdir(mode=0o700, parents=True, exist_ok=True)
             os.umask(0o077)
-            worker = Worker(Simulation(env, args.task))
-            worker.serve(
-                Path(os.environ.get("ROBOWILD_SOCKET", home / "robowild.sock"))
-            )
+            worker = Worker(Simulation(env, args.task, isaac45=args.isaac45))
+            path = Path(os.environ.get("ROBOWILD_SOCKET", home / "robowild.sock"))
+            with shutdown_signals(worker.queue, args.isaac45) as poll_signals:
+                worker.serve(path, poll_signals=poll_signals)
         finally:
             env.close()
     finally:

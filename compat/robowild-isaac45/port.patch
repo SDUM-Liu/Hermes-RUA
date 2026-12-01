@@ -1,0 +1,1331 @@
+--- a/robowild/envs/actions.py
++++ b/robowild/envs/actions.py
+@@ -253,7 +253,7 @@
+             iterations=self.cfg.projected_gradient_iterations,
+         )
+         self._target_joint_pos[:] = current + delta_joint_pos
+-        self._asset.set_joint_position_target_index(target=self._target_joint_pos, joint_ids=self._joint_ids)
++        self._asset.set_joint_position_target(target=self._target_joint_pos, joint_ids=self._joint_ids)
+ 
+     def reset(self, env_ids: Sequence[int] | None = None) -> None:
+         if env_ids is None:
+@@ -290,7 +290,7 @@
+         self._target_initialized = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+         self._was_moving = torch.zeros_like(self._target_initialized)
+         self._follow_body_motion = False
+-        self._body_follow_joint_pos = torch.zeros_like(self._asset.data.joint_pos.torch[:, self._joint_ids])
++        self._body_follow_joint_pos = torch.zeros_like(self._asset.data.joint_pos[:, self._joint_ids])
+ 
+     def set_follow_body_motion(self, enabled: bool) -> None:
+         """Hold arm joints so the Cartesian target follows motion of the supporting body."""
+@@ -299,7 +299,7 @@
+             return
+         self._follow_body_motion = enabled
+         if enabled:
+-            self._body_follow_joint_pos[:] = self._asset.data.joint_pos.torch[:, self._joint_ids]
++            self._body_follow_joint_pos[:] = self._asset.data.joint_pos[:, self._joint_ids]
+         else:
+             self._target_initialized[:] = False
+             self._was_moving[:] = False
+@@ -351,7 +351,7 @@
+ 
+     def apply_actions(self):
+         if self._follow_body_motion:
+-            self._asset.set_joint_position_target_index(
++            self._asset.set_joint_position_target(
+                 target=self._body_follow_joint_pos,
+                 joint_ids=self._joint_ids,
+             )
+@@ -441,7 +441,7 @@
+             return
+ 
+         ee_pos_curr, ee_quat_curr = self._compute_frame_pose()
+-        joint_pos = self._asset.data.joint_pos.torch[:, self._joint_ids]
++        joint_pos = self._asset.data.joint_pos[:, self._joint_ids]
+         if ee_quat_curr.norm() == 0:
+             joint_pos_des = joint_pos.clone()
+         else:
+@@ -455,7 +455,7 @@
+             pose_error = torch.cat((position_error, axis_angle_error), dim=1)
+             jacobian = self._compute_frame_jacobian()
+ 
+-            position_limits = self._asset.data.soft_joint_pos_limits.torch[:, self._joint_ids]
++            position_limits = self._asset.data.soft_joint_pos_limits[:, self._joint_ids]
+             max_joint_delta = torch.full_like(joint_pos, self.cfg.max_joint_delta)
+             lower = torch.maximum(position_limits[..., 0] - joint_pos, -max_joint_delta)
+             upper = torch.minimum(position_limits[..., 1] - joint_pos, max_joint_delta)
+@@ -469,7 +469,7 @@
+             )
+             joint_pos_des = joint_pos + delta_joint_pos
+ 
+-        self._asset.set_joint_position_target_index(target=joint_pos_des, joint_ids=self._joint_ids)
++        self._asset.set_joint_position_target(target=joint_pos_des, joint_ids=self._joint_ids)
+ 
+ 
+ @configclass
+@@ -548,7 +548,7 @@
+         self._raw_actions[:] = actions
+         self._processed_actions[:] = self._raw_actions * self._scale
+ 
+-        root_pose = as_torch(self._asset.data.root_link_pose_w, device=self.device).clone()
++        root_pose = as_torch(self._asset.data.root_link_state_w[..., :7], device=self.device).clone()
+         roll, pitch, yaw = euler_xyz_from_quat(root_pose[:, 3:7])
+ 
+         dx_body = self._processed_actions[:, 0]
+@@ -564,8 +564,8 @@
+         self._target_root_pose[:] = root_pose
+ 
+     def apply_actions(self):
+-        self._asset.write_root_link_pose_to_sim_index(root_pose=self._target_root_pose)
+-        self._asset.write_root_velocity_to_sim_index(root_velocity=self._zero_root_velocity)
++        self._asset.write_root_link_pose_to_sim(root_pose=self._target_root_pose)
++        self._asset.write_root_velocity_to_sim(root_velocity=self._zero_root_velocity)
+ 
+     def reset(self, env_ids: Sequence[int] | None = None) -> None:
+         self._raw_actions[env_ids] = 0.0
+@@ -624,7 +624,7 @@
+ 
+     @property
+     def odometry_pose(self) -> torch.Tensor:
+-        body = as_torch(self._asset.data.body_link_pose_w, device=self.device)[:, self._body_idx]
++        body = as_torch(self._asset.data.body_link_state_w[..., :7], device=self.device)[:, self._body_idx]
+         _, _, yaw = euler_xyz_from_quat(body[:, 3:7])
+         missing = ~self._origin_initialized
+         self._origin[missing, :2] = body[missing, :2]
+@@ -695,7 +695,7 @@
+             -self.cfg.max_yaw_acceleration * self._physics_dt,
+             self.cfg.max_yaw_acceleration * self._physics_dt,
+         )
+-        self._asset.set_joint_velocity_target_index(target=self._joint_velocity, joint_ids=self._joint_ids)
++        self._asset.set_joint_velocity_target(target=self._joint_velocity, joint_ids=self._joint_ids)
+ 
+     def stop(self) -> None:
+         """Cancel a jog's pending pose lead and request zero drive velocity.
+@@ -707,7 +707,7 @@
+         self._raw_actions[:] = pose
+         self._processed_actions[:] = pose
+         self._joint_velocity.zero_()
+-        self._asset.set_joint_velocity_target_index(target=self._joint_velocity, joint_ids=self._joint_ids)
++        self._asset.set_joint_velocity_target(target=self._joint_velocity, joint_ids=self._joint_ids)
+ 
+     def reset(self, env_ids: Sequence[int] | None = None) -> None:
+         selected = slice(None) if env_ids is None else env_ids
+@@ -716,7 +716,7 @@
+         self._origin_initialized[selected] = False
+         self._joint_velocity[selected] = 0.0
+         self._stall_time[selected] = 0.0
+-        self._asset.set_joint_velocity_target_index(
++        self._asset.set_joint_velocity_target(
+             target=self._joint_velocity[selected], joint_ids=self._joint_ids, env_ids=env_ids
+         )
+ 
+@@ -859,7 +859,7 @@
+                 (index, links) for index, (name, links) in enumerate(CONTROL_MODES) if name == "Root-and-Upper-Body"
+             )
+             links = [TRACKED_BODY_NAMES.index(name) for name in link_names]
+-            body_pose_w = as_torch(self._asset.data.body_link_pose_w, device=self.device)[stale]
++            body_pose_w = as_torch(self._asset.data.body_link_state_w[..., :7], device=self.device)[stale]
+             pelvis = body_pose_w[:, None, self._body_ids[self._pelvis_index]].expand(-1, len(links), -1).reshape(-1, 7)
+             tracked = body_pose_w[:, [self._body_ids[link] for link in links]].reshape(-1, 7)
+             local_pos, local_quat = subtract_frame_transforms(
+@@ -899,12 +899,12 @@
+         if self._substep % self.cfg.policy_decimation == 0:
+             self._policy_step(self._substep // self.cfg.policy_decimation)
+         self._substep += 1
+-        self._asset.set_joint_position_target_index(target=self._processed_actions, joint_ids=self._joint_ids)
++        self._asset.set_joint_position_target(target=self._processed_actions, joint_ids=self._joint_ids)
+ 
+     def _policy_step(self, frame: int) -> None:
+         data = self._asset.data
+-        root_pose = as_torch(data.root_link_pose_w, device=self.device)
+-        body_pose = as_torch(data.body_link_pose_w, device=self.device)[:, self._body_ids]
++        root_pose = as_torch(data.root_link_state_w[..., :7], device=self.device)
++        body_pose = as_torch(data.body_link_state_w[..., :7], device=self.device)[:, self._body_ids]
+         frames = torch.clamp(frame + self._future_offsets, max=self._num_frames - 1)
+         raw = self._policy.act(
+             root_pos_w=root_pose[:, :3],
+@@ -984,7 +984,7 @@
+         self._processed_actions[:] = torch.lerp(self._open_command, self._close_command, actions.clamp(0.0, 1.0))
+ 
+     def apply_actions(self):
+-        self._asset.set_joint_position_target_index(target=self._processed_actions, joint_ids=self._joint_ids)
++        self._asset.set_joint_position_target(target=self._processed_actions, joint_ids=self._joint_ids)
+ 
+     def reset(self, env_ids: Sequence[int] | None = None) -> None:
+         self._raw_actions[slice(None) if env_ids is None else env_ids] = 0.0
+@@ -1033,7 +1033,7 @@
+         self._substep = min(self._substep + 1, self._substeps)
+         fraction = self._substep / self._substeps
+         target = self._start_target + fraction * (self.processed_actions - self._start_target)
+-        self._asset.set_joint_position_target_index(target=target, joint_ids=self._joint_ids)
++        self._asset.set_joint_position_target(target=target, joint_ids=self._joint_ids)
+ 
+ 
+ @configclass
+@@ -1068,4 +1068,4 @@
+ 
+     def apply_actions(self):
+         self._target += (self.processed_actions - self._target).clamp(-self._max_delta, self._max_delta)
+-        self._asset.set_joint_position_target_index(target=self._target, joint_ids=self._joint_ids)
++        self._asset.set_joint_position_target(target=self._target, joint_ids=self._joint_ids)
+--- a/robowild/envs/manipulation_task_env.py
++++ b/robowild/envs/manipulation_task_env.py
+@@ -18,7 +18,9 @@
+ from isaaclab.sim import get_current_stage
+ from isaaclab.sim.utils.transforms import resolve_prim_pose
+ 
+-from ..particle_sets.manager import ParticleSet, ParticleSetManager
++from typing import TYPE_CHECKING
++if TYPE_CHECKING:
++    from ..particle_sets.manager import ParticleSet
+ from ..robots.initial_state import gripper_command_spec
+ from ..state_validation import validate_state_structure
+ from ..task_state_scope import omit_left_out_state, restore_robot_state, robot_state_entities
+@@ -126,12 +128,22 @@
+                 )
+                 for name, value in targets.items():
+                     as_torch(robot.data.default_joint_pos)[:, robot.joint_names.index(name)] = value
+-            self._particle_set_manager = ParticleSetManager.claim(self, self._particle_registry_owner)
++            if self._particle_registry_owner is not None:
++                from ..particle_sets.manager import ParticleSetManager
++                self._particle_set_manager = ParticleSetManager.claim(self, self._particle_registry_owner)
+             self._particle_registry_owner = None
+             if cfg._scene_behavior_specs:
+                 from robowild.scene_behaviors.manager import SceneBehaviorManager
+ 
+                 self._scene_behavior_manager = SceneBehaviorManager(self, cfg._scene_behavior_specs)
++                # Lab 2 applies action targets once per physics substep, immediately
++                # before scene.write_data_to_sim(). Dispatch the Lab 3 event there.
++                if "pre_physics" in self.event_manager.available_modes:
++                    apply_action = self.action_manager.apply_action
++                    def apply_action_with_scene_behaviors():
++                        self.event_manager.apply(mode="pre_physics")
++                        apply_action()
++                    self.action_manager.apply_action = apply_action_with_scene_behaviors
+             if self._particle_set_manager is not None:
+                 self._particle_set_manager.start()
+             if any(getattr(sensor.cfg, "dynamic_targets", None) for sensor in self.scene.sensors.values()):
+@@ -538,7 +550,7 @@
+ 
+         scene_object = self.scene[object_name]
+         if hasattr(scene_object, "data") and hasattr(scene_object.data, "root_pose_w"):
+-            pose_data = pose_xyzw_to_wxyz(as_torch(scene_object.data.root_pose_w)[env_id])
++            pose_data = as_torch(scene_object.data.root_state_w)[env_id, :7]
+             return TaskPose(
+                 position=pose_data[:3].clone().unsqueeze(0),
+                 quaternion=pose_data[3:7].clone().unsqueeze(0),
+@@ -565,7 +577,7 @@
+ 
+         scene_object = self.scene[object_name]
+         if hasattr(scene_object, "data") and hasattr(scene_object.data, "root_pose_w"):
+-            pose_data = pose_xyzw_to_wxyz(as_torch(scene_object.data.root_pose_w))  # (num_envs, 7)
++            pose_data = as_torch(scene_object.data.root_state_w)[..., :7]  # (num_envs, 7)
+             return TaskPose(
+                 position=pose_data[:, :3].clone(),
+                 quaternion=pose_data[:, 3:7].clone(),
+@@ -646,7 +658,7 @@
+         ee_name = target_path.rstrip("/").rsplit("/", 1)[-1]
+         robot = self.scene["robot"]
+         body_idx = robot.data.body_names.index(ee_name)
+-        link_pose = pose_xyzw_to_wxyz(as_torch(robot.data.body_link_pose_w))[:, body_idx]
++        link_pose = as_torch(robot.data.body_link_state_w)[..., :7][:, body_idx]
+         return TaskPose(
+             position=link_pose[:, :3].clone(),
+             quaternion=link_pose[:, 3:7].clone(),
+@@ -656,7 +668,7 @@
+         """Get the physical robot base pose in absolute world coordinates."""
+         robot = self.scene["robot"]
+         base_body_ids, _ = robot.find_bodies(self.cfg.robot_base_body_name)
+-        robot_base_pose_w = pose_xyzw_to_wxyz(as_torch(robot.data.body_link_pose_w)[:, base_body_ids[0]])
++        robot_base_pose_w = as_torch(robot.data.body_link_state_w)[:, base_body_ids[0], :7]
+         return TaskPose(position=robot_base_pose_w[:, :3], quaternion=robot_base_pose_w[:, 3:])
+ 
+     def reset(
+--- a/robowild/envs/manipulation_task_env_cfg.py
++++ b/robowild/envs/manipulation_task_env_cfg.py
+@@ -34,10 +34,6 @@
+ def _prefetch_asset_script_prims(env, env_ids):
+     """Populate script owners before Kit's asynchronous asset discovery."""
+     del env_ids
+-    from isaaclab.utils.version import has_kit
+-
+-    if not has_kit():
+-        return
+ 
+     install_scripting_path_compatibility()
+ 
+@@ -86,7 +82,7 @@
+         env_origins = scene.env_origins
+         object_pose_dict: dict[str, dict[str, object]] = {}
+         for object_name, rigid_object in scene.rigid_objects.items():
+-            pose = pose_xyzw_to_wxyz(as_torch(rigid_object.data.root_pose_w)).clone()
++            pose = as_torch(rigid_object.data.root_state_w)[..., :7].clone()
+             pose[:, :3] -= env_origins.to(pose.device)
+             object_pose_dict[object_name] = {"root_pose": pose}
+ 
+--- a/robowild/envs/observations.py
++++ b/robowild/envs/observations.py
+@@ -31,7 +31,7 @@
+ ) -> torch.Tensor:
+     """EE orientation for the FrameTransformer target at ``target_index`` (per-arm for bimanual)."""
+     ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
+-    ee_frame_quat = quat_xyzw_to_wxyz(as_torch(ee_frame.data.target_quat_w)[:, target_index, :])
++    ee_frame_quat = as_torch(ee_frame.data.target_quat_w)[:, target_index, :]
+ 
+     return ee_frame_quat
+ 
+@@ -39,7 +39,7 @@
+ def root_quat_wxyz(env: ManagerBasedRLEnv, robot_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+     """Robot root link orientation in world frame as (w, x, y, z)."""
+     robot: Articulation = env.scene[robot_cfg.name]
+-    return quat_xyzw_to_wxyz(as_torch(robot.data.root_link_quat_w))
++    return as_torch(robot.data.root_link_quat_w)
+ 
+ 
+ def arm_joint_pos(
+--- a/robowild/measurements/contact.py
++++ b/robowild/measurements/contact.py
+@@ -7,7 +7,7 @@
+ import torch
+ 
+ # Catches both isaaclab_physx and isaaclab_newton ContactSensor types
+-from isaaclab.sensors import BaseContactSensor
++from isaaclab.sensors import ContactSensor as BaseContactSensor
+ 
+ from robowild.entity_refs import (
+     ContactSensorOwnerSelector,
+--- a/robowild/measurements/entity.py
++++ b/robowild/measurements/entity.py
+@@ -8,10 +8,10 @@
+ 
+ from isaaclab.assets import (
+     AssetBase,
+-    BaseArticulation,
+-    BaseDeformableObject,
+-    BaseRigidObject,
+-    BaseRigidObjectCollection,
++    Articulation as BaseArticulation,
++    DeformableObject as BaseDeformableObject,
++    RigidObject as BaseRigidObject,
++    RigidObjectCollection as BaseRigidObjectCollection,
+     DeformableObjectCfg,
+ )
+ 
+@@ -175,15 +175,15 @@
+         if isinstance(asset, BaseArticulation):
+             if isinstance(entity, ArticulationLinkRef):
+                 body_index = self._articulation_link_index(asset, entity)
+-                quat_w = quat_xyzw_to_wxyz(as_torch(asset.data.body_quat_w)[:, body_index, :])
++                quat_w = as_torch(asset.data.body_quat_w)[:, body_index, :]
+                 return quat_w if reduce else quat_w.unsqueeze(1)
+             if isinstance(entity, ArticulationRef) and entity.name == "robot":
+                 return as_torch(self.env.get_robot_base_pose().quaternion)
+-            return quat_xyzw_to_wxyz(as_torch(asset.data.root_quat_w))
++            return as_torch(asset.data.root_quat_w)
+         if isinstance(asset, BaseRigidObject):
+-            return quat_xyzw_to_wxyz(as_torch(asset.data.root_quat_w))
+-        if isinstance(asset, BaseRigidObjectCollection):
+-            quat_w = quat_xyzw_to_wxyz(as_torch(asset.data.object_quat_w))
++            return as_torch(asset.data.root_quat_w)
++        if isinstance(asset, BaseRigidObjectCollection):
++            quat_w = as_torch(asset.data.object_quat_w)
+             return quat_w if not reduce else quat_w[:, 0, :]
+         raise TypeError(f"Unsupported asset type for orientation queries: {type(asset)}")
+ 
+@@ -263,7 +263,6 @@
+             return current_quat
+         initial_q = as_torch(asset.cfg.init_state.rot, device=current_quat.device, dtype=current_quat.dtype)
+         initial_q = initial_q.expand(current_quat.shape[0], 4)
+-        initial_q = quat_xyzw_to_wxyz(initial_q)
+         initial_q_inv = self._quaternion_inverse(initial_q)
+         return self._quaternion_multiply(current_quat, initial_q_inv)
+ 
+--- a/robowild/predicates/articulation/is_open.py
++++ b/robowild/predicates/articulation/is_open.py
+@@ -4,7 +4,7 @@
+ 
+ import torch
+ 
+-from isaaclab.assets import BaseArticulation
++from isaaclab.assets import Articulation as BaseArticulation
+ 
+ from robowild.utils.isaaclab_compat import as_torch
+ 
+--- a/robowild/predicates/spatial/on.py
++++ b/robowild/predicates/spatial/on.py
+@@ -2,7 +2,7 @@
+ 
+ import torch
+ 
+-from isaaclab.assets import BaseArticulation
++from isaaclab.assets import Articulation as BaseArticulation
+ 
+ from ..base import PredicateBase
+ from ..entity_refs import ArticulationLinkRef, ContactSensorOwnerSelector, EntitySelector
+--- a/robowild/robots/aloha.py
++++ b/robowild/robots/aloha.py
+@@ -37,9 +37,13 @@
+ import robowild.envs.observations as obs_utils
+ from robowild.entity_refs import ArticulationLinkRef
+ from robowild.envs.actions import (
++    AccumulatingDifferentialInverseKinematicsAction,
+     AccumulatingDifferentialInverseKinematicsActionCfg,
++    GripperClosureAction,
+     GripperClosureActionCfg,
++    PlanarBasePoseAction,
+     PlanarBasePoseActionCfg,
++    RampedJointPositionAction,
+     RampedJointPositionActionCfg,
+ )
+ from robowild.scenes.yaml_scene_cfg import YamlSceneCfg
+@@ -181,6 +185,7 @@
+ 
+ def _ik_action(prefix: str) -> AccumulatingDifferentialInverseKinematicsActionCfg:
+     return AccumulatingDifferentialInverseKinematicsActionCfg(
++        class_type=AccumulatingDifferentialInverseKinematicsAction,
+         asset_name="robot",
+         joint_names=_arm_joints(prefix),
+         body_name=f"{prefix}_link6",
+@@ -194,6 +199,7 @@
+ 
+ def _joint_position_action(prefix: str) -> RampedJointPositionActionCfg:
+     return RampedJointPositionActionCfg(
++        class_type=RampedJointPositionAction,
+         asset_name="robot",
+         joint_names=_arm_joints(prefix),
+         preserve_order=True,
+@@ -204,6 +210,7 @@
+ 
+ def _gripper_action(prefix: str) -> GripperClosureActionCfg:
+     return GripperClosureActionCfg(
++        class_type=GripperClosureAction,
+         asset_name="robot",
+         joint_names=_gripper_joints(prefix),
+         open_command_expr=_gripper_open(prefix),
+@@ -218,6 +225,7 @@
+     arm_action_right = _ik_action("fr")
+     gripper_action_right = _gripper_action("fr")
+     base_action = PlanarBasePoseActionCfg(
++        class_type=PlanarBasePoseAction,
+         asset_name="robot",
+         body_name="footprint",
+         joint_names=MOBILE_BASE_JOINTS,
+@@ -231,6 +239,7 @@
+     arm_action_right = _joint_position_action("fr")
+     gripper_action_right = _gripper_action("fr")
+     base_action = PlanarBasePoseActionCfg(
++        class_type=PlanarBasePoseAction,
+         asset_name="robot",
+         body_name="footprint",
+         joint_names=MOBILE_BASE_JOINTS,
+@@ -392,7 +401,7 @@
+             ),
+             offset=CameraCfg.OffsetCfg(
+                 pos=(0.015, 0.0, 0.0),
+-                rot=(0.5, -0.5, -0.5, 0.5),
++                rot=(0.5, 0.5, -0.5, -0.5),
+                 convention="opengl",
+             ),
+         )
+@@ -411,7 +420,7 @@
+             ),
+             offset=CameraCfg.OffsetCfg(
+                 pos=(0.0, 0.0, 0.015),
+-                rot=(0.0, 1.0, 0.0, 0.0),
++                rot=(0.0, 0.0, 1.0, 0.0),
+                 convention="opengl",
+             ),
+         )
+@@ -430,7 +439,7 @@
+             ),
+             offset=CameraCfg.OffsetCfg(
+                 pos=(0.0, 0.0, 0.015),
+-                rot=(0.0, 1.0, 0.0, 0.0),
++                rot=(0.0, 0.0, 1.0, 0.0),
+                 convention="opengl",
+             ),
+         )
+--- a/robowild/robots/env_cfg.py
++++ b/robowild/robots/env_cfg.py
+@@ -16,39 +16,6 @@
+     AlohaJointPositionActionsCfg,
+     AlohaObservationsCfg,
+     AlohaSceneCfg,
+-)
+-from .dexmate import (
+-    DEXMATE_DECIMATION,
+-    DEXMATE_ROOT_POSE_JOINTS,
+-    DEXMATE_SIM_CFG,
+-    DEXMATE_TORSO_JOINT_LIMITS_RAD,
+-    DEXMATE_TORSO_JOINT_SIGNS,
+-    DEXMATE_TORSO_JOINTS,
+-    DEXMATE_TORSO_LEAN_ARC_GAIN_M_PER_RAD,
+-    DEXMATE_TORSO_LINK_OFFSETS_XZ,
+-    DEXMATE_TORSO_MAX_LEAN_DELTA_RAD,
+-    DEXMATE_TORSO_MAX_TARGET_LEAD_RAD,
+-    DEXMATE_TORSO_PIVOT_XZ,
+-    DexmateIKActionsCfg,
+-    DexmateJointPositionActionsCfg,
+-    DexmateObservationsCfg,
+-    DexmateSceneCfg,
+-    dexmate_wrist_fisheye_scene_cfg,
+-)
+-from .g1 import (
+-    G1_DECIMATION,
+-    G1_SIM_CFG,
+-    G1Dex3BFMActionsCfg,
+-    G1Dex3SceneCfg,
+-    G1Dex3ObservationsCfg,
+-)
+-from .franka_mobile import (
+-    FRANKA_MOBILE_DECIMATION,
+-    FRANKA_MOBILE_SIM_CFG,
+-    FrankaMobileIKActionsCfg,
+-    FrankaMobileJointPositionActionsCfg,
+-    FrankaMobileObservationsCfg,
+-    FrankaMobileSceneCfg,
+ )
+ from .model_aliases import ROBOT_MODEL_ALIASES, base_robot_name
+ from .virtual_base import ROOT_POSE_JOINTS
+@@ -96,13 +63,6 @@
+ 
+ 
+ ROBOT_ENV_COMPONENTS = {
+-    "franka_mobile": RobotEnvComponents(
+-        scene_cfg_type=FrankaMobileSceneCfg,
+-        observations_cfg_type=FrankaMobileObservationsCfg,
+-        action_cfg_types={"ik": FrankaMobileIKActionsCfg, "joint_position": FrankaMobileJointPositionActionsCfg},
+-        sim_cfg=FRANKA_MOBILE_SIM_CFG, decimation=FRANKA_MOBILE_DECIMATION,
+-        placement_base_body_name="base", root_pose_joint_names=ROOT_POSE_JOINTS,
+-    ),
+     "aloha": RobotEnvComponents(
+         scene_cfg_type=AlohaSceneCfg,
+         observations_cfg_type=AlohaObservationsCfg,
+@@ -115,50 +75,7 @@
+         placement_base_body_name="footprint",
+         root_pose_joint_names=ALOHA_ROOT_POSE_JOINTS,
+     ),
+-    "dexmate": RobotEnvComponents(
+-        scene_cfg_type=DexmateSceneCfg,
+-        observations_cfg_type=DexmateObservationsCfg,
+-        action_cfg_types={
+-            "ik": DexmateIKActionsCfg,
+-            "joint_position": DexmateJointPositionActionsCfg,
+-        },
+-        sim_cfg=DEXMATE_SIM_CFG,
+-        decimation=DEXMATE_DECIMATION,
+-        placement_base_body_name="base",
+-        root_pose_joint_names=DEXMATE_ROOT_POSE_JOINTS,
+-        coupled_body_joint_control=CoupledBodyJointControl(
+-            name="torso",
+-            joint_names=DEXMATE_TORSO_JOINTS,
+-            joint_signs=DEXMATE_TORSO_JOINT_SIGNS,
+-            pivot_xz=DEXMATE_TORSO_PIVOT_XZ,
+-            link_offsets_xz=DEXMATE_TORSO_LINK_OFFSETS_XZ,
+-            joint_limits_rad=DEXMATE_TORSO_JOINT_LIMITS_RAD,
+-            lean_arc_gain_m_per_rad=DEXMATE_TORSO_LEAN_ARC_GAIN_M_PER_RAD,
+-            max_lean_delta_rad=DEXMATE_TORSO_MAX_LEAN_DELTA_RAD,
+-            max_target_lead_rad=DEXMATE_TORSO_MAX_TARGET_LEAD_RAD,
+-        ),
+-    ),
+-    "g1dex3": RobotEnvComponents(
+-        scene_cfg_type=G1Dex3SceneCfg,
+-        observations_cfg_type=G1Dex3ObservationsCfg,
+-        action_cfg_types={"bfm": G1Dex3BFMActionsCfg},
+-        sim_cfg=G1_SIM_CFG,
+-        decimation=G1_DECIMATION,
+-        placement_base_body_name="pelvis",
+-    ),
+ }
+-
+-
+-# Hardware variants that reuse a base robot's kinematics and task profiles, and
+-# differ only in the component classes registered above.
+-ROBOT_ENV_COMPONENTS["dexmate-wrist-fisheye"] = replace(
+-    ROBOT_ENV_COMPONENTS["dexmate"],
+-    scene_cfg_type=dexmate_wrist_fisheye_scene_cfg,
+-)
+-for alias in ("franka-mobile", "pandaomron"):
+-    ROBOT_ENV_COMPONENTS[alias] = ROBOT_ENV_COMPONENTS["franka_mobile"]
+-
+-assert set(ROBOT_MODEL_ALIASES) <= set(ROBOT_ENV_COMPONENTS), "every model alias needs registered components"
+ 
+ 
+ def get_robot_env_components(robot_type: str) -> RobotEnvComponents:
+--- a/robowild/robots/initial_state.py
++++ b/robowild/robots/initial_state.py
+@@ -8,7 +8,7 @@
+ 
+ from scipy.spatial.transform import Rotation
+ 
+-from robowild.utils.isaaclab_compat import quat_yaml_to_xyzw
++from robowild.utils.isaaclab_compat import quat_wxyz_to_xyzw, quat_yaml_to_xyzw
+ 
+ 
+ def resolve_joint_command_value(command: dict[str, float], joint_name: str) -> float:
+@@ -77,7 +77,7 @@
+     pose = _validated_robot_init_pose(root_pose_wxyz)
+     if len(joint_names) != 6:
+         raise ValueError("root_pose_joint_names must contain X/Y/Z/roll/pitch/yaw names.")
+-    roll, pitch, yaw = Rotation.from_quat(quat_yaml_to_xyzw(pose[3:])).as_euler("XYZ")
++    roll, pitch, yaw = Rotation.from_quat(quat_wxyz_to_xyzw(pose[3:])).as_euler("XYZ")
+     return dict(zip(joint_names, (*pose[:3], float(roll), float(pitch), float(yaw)), strict=True))
+ 
+ 
+--- a/robowild/scene_behaviors/articulation_interlock/behavior.py
++++ b/robowild/scene_behaviors/articulation_interlock/behavior.py
+@@ -198,7 +198,7 @@
+             device=env.device,
+         )
+         authored_limits = clone_tensor(
+-            self._articulation.data.joint_pos_limits,
++            self._articulation.data.joint_limits,
+             device=env.device,
+             dtype=torch.float32,
+         )
+@@ -285,7 +285,7 @@
+         controlled_locked = ~self._controlled_released[changed_ids]
+         limits[trigger_locked, 0] = self._locked_positions[1]
+         limits[controlled_locked, 1] = self._locked_positions[2]
+-        self._articulation.write_joint_position_limit_to_sim_index(
++        self._articulation.write_joint_limits_to_sim(
+             limits=limits,
+             joint_ids=self._limit_joint_ids,
+             env_ids=changed_ids,
+--- a/robowild/scene_behaviors/frames.py
++++ b/robowild/scene_behaviors/frames.py
+@@ -8,7 +8,7 @@
+ 
+ from pxr import Usd, UsdPhysics
+ 
+-from isaaclab.assets import BaseArticulation, BaseRigidObject
++from isaaclab.assets import Articulation as BaseArticulation, RigidObject as BaseRigidObject
+ from isaaclab.sim.utils.transforms import resolve_prim_pose
+ from isaaclab.utils.math import combine_frame_transforms, subtract_frame_transforms
+ 
+--- a/robowild/scene_behaviors/magnetic_surface/behavior.py
++++ b/robowild/scene_behaviors/magnetic_surface/behavior.py
+@@ -10,7 +10,7 @@
+ 
+ from pxr import Gf, UsdGeom, UsdPhysics
+ 
+-from isaaclab.assets import ArticulationCfg, AssetBaseCfg, BaseArticulation, RigidObjectCfg
++from isaaclab.assets import ArticulationCfg, AssetBaseCfg, Articulation as BaseArticulation, RigidObjectCfg
+ from isaaclab.sim.utils import get_current_stage
+ from isaaclab.utils.math import quat_apply, subtract_frame_transforms
+ 
+--- a/robowild/scene_behaviors/manager.py
++++ b/robowild/scene_behaviors/manager.py
+@@ -11,7 +11,6 @@
+ 
+ import torch
+ 
+-from isaaclab.physics import PhysicsManager
+ 
+ from .base import SceneBehavior, behavior_class
+ 
+@@ -97,6 +96,7 @@
+         )
+ 
+     def _on_physics_step(self, dt: float) -> None:
++        from isaaclab.physics import PhysicsManager
+         PhysicsManager.safe_callback_invoke(
+             self.physics_step,
+             dt,
+--- a/robowild/scene_behaviors/scripted_visual/behavior.py
++++ b/robowild/scene_behaviors/scripted_visual/behavior.py
+@@ -11,7 +11,7 @@
+ 
+ from pxr import Sdf, Usd, UsdGeom, UsdLux, UsdShade
+ 
+-from isaaclab.assets import AssetBaseCfg, BaseArticulation
++from isaaclab.assets import AssetBaseCfg, Articulation as BaseArticulation
+ 
+ from robowild.entity_refs import ArticulationLinkRef, ContactSensorOwnerSelector
+ from robowild.utils.isaaclab_compat import as_torch
+--- a/robowild/scene_behaviors/threaded_cap/behavior.py
++++ b/robowild/scene_behaviors/threaded_cap/behavior.py
+@@ -12,7 +12,7 @@
+ 
+ from pxr import Gf, Sdf, Usd, UsdPhysics
+ 
+-from isaaclab.assets import ArticulationCfg, AssetBaseCfg, BaseArticulation, RigidObjectCfg
++from isaaclab.assets import ArticulationCfg, AssetBaseCfg, Articulation as BaseArticulation, RigidObjectCfg
+ from isaaclab.utils.math import (
+     combine_frame_transforms,
+     quat_apply,
+--- a/robowild/scenes/lights.py
++++ b/robowild/scenes/lights.py
+@@ -9,6 +9,9 @@
+ from typing import Any
+ 
+ from pxr import Sdf, Usd, UsdLux
++
++from isaacsim.core.utils.prims import create_prim, set_prim_visibility
++from isaacsim.core.utils.stage import get_current_stage
+ 
+ import isaaclab.sim as sim_utils
+ from isaaclab.sim import SpawnerCfg
+@@ -188,29 +191,27 @@
+     """Spawn one root containing all YAML-authored lights."""
+ 
+     del kwargs
+-    stage = sim_utils.get_current_stage()
+-    root = sim_utils.create_prim(
++    stage = get_current_stage()
++    root = create_prim(
+         prim_path,
+         prim_type="Xform",
+         translation=translation,
+         orientation=orientation,
+-        stage=stage,
+     )
+     for light in cfg.lights:
+         parts = light.name.split("/")
+         for depth in range(1, len(parts)):
+             parent_path = f"{prim_path}/{'/'.join(parts[:depth])}"
+             if not stage.GetPrimAtPath(parent_path).IsValid():
+-                sim_utils.create_prim(parent_path, prim_type="Xform", stage=stage)
++                create_prim(parent_path, prim_type="Xform")
+ 
+         light_path = f"{prim_path}/{light.name}"
+-        prim = sim_utils.create_prim(
++        prim = create_prim(
+             light_path,
+             prim_type=light.light_type,
+             translation=light.pos,
+             orientation=light.rot,
+             scale=light.scale,
+-            stage=stage,
+         )
+         if any(name.startswith("shaping:") for name in light.inputs):
+             UsdLux.ShapingAPI.Apply(prim)
+@@ -235,7 +236,7 @@
+                     f"Cannot set light attribute {attribute_name!r} for "
+                     f"{light.light_type} at {light_path}."
+                 )
+-        sim_utils.set_prim_visibility(prim, light.visible)
++        set_prim_visibility(prim, light.visible)
+     return root
+ 
+ 
+--- a/robowild/scenes/physx_contact_sensor.py
++++ b/robowild/scenes/physx_contact_sensor.py
+@@ -5,10 +5,10 @@
+ import warnings
+ from dataclasses import dataclass
+ 
++import torch
+ import warp as wp
+-from isaaclab_physx.sensors.contact_sensor.contact_sensor import (
+-    ContactSensor as PhysxContactSensor,
+-)
++from isaaclab.sensors import ContactSensor as PhysxContactSensor, ContactSensorCfg
++from isaaclab.utils import configclass
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -33,26 +33,46 @@
+         self._capacity_warning_emitted = False
+         self._capacity_check_counter = 0
+         filter_paths = self.cfg.filter_prim_paths_expr
++        # Construct the native body view and standard buffers before attaching the
++        # filtered PhysX view. Lab 2's default view allocates no detail buffer.
++        self.cfg.filter_prim_paths_expr = []
++        try:
++            super()._initialize_impl()
++        finally:
++            self.cfg.filter_prim_paths_expr = filter_paths
+         if not filter_paths:
+-            super()._initialize_impl()
+             return
++        sensor_paths = list(self.body_physx_view.prim_paths)
++        filter_paths_by_sensor = []
++        for sensor_path in sensor_paths:
++            env_segment = next(part for part in sensor_path.split("/") if part.startswith("env_"))
++            filter_paths_by_sensor.append([
++                path.replace("/env_.*/", f"/{env_segment}/") for path in filter_paths
++            ])
++        self._contact_physx_view = self._physics_sim_view.create_rigid_contact_view(
++            sensor_paths,
++            filter_patterns=filter_paths_by_sensor,
++            max_contact_data_count=self.cfg.max_contact_data_count_per_prim * len(sensor_paths),
++        )
++        self._data.force_matrix_w = torch.zeros(
++            self._num_envs, self._num_bodies, self.contact_physx_view.filter_count, 3, device=self._device
++        )
++        self._data.force_matrix_w_history = torch.zeros(
++            self._num_envs, max(self.cfg.history_length, 1), self._num_bodies,
++            self.contact_physx_view.filter_count, 3, device=self._device
++        )
+ 
+-        # The pinned PhysX backend accepts environment wildcards for sensor bodies,
+-        # but filtered views require exact sensor/filter path lists.
+-        self.cfg.filter_prim_paths_expr = []
+-        super()._initialize_impl()
+-        self.cfg.filter_prim_paths_expr = filter_paths
++    def _update_buffers_impl(self, env_ids):
++        super()._update_buffers_impl(env_ids)
++        if self.cfg.filter_prim_paths_expr:
++            history = self._data.force_matrix_w_history
++            history[env_ids, 1:] = history[env_ids, :-1].clone()
++            history[env_ids, 0] = self._data.force_matrix_w[env_ids]
+ 
+-        sensor_paths = [self.cfg.prim_path.replace("/env_.*/", f"/env_{env_idx}/") for env_idx in range(self._num_envs)]
+-        filter_paths_by_env = [
+-            [path.replace("/env_.*/", f"/env_{env_idx}/") for path in filter_paths] for env_idx in range(self._num_envs)
+-        ]
+-        self._contact_view = self._physics_sim_view.create_rigid_contact_view(
+-            sensor_paths,
+-            filter_patterns=filter_paths_by_env,
+-            max_contact_data_count=(self.cfg.max_contact_data_count_per_prim * self._num_sensors * self._num_envs),
+-        )
+-        self._create_buffers()
++    def reset(self, env_ids=None):
++        super().reset(env_ids)
++        if self.cfg.filter_prim_paths_expr:
++            self._data.force_matrix_w_history[slice(None) if env_ids is None else env_ids] = 0
+ 
+     def update(self, dt: float, force_recompute: bool = False) -> None:
+         # Isaac Lab refreshes sensor buffers lazily on data access, so its history
+@@ -65,18 +85,18 @@
+         if not self.cfg.filter_prim_paths_expr:
+             raise RuntimeError("Detailed contact data requires configured filter bodies.")
+         normal_forces, points, normals, separations, counts, start_indices = (
+-            self.contact_view.get_contact_data(dt=self._sim_physics_dt)
++            self.contact_physx_view.get_contact_data(dt=self._sim_physics_dt)
+         )
+         return DetailedContactBuffers(
+-            normal_forces=normal_forces,
+-            points=points,
+-            normals=normals,
+-            separations=separations,
+-            counts=counts,
+-            start_indices=start_indices,
++            normal_forces=wp.from_torch(normal_forces),
++            points=wp.from_torch(points),
++            normals=wp.from_torch(normals),
++            separations=wp.from_torch(separations),
++            counts=wp.from_torch(counts, dtype=wp.uint32),
++            start_indices=wp.from_torch(start_indices, dtype=wp.uint32),
+             capacity=int(normal_forces.shape[0]),
+-            num_sensors=self._num_sensors,
+-            num_filter_shapes=self._num_filter_shapes,
++            num_sensors=self._num_bodies,
++            num_filter_shapes=self.contact_physx_view.filter_count,
+         )
+ 
+     def warn_contact_capacity_reached(self) -> None:
+@@ -112,3 +132,10 @@
+         if reached:
+             self.warn_contact_capacity_reached()
+         return reached
++
++
++@configclass
++class RoboWildContactSensorCfg(ContactSensorCfg):
++    """Contact history and detail capacity for Isaac Lab 2.0."""
++    class_type: type = RoboWildContactSensor
++    max_contact_data_count_per_prim: int = 256
+--- a/robowild/scenes/yaml_scene_cfg.py
++++ b/robowild/scenes/yaml_scene_cfg.py
+@@ -13,12 +13,10 @@
+ from isaaclab.actuators import ImplicitActuatorCfg
+ from isaaclab.assets import ArticulationCfg, AssetBaseCfg, DeformableObjectCfg, RigidObjectCfg
+ from isaaclab.scene import InteractiveSceneCfg
+-from isaaclab.sensors import ContactSensorCfg
+ from isaaclab.sim.spawners.from_files import UsdFileCfg
+ from isaaclab.sim.spawners.lights import DistantLightCfg
+ 
+ from robowild.entity_refs import ArticulationLinkRef, ArticulationRef
+-from robowild.particle_sets.spawner import ParticleSetFileCfg
+ from robowild.scene_behaviors.base import SceneBehavior, behavior_class
+ from robowild.utils.camera_control import CameraControl
+ 
+@@ -34,6 +32,7 @@
+     transform_local_to_world,
+ )
+ from .contact_sensors import ContactSensorOwnerSelector, ContactSensorPlan
++from .physx_contact_sensor import RoboWildContactSensorCfg
+ from .lights import SceneLightsCfg, scene_lights_from_yaml
+ from .rigid_body_limits import SceneRigidBodyLimits, spawn_with_rigid_body_limits
+ from .rigid_body_paths import rigid_body_prim_path
+@@ -44,7 +43,6 @@
+ 
+ logger = logging.getLogger(__name__)
+ 
+-_ROBOWILD_CONTACT_SENSOR_CLASS = "robowild.scenes.physx_contact_sensor:RoboWildContactSensor"
+ # Detailed contacts per sensor body and environment unless the task overrides it.
+ # Isaac Lab's default of 4 overflows on one resting compound-collider pair, and
+ # every filter pair of a sensor shares that buffer.
+@@ -277,12 +275,11 @@
+             setattr(
+                 self,
+                 sensor_name,
+-                ContactSensorCfg(
++                RoboWildContactSensorCfg(
+                     prim_path=prim_path,
+                     max_contact_data_count_per_prim=self._contact_sensor_capacities.get(
+                         owner, _ROBOWILD_CONTACT_DATA_COUNT_PER_PRIM
+                     ),
+-                    class_type=_ROBOWILD_CONTACT_SENSOR_CLASS,
+                     update_period=self._contact_sensor_update_period,
+                     history_length=self._contact_sensor_history_length,
+                     filter_prim_paths_expr=filter_paths,
+@@ -419,9 +416,7 @@
+         if any(isinstance(getattr(self, name, None), DeformableObjectCfg) for name in object_names):
+             # Optimized physics replication does not support deformable objects.
+             self.replicate_physics = False
+-        if any(
+-            isinstance(getattr(getattr(self, name, None), "spawn", None), ParticleSetFileCfg) for name in object_names
+-        ):
++        if self._particle_registry_owner is not None:
+             self.replicate_physics = False
+ 
+         filter_id_mappings: dict[str, dict[str, int]] = {}
+@@ -604,6 +599,8 @@
+                         from robowild.particle_sets.native import ParticleRegistryOwner
+ 
+                         self._particle_registry_owner = ParticleRegistryOwner()
++                    from robowild.particle_sets.spawner import ParticleSetFileCfg
++
+                     spawn = ParticleSetFileCfg(
+                         usd_path=str(resolve_asset_path(asset_path)),
+                         scale=tuple(scale),
+@@ -734,7 +731,7 @@
+                         world_pos, world_quat = transform_local_to_world(parent_pos, parent_quat, local_pos, local_quat)
+                     else:
+                         world_pos = local_pos if local_pos != (0.0, 0.0, 0.0) else parent_pos
+-                        world_quat = local_quat if local_quat != (0.0, 0.0, 0.0, 1.0) else parent_quat
++                        world_quat = local_quat if local_quat != (1.0, 0.0, 0.0, 0.0) else parent_quat
+                     register_one(
+                         name=f"{parent_name}_{sub_obj['name']}",
+                         asset_id=sub_obj.get("id", parent_id),
+@@ -891,12 +888,11 @@
+             setattr(
+                 self,
+                 sensor_name,
+-                ContactSensorCfg(
++                RoboWildContactSensorCfg(
+                     prim_path=rigid_body_path_map[name],
+                     max_contact_data_count_per_prim=self._contact_sensor_capacities.get(
+                         name, _ROBOWILD_CONTACT_DATA_COUNT_PER_PRIM
+                     ),
+-                    class_type=_ROBOWILD_CONTACT_SENSOR_CLASS,
+                     update_period=update_period,
+                     history_length=history_length,
+                     filter_prim_paths_expr=filter_paths,
+@@ -918,12 +914,11 @@
+                 setattr(
+                     self,
+                     sensor_name,
+-                    ContactSensorCfg(
++                    RoboWildContactSensorCfg(
+                         prim_path=link_prim_path,
+                         max_contact_data_count_per_prim=self._contact_sensor_capacities.get(
+                             link_owner, _ROBOWILD_CONTACT_DATA_COUNT_PER_PRIM
+                         ),
+-                        class_type=_ROBOWILD_CONTACT_SENSOR_CLASS,
+                         update_period=update_period,
+                         history_length=history_length,
+                         filter_prim_paths_expr=filter_paths,
+--- a/robowild/tasks/runtime.py
++++ b/robowild/tasks/runtime.py
+@@ -400,8 +400,6 @@
+     ``scene_rigid_body_limits`` caps the PhysX depenetration and velocity settings of the scene's rigid
+     bodies (not the robot's); ``None`` keeps the assets' values.
+     """
+-
+-    from isaaclab_tasks.utils.hydra import resolve_presets
+ 
+     from robowild.envs.factory import make_env_cfg_factory
+ 
+@@ -444,7 +442,6 @@
+         robot_init_joint_pos_overrides=profile.get("joint_pos_overrides"),
+         robot_init_aux_joint_pos=profile.get("aux_joint_pos"),
+     )
+-    cfg = resolve_presets(cfg)
+     cfg.robot_caller_init_pose = robot_init_pose
+     cfg.robot_caller_init_joint_pos = robot_init_joint_pos
+     cfg.robot_ground_on_reset = profile.get("ground_on_reset", False) and robot_init_pose is None
+@@ -486,14 +483,7 @@
+             if entity_name not in scene._extras:
+                 continue
+             if entity_name not in defaults:
+-                from isaaclab.sim.views import FrameView
+-
+-                extra = FrameView(
+-                    getattr(scene.cfg, entity_name).prim_path,
+-                    device=env.device,
+-                    stage=scene.stage,
+-                )
+-                scene._extras[entity_name] = extra
++                extra = scene.extras[entity_name]
+                 positions, orientations = extra.get_local_poses()
+                 defaults[entity_name] = (as_torch(positions).clone(), as_torch(orientations).clone())
+                 poses[entity_name] = tuple(value.clone() for value in defaults[entity_name])
+@@ -564,7 +554,7 @@
+     if base_defaults is None:
+         base_defaults = {
+             name: (
+-                as_torch(asset.data.default_root_pose).clone(),
++                asset.data.default_root_state[..., :7].clone(),
+                 as_torch(asset.data.default_joint_pos).clone() if hasattr(asset.data, "default_joint_pos") else None,
+             )
+             for name, asset in assets.items()
+@@ -574,7 +564,7 @@
+         # factory before this independent baseline was resolved.
+         from isaaclab.utils.string import resolve_matching_names_values
+ 
+-        scene_root = as_torch(robot.data.default_root_pose).clone()
++        scene_root = robot.data.default_root_state[..., :7].clone()
+         scene_root[:, :3] = scene_root.new_tensor(scene_initial_state.pos)
+         scene_root[:, 3:] = scene_root.new_tensor(scene_initial_state.rot)
+         scene_joints = torch.zeros_like(as_torch(robot.data.default_joint_pos))
+@@ -601,7 +591,7 @@
+                 )
+         for name, asset in assets.items():
+             root_pose, joint_positions = base_defaults[name]
+-            as_torch(asset.data.default_root_pose)[env_index] = root_pose[env_index]
++            asset.data.default_root_state[..., :7][env_index] = root_pose[env_index]
+             if joint_positions is not None:
+                 as_torch(asset.data.default_joint_pos)[env_index] = joint_positions[env_index]
+         task = prepared.task
+@@ -618,7 +608,7 @@
+                 for joint_name, value in targets.items():
+                     default_joint_pos[env_index, robot_joint_names.index(joint_name)] = value
+             else:
+-                default_root_pose = as_torch(robot.data.default_root_pose)
++                default_root_pose = robot.data.default_root_state[..., :7]
+                 default_root_pose[env_index, :3] = torch.as_tensor(root_pose[:3], device=env.device)
+                 default_root_pose[env_index, 3:7] = torch.as_tensor(
+                     quat_yaml_to_xyzw(root_pose[3:]),
+@@ -650,7 +640,7 @@
+             asset = assets[entity_name]
+             if "root_pose" in state:
+                 root_pose = tuple(float(value) for value in state["root_pose"])
+-                default_root_pose = as_torch(asset.data.default_root_pose)
++                default_root_pose = asset.data.default_root_state[..., :7]
+                 default_root_pose[env_index, :3] = torch.as_tensor(root_pose[:3], device=env.device)
+                 default_root_pose[env_index, 3:7] = torch.as_tensor(
+                     quat_yaml_to_xyzw(root_pose[3:]),
+--- a/robowild/tasks/simulation_config.py
++++ b/robowild/tasks/simulation_config.py
+@@ -139,9 +139,9 @@
+     if not physics_values:
+         return
+ 
+-    from isaaclab_physx.physics import PhysxCfg
++    from isaaclab.sim import PhysxCfg
+ 
+-    physics_cfg = sim_cfg.physics
++    physics_cfg = sim_cfg.physx
+     if physics_cfg is None:
+         physics_cfg = PhysxCfg()
+     elif isinstance(physics_cfg, PhysxCfg):
+@@ -152,6 +152,12 @@
+             f"but the selected robot uses {type(physics_cfg).__name__}."
+         )
+     for name, value in physics_values.items():
++        if name == "solve_articulation_contact_last" and not hasattr(physics_cfg, name):
++            import warnings
++            warnings.warn(f"Isaac Sim 4.5 cannot apply task setting {name}={value!r}.", RuntimeWarning)
++            continue
++        if not hasattr(physics_cfg, name):
++            raise ValueError(f"Unsupported Isaac Sim 4.5 PhysX setting {name!r}.")
+         setattr(physics_cfg, name, value)
+ 
+     if (
+@@ -159,7 +165,7 @@
+         or physics_cfg.min_velocity_iteration_count > physics_cfg.max_velocity_iteration_count
+     ):
+         raise ValueError("simulation.physics minimum iteration count cannot exceed maximum")
+-    sim_cfg.physics = physics_cfg
++    sim_cfg.physx = physics_cfg
+ 
+ 
+ def apply_position_iteration_floor(sim_cfg: SimulationCfg) -> int | None:
+@@ -180,10 +186,10 @@
+         raise ValueError(f"{POSITION_ITERATION_FLOOR_ENV} must be a positive integer; got {value!r}.")
+     floor = int(value)
+ 
+-    from isaaclab_physx.physics import PhysxCfg
++    from isaaclab.sim import PhysxCfg
+ 
+-    physics_cfg = PhysxCfg() if sim_cfg.physics is None else sim_cfg.physics.copy()
++    physics_cfg = PhysxCfg() if sim_cfg.physx is None else sim_cfg.physx.copy()
+     physics_cfg.min_position_iteration_count = max(physics_cfg.min_position_iteration_count, floor)
+     physics_cfg.max_position_iteration_count = max(physics_cfg.max_position_iteration_count, floor)
+-    sim_cfg.physics = physics_cfg
++    sim_cfg.physx = physics_cfg
+     return floor
+--- a/robowild/utils/bounding_box.py
++++ b/robowild/utils/bounding_box.py
+@@ -23,7 +23,7 @@
+ 
+ from pxr import Gf, Usd, UsdGeom, UsdPhysics
+ 
+-from isaaclab.assets import BaseArticulation, BaseRigidObject
++from isaaclab.assets import Articulation as BaseArticulation, RigidObject as BaseRigidObject
+ from isaaclab.sim.utils.stage import get_current_stage
+ from isaaclab.utils.math import matrix_from_quat
+ 
+@@ -962,7 +962,7 @@
+         asset_poses = pose_buffers.get(cache_key)
+         if asset_poses is None:
+             asset_poses = as_torch(
+-                binding.asset.data.body_link_pose_w if links else binding.asset.data.root_pose_w,
++                binding.asset.data.body_link_state_w[..., :7] if links else binding.asset.data.root_state_w[..., :7],
+                 device=device,
+                 dtype=torch.float32,
+             )
+@@ -1251,7 +1251,7 @@
+         target_rotation = rotations
+         target_origin = positions
+     else:
+-        world_to_frame = matrix_from_quat(quat_wxyz_to_xyzw(frame_quaternion)).transpose(1, 2)
++        world_to_frame = matrix_from_quat(frame_quaternion).transpose(1, 2)
+         target_rotation = torch.bmm(world_to_frame, rotations)
+         target_origin = torch.bmm(
+             world_to_frame,
+@@ -1881,7 +1881,7 @@
+         )
+     _, local_mesh, _, _ = resolved
+ 
+-    poses = as_torch(asset.data.root_pose_w, device=env.device, dtype=torch.float32)
++    poses = as_torch(asset.data.root_state_w[..., :7], device=env.device, dtype=torch.float32)
+     index = torch.tensor(selected_env_ids, device=poses.device, dtype=torch.long)
+     selected_poses = poses.index_select(0, index)
+     positions = selected_poses[:, :3]
+--- a/robowild/utils/camera/metadata.py
++++ b/robowild/utils/camera/metadata.py
+@@ -14,7 +14,7 @@
+ 
+ from isaaclab.sensors import Camera
+ 
+-from robowild.utils.isaaclab_compat import as_torch, quat_xyzw_to_wxyz
++from robowild.utils.isaaclab_compat import as_torch
+ 
+ from .spec import CameraControl
+ 
+@@ -111,7 +111,7 @@
+         raise ValueError(f"Target object '{object_name}' has no data attribute for pose retrieval")
+     position = as_torch(asset.data.root_pos_w)[env_idx].tolist()
+     quaternion = (
+-        quat_xyzw_to_wxyz(as_torch(asset.data.root_quat_w)[env_idx]).tolist()
++        as_torch(asset.data.root_quat_w)[env_idx].tolist()
+         if hasattr(asset.data, "root_quat_w")
+         else None
+     )
+--- a/robowild/utils/camera/spec.py
++++ b/robowild/utils/camera/spec.py
+@@ -17,7 +17,6 @@
+ from isaaclab.sensors.camera import CameraCfg
+ from isaaclab.utils.math import quat_apply, quat_apply_yaw, quat_from_euler_xyz
+ 
+-from robowild.utils.isaaclab_compat import quat_wxyz_to_xyzw
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -247,7 +246,7 @@
+         ref_axis_yaw_deg = self.reference_axis_yaw_deg
+         # If use_obj_axis is enabled, rotate direction by object's rotation
+         if self.use_obj_axis and quaternion is not None:
+-            quat_torch = quat_wxyz_to_xyzw(torch.tensor(quaternion, dtype=torch.float32))
++            quat_torch = torch.tensor(quaternion, dtype=torch.float32)
+             # Apply object rotation to direction vector
+             dir_vec = quat_apply(quat_torch.unsqueeze(0), dir_vec.unsqueeze(0)).squeeze(0)
+         else:
+@@ -259,7 +258,7 @@
+                 )
+                 dir_vec = quat_apply(yaw_quat.unsqueeze(0), dir_vec.unsqueeze(0)).squeeze(0)
+             if ref_quat is not None:
+-                quat_torch = quat_wxyz_to_xyzw(torch.tensor(ref_quat, dtype=torch.float32))
++                quat_torch = torch.tensor(ref_quat, dtype=torch.float32)
+                 # Rotate only by yaw to align +X with a fixed reference facing
+                 dir_vec = quat_apply_yaw(quat_torch.unsqueeze(0), dir_vec.unsqueeze(0)).squeeze(0)
+ 
+@@ -467,7 +466,7 @@
+         ref_quat = self.reference_quat
+         ref_axis_yaw_deg = self.reference_axis_yaw_deg
+         if self.use_obj_axis and target_spawn_quat is not None:
+-            quat_torch = quat_wxyz_to_xyzw(torch.tensor(target_spawn_quat, dtype=torch.float32))
++            quat_torch = torch.tensor(target_spawn_quat, dtype=torch.float32)
+             offset_pos = quat_apply(quat_torch.unsqueeze(0), offset_pos.unsqueeze(0)).squeeze(0)
+         else:
+             if ref_axis_yaw_deg != 0.0:
+@@ -478,7 +477,7 @@
+                 )
+                 offset_pos = quat_apply(yaw_quat.unsqueeze(0), offset_pos.unsqueeze(0)).squeeze(0)
+             if ref_quat is not None:
+-                quat_torch = quat_wxyz_to_xyzw(torch.tensor(ref_quat, dtype=torch.float32))
++                quat_torch = torch.tensor(ref_quat, dtype=torch.float32)
+                 offset_pos = quat_apply_yaw(quat_torch.unsqueeze(0), offset_pos.unsqueeze(0)).squeeze(0)
+ 
+         # Compute camera rotation to look at origin from offset position
+@@ -516,9 +515,11 @@
+             quat = quat_opengl
+ 
+         # Use ROS convention for attached cameras
+-        convention = "ros" if self.attach_to_object else "world"
++        convention = "ros" if self.attach_to_object else "opengl"
+ 
+         # Build CameraCfg
++        # Lab 2 refreshes camera poses when its sensor buffers update.
++        camera_kwargs.pop("update_latest_camera_pose", None)
+         camera_cfg = CameraCfg(
+             prim_path=prim_path,
+             spawn=spawn_cfg,
+@@ -528,7 +529,6 @@
+             data_types=camera_kwargs.pop("data_types", ["rgb"]),
+             # Keep latest world pose in camera.data when projection/3D->2D math needs live extrinsics.
+             # Defaults to attach_to_object behavior, but callers can override explicitly.
+-            update_latest_camera_pose=camera_kwargs.pop("update_latest_camera_pose", self.attach_to_object),
+             offset=CameraCfg.OffsetCfg(
+                 pos=tuple(offset_pos.tolist()),
+                 rot=tuple(quat.tolist()),
+--- a/robowild/utils/geometry.py
++++ b/robowild/utils/geometry.py
+@@ -12,7 +12,7 @@
+ 
+ from pxr import Gf, Usd, UsdGeom
+ 
+-from isaaclab.assets import BaseArticulation, BaseRigidObject
++from isaaclab.assets import Articulation as BaseArticulation, RigidObject as BaseRigidObject
+ from isaaclab.sim.utils.stage import get_current_stage
+ from isaaclab.utils.math import matrix_from_quat, quat_from_matrix
+ 
+@@ -211,7 +211,8 @@
+         if isinstance(reference, DeformableRegionRef):
+             return f"{self.entity_root_path(reference.name, env_idx)}/{reference.relative_prim_path}"
+         geometry = self.geometry_reference(reference)
+-        return f"{self.entity_root_path(geometry.name, env_idx)}/{geometry.relative_prim_path}"
++        from scene45 import legacy_prim_path
++        return f"{self.entity_root_path(geometry.name, env_idx)}/{legacy_prim_path(geometry.relative_prim_path)}"
+ 
+     def resolve(self, reference: GeometryRef) -> ResolvedGeometry:
+         """Resolve a geometry subtree and require exactly one managed physics owner."""
+@@ -403,7 +404,7 @@
+         position_local, orientation_local_xyzw = self._pose_from_matrix(relative_matrix)
+         rotation_local = matrix_from_quat(
+             torch.as_tensor(
+-                orientation_local_xyzw,
++                quat_xyzw_to_wxyz(orientation_local_xyzw),
+                 device=self._env.device,
+                 dtype=torch.float32,
+             ).unsqueeze(0)
+@@ -905,8 +906,7 @@
+     def frame_pose(self, reference: MeshRef) -> tuple[torch.Tensor, torch.Tensor]:
+         """Return mesh origin and USD-decomposed proper WXYZ rotation."""
+         _, positions, rotations = self._mesh_world_transform(reference)
+-        orientations_xyzw = quat_from_matrix(rotations)
+-        return positions, quat_xyzw_to_wxyz(orientations_xyzw)
++        return positions, quat_from_matrix(rotations)
+ 
+     def frame_velocities(self, reference: MeshRef) -> tuple[torch.Tensor, torch.Tensor]:
+         """Return linear velocity at the mesh origin and its body angular velocity."""
+--- a/robowild/utils/isaaclab_compat.py
++++ b/robowild/utils/isaaclab_compat.py
+@@ -46,7 +46,7 @@
+     """Map environment IDs to native body indices for multi-body rigid expressions."""
+     if asset.num_instances == scene.num_envs:
+         return torch.as_tensor(env_ids, device=scene.device, dtype=torch.long)
+-    paths = asset.root_view.prim_paths
++    paths = asset.root_physx_view.prim_paths
+     return torch.tensor(
+         [index for env_id in env_ids for index, path in enumerate(paths)
+          if path.startswith(scene.env_prim_paths[int(env_id)] + "/")],
+@@ -70,25 +70,25 @@
+     origins = env.scene.env_origins[env_ids]
+     for asset in env.scene.rigid_objects.values():
+         ids = rigid_instance_ids(env.scene, asset, env_ids)
+-        pose = as_torch(asset.data.default_root_pose)[ids].clone()
+-        velocity = as_torch(asset.data.default_root_vel)[ids].clone()
++        pose = as_torch(asset.data.default_root_state[..., :7])[ids].clone()
++        velocity = as_torch(asset.data.default_root_state[..., 7:13])[ids].clone()
+         count = asset.num_instances // env.num_envs
+         pose[:, :3] += origins.repeat_interleave(count, dim=0)
+-        asset.write_root_pose_to_sim_index(root_pose=pose, env_ids=ids)
+-        asset.write_root_velocity_to_sim_index(root_velocity=velocity, env_ids=ids)
++        asset.write_root_pose_to_sim(root_pose=pose, env_ids=ids)
++        asset.write_root_velocity_to_sim(root_velocity=velocity, env_ids=ids)
+     for asset in env.scene.articulations.values():
+-        pose = as_torch(asset.data.default_root_pose)[env_ids].clone()
+-        velocity = as_torch(asset.data.default_root_vel)[env_ids].clone()
++        pose = as_torch(asset.data.default_root_state[..., :7])[env_ids].clone()
++        velocity = as_torch(asset.data.default_root_state[..., 7:13])[env_ids].clone()
+         pose[:, :3] += origins
+-        asset.write_root_pose_to_sim_index(root_pose=pose, env_ids=env_ids)
+-        asset.write_root_velocity_to_sim_index(root_velocity=velocity, env_ids=env_ids)
++        asset.write_root_pose_to_sim(root_pose=pose, env_ids=env_ids)
++        asset.write_root_velocity_to_sim(root_velocity=velocity, env_ids=env_ids)
+         position = as_torch(asset.data.default_joint_pos)[env_ids].clone()
+         velocity = as_torch(asset.data.default_joint_vel)[env_ids].clone()
+-        asset.write_joint_position_to_sim_index(position=position, env_ids=env_ids)
+-        asset.write_joint_velocity_to_sim_index(velocity=velocity, env_ids=env_ids)
++        asset.write_joint_position_to_sim(position=position, env_ids=env_ids)
++        asset.write_joint_velocity_to_sim(velocity=velocity, env_ids=env_ids)
+         if reset_joint_targets:
+-            asset.set_joint_position_target_index(target=position, env_ids=env_ids)
+-            asset.set_joint_velocity_target_index(target=velocity, env_ids=env_ids)
++            asset.set_joint_position_target(target=position, env_ids=env_ids)
++            asset.set_joint_velocity_target(target=velocity, env_ids=env_ids)
+     for asset in env.scene.deformable_objects.values():
+         state = as_torch(asset.data.default_nodal_state_w)[env_ids].clone()
+         asset.write_nodal_state_to_sim(state, env_ids=env_ids)
+@@ -198,7 +198,7 @@
+ 
+ def quat_yaml_to_xyzw(quat: Any) -> Any:
+     """Convert scene YAML quaternions from WXYZ to Isaac Lab 3.0 XYZW."""
+-    return quat_wxyz_to_xyzw(quat)
++    return quat  # Lab 2 config and scene YAML both use WXYZ.
+ 
+ 
+ def pose_xyzw_to_wxyz(pose: torch.Tensor) -> torch.Tensor:
+--- a/robowild/utils/resources.py
++++ b/robowild/utils/resources.py
+@@ -18,6 +18,7 @@
+             if error is None:
+                 error = cleanup_error
+             else:
+-                error.add_note(f"Cleanup failed while {label}: {type(cleanup_error).__name__}: {cleanup_error}")
++                import logging
++                logging.getLogger(__name__).warning("Cleanup failed while %s", label, exc_info=cleanup_error)
+     if primary is None and error is not None:
+         raise error
+--- a/robowild/utils/scene_yaml_object_poses.py
++++ b/robowild/utils/scene_yaml_object_poses.py
+@@ -4,8 +4,7 @@
+ Runtime metadata should stay minimal and only contain scene semantics not
+ already represented by Isaac Lab asset cfgs.
+ 
+-Scene YAMLs use the legacy WXYZ convention; parsed object quaternions are
+-stored in Isaac Lab 3.0 XYZW order.
++Scene YAMLs and Isaac Lab 2.0 use scalar-first (WXYZ) quaternions.
+ """
+ 
+ from __future__ import annotations
+@@ -15,22 +14,7 @@
+ from typing import Any, Dict, List, Optional, Tuple
+ 
+ import yaml
+-from scipy.spatial.transform import Rotation as R
+-
+-from .isaaclab_compat import quat_yaml_to_xyzw
+-
+-
+-def transform_local_to_world(
+-    parent_pos: Tuple[float, float, float],
+-    parent_quat: Tuple[float, float, float, float],
+-    local_pos: Tuple[float, float, float],
+-    local_quat: Tuple[float, float, float, float],
+-) -> Tuple[Tuple[float, float, float], Tuple[float, float, float, float]]:
+-    """Transform local XYZW pose to world frame using parent XYZW pose."""
+-    parent_r = R.from_quat(parent_quat)  # scipy uses xyzw natively
+-    world_pos = tuple((parent_r.apply(local_pos) + parent_pos).tolist())
+-    world_quat = tuple((parent_r * R.from_quat(local_quat)).as_quat().tolist())
+-    return world_pos, world_quat
++from pose45 import transform_local_to_world
+ 
+ 
+ @dataclass

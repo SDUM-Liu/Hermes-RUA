@@ -1,0 +1,3 @@
+* text eol=lf
+# Unified diffs use one literal space for an empty context line.
+port.patch whitespace=-blank-at-eol
