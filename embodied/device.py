@@ -21,10 +21,15 @@ class Device:
         self.reply_timeout = 4.0
 
     def call(self, method, *args):
+        from .record_events import context, enabled
+
+        wire = [method, args]
+        if enabled():
+            wire.append(context.get())
         try:
             response = subprocess.run(
                 self.command,
-                input=json.dumps([method, args]),
+                input=json.dumps(wire),
                 text=True,
                 capture_output=True,
                 timeout=self.reply_timeout,
@@ -50,6 +55,10 @@ class Device:
         return self.call("stop", arm, kind)
 
     def image(self, camera):
+        if os.environ.get("EAF_CAMERA_SOCKET_DIR"):
+            from .camera_source import read
+
+            return read(camera)[:3]
         if json.loads(self.config.read_text()).get("camera_transport") == "uvc":
             from .uvc_camera import read
         else:

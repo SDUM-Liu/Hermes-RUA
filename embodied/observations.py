@@ -1,11 +1,20 @@
 from hashlib import sha256
 import json
+import os
 from uuid import uuid4
 
 
 def capture(runtime, episode, camera, channel="rgb"):
     extra = {}
-    if hasattr(runtime.backend, "capture"):
+    if (
+        runtime.backend.name == "piper"
+        and channel == "rgb"
+        and os.environ.get("EAF_CAMERA_SOCKET_DIR")
+    ):
+        from .camera_source import read
+
+        data, mime, stamp, extra = read(camera)
+    elif hasattr(runtime.backend, "capture"):
         data, mime, stamp, extra = runtime.backend.capture(camera, channel)
     else:
         data, mime, stamp = runtime.backend.image(camera)
@@ -28,6 +37,18 @@ def capture(runtime, episode, camera, channel="rgb"):
         provenance.update(runtime.backend.frame_info(camera, data))
     provenance.update(extra)
     event = runtime.store.record(episode, "observation", **provenance)
+    from .record_events import event as emit, enabled
+
+    if enabled() and channel == "rgb":
+        emit(
+            "observation.rgb",
+            episode_id=episode,
+            ref=event,
+            camera=camera,
+            capture_id=extra.get("capture_id"),
+            provenance=provenance,
+            blob=data,
+        )
     return dict(ref=event, **provenance)
 
 

@@ -41,6 +41,15 @@ class Store:
         return episode
 
     def record(self, episode, event_kind, **payload):
+        from .record_events import event
+
+        event(
+            event_kind,
+            episode_id=episode,
+            action_id=payload.get("id"),
+            payload=payload,
+            configuration=self.context if event_kind == "episode_start" else None,
+        )
         with self.connect() as db:
             return db.execute(
                 "insert into events(episode,stamp,kind,payload) values(?,?,?,?)",

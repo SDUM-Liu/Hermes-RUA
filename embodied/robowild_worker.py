@@ -55,10 +55,12 @@ def camera_pose_isaac45(link_state, mount):
     from scipy.spatial.transform import Rotation
 
     if mount.convention != "opengl":
-        raise ValueError(f"Unsupported ALOHA camera mount convention: {mount.convention}")
+        raise ValueError(
+            f"Unsupported ALOHA camera mount convention: {mount.convention}"
+        )
     world_link = Rotation.from_quat(link_state[[4, 5, 6, 3]])
     link_camera = Rotation.from_quat([*mount.rot[1:], mount.rot[0]])
-    opengl_to_ros = Rotation.from_quat([1., 0., 0., 0.])
+    opengl_to_ros = Rotation.from_quat([1.0, 0.0, 0.0, 0.0])
     position = link_state[:3] + world_link.apply(mount.pos)
     rotation = (world_link * link_camera * opengl_to_ros).as_quat()
     return position, rotation
@@ -100,7 +102,38 @@ class Simulation:
             sampled_at=time.time(),
         )
 
+    def record_cameras(self):
+        from .record_events import enabled, event
+
+        if not enabled():
+            return
+        for camera, name in CAMERAS.items():
+            try:
+                sensor = self.env.scene[name]
+                mono, wall = time.monotonic_ns(), time.time_ns()
+                pixels = lane(sensor.data.output["rgb"])[:, :, :3]
+                event(
+                    "camera.frame",
+                    timestamp=(mono, wall),
+                    blob=pixels.tobytes(),
+                    pixel_format="RGB",
+                    height=pixels.shape[0],
+                    width=pixels.shape[1],
+                    camera=camera,
+                    capture_id=uuid4().hex,
+                    episode_id=self.record_episode,
+                    run_id=self.run_id,
+                    sim_step=int(self.env._sim_step_counter),
+                    sim_time=float(self.env._sim_step_counter * self.env.physics_dt),
+                    sensor_sequence=int(lane(sensor.frame)),
+                    sensor_timestamp=float(lane(sensor._timestamp_last_update)),
+                    sensor_clock_domain="isaac/" + self.run_id,
+                )
+            except Exception as exc:
+                event("camera.error", camera=camera, error=type(exc).__name__)
+
     def reset(self, episode):
+        self.record_episode = episode
         self.env.reset()
         if self.isaac45:
             # RTX needs render frames after a reset even while physics time is fixed.
@@ -121,15 +154,20 @@ class Simulation:
             ].tolist()
             grip = self.manager.get_term("gripper_action_" + arm)
             self.targets["gripper_action_" + arm] = lane(grip.hold_command()).tolist()
+        self.record_cameras()
         return dict(**self.stamp(), episode=episode, step_dt_s=self.env.step_dt)
 
     def state(self, arm, kinematics=False):
         if kinematics and not self.isaac45:
-            raise ValueError("Measured ALOHA TCP kinematics require the Isaac Sim 4.5 worker.")
+            raise ValueError(
+                "Measured ALOHA TCP kinematics require the Isaac Sim 4.5 worker."
+            )
         if self.isaac45 and arm == "both":
             return {side: self.state(side, kinematics) for side in ("left", "right")}
         if kinematics and (not self.run_id or self.ended):
-            raise RuntimeError("Open a simulation episode before reading live TCP kinematics.")
+            raise RuntimeError(
+                "Open a simulation episode before reading live TCP kinematics."
+            )
         from robowild.robots.aloha import AlohaIKActionsCfg
 
         from .frames import tcp_in_bases
@@ -141,7 +179,9 @@ class Simulation:
         offset = getattr(AlohaIKActionsCfg(), "arm_action_" + arm).body_offset
         if self.isaac45:
             poses = lane(robot.data.body_link_state_w)[:, [0, 1, 2, 4, 5, 6, 3]]
-            offset = SimpleNamespace(pos=offset.pos, rot=[*offset.rot[1:], offset.rot[0]])
+            offset = SimpleNamespace(
+                pos=offset.pos, rot=[*offset.rot[1:], offset.rot[0]]
+            )
             joint_limits = robot.data.joint_limits
         else:
             poses = lane(robot.data.body_link_pose_w)
@@ -199,8 +239,23 @@ class Simulation:
             device=self.env.device,
         )
         start = time.monotonic()
+        from .record_events import event
+
+        event(
+            "physics.step.begin",
+            run_id=self.run_id,
+            episode_id=getattr(self, "record_episode", None),
+        )
         _, _, terminated, truncated, _ = self.env.step(action)
+        event(
+            "physics.step.return",
+            run_id=self.run_id,
+            episode_id=getattr(self, "record_episode", None),
+            sim_time=float(self.env._sim_step_counter * self.env.physics_dt),
+            sim_step=int(self.env._sim_step_counter),
+        )
         self.targets = targets
+        self.record_cameras()
         return dict(
             **self.stamp(),
             step_elapsed_s=time.monotonic() - start,
@@ -265,6 +320,7 @@ class Simulation:
             data=base64.b64encode(stream.getbuffer()).decode("ascii"),
             mime=mime,
             sensor=CAMERAS[camera],
+            capture_id=uuid4().hex,
             sensor_time_s=sensor_time,
             sequence=int(lane(sensor.frame)),
             frame_id=str(prim.GetPath()),
@@ -302,6 +358,9 @@ class Simulation:
             try:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(report)
+                from .record_events import event
+
+                event("external.score", score=json.loads(report))
             except OSError as exc:
                 import logging
 
@@ -368,12 +427,22 @@ class Worker:
                         "insert into actions(id,issued) values(?,?)",
                         (action_id, json.dumps(result)),
                     )
-                self.queue.put((op, args, None))
+                self.queue.put(
+                    (
+                        op,
+                        args,
+                        None,
+                        wire.get("trace", {})
+                        | {"worker_request_id": rid, "action_id": action_id},
+                    )
+                )
             elif op == "feedback":
                 result = self.receipt(args["action_id"])
             elif op in {"state", "reset", "end", "stop", "capture"}:
                 done = Future()
-                self.queue.put((op, args, done))
+                self.queue.put(
+                    (op, args, done, wire.get("trace", {}) | {"worker_request_id": rid})
+                )
                 result = await asyncio.wrap_future(done)
             else:
                 raise ValueError("unknown simulation operation")
@@ -389,12 +458,22 @@ class Worker:
             writer.close()
 
     def execute(self, job):
-        op, args, done = job
+        from .record_events import scope, event
+
+        op, args, done, *trace = job
+        with scope(**(trace[0] if trace else {})):
+            event("worker.handle", operation=op)
+            self._execute(op, args, done)
+
+    def _execute(self, op, args, done):
+        from .record_events import event
+
         if op == "submit":
             key = args["action_id"]
             try:
                 record = self.sim.step(args["terms"])
                 update = dict(status="stepped", execution=record)
+                event("action.executed", execution=record)
                 try:
                     update["measurements"] = {
                         arm: self.sim.state(arm) for arm in ("left", "right")
@@ -403,6 +482,7 @@ class Worker:
                     update["measurement_error"] = str(exc)
             except Exception as exc:
                 update = dict(status="execution_error", error=str(exc))
+                event("action.error", error=str(exc))
             with closing(sqlite3.connect(self.journal, isolation_level=None)) as db:
                 db.execute(
                     "update actions set executed=? where id=?",
@@ -457,8 +537,11 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", default=os.environ.get("ROBOWILD_TASK", "01-01"))
-    parser.add_argument("--isaac45", action="store_true",
-                        help="use the Isaac Sim 4.5 / Isaac Lab 2.0 RoboWild port on PYTHONPATH")
+    parser.add_argument(
+        "--isaac45",
+        action="store_true",
+        help="use the Isaac Sim 4.5 / Isaac Lab 2.0 RoboWild port on PYTHONPATH",
+    )
     AppLauncher.add_app_launcher_args(parser)
     parser.set_defaults(headless=True, enable_cameras=True, visualizer=["kit"])
     args = parser.parse_args()

@@ -27,7 +27,11 @@ class Runtime:
             if hasattr(self.backend, "submit_action"):
                 receipt = self.backend.submit_action(action)
             else:
-                receipt = self.backend.submit(arm, kind, target)
+                from .record_events import scope, event
+
+                with scope(action_id=action["id"], episode_id=episode):
+                    event("action.dispatch", arm=arm, command=kind)
+                    receipt = self.backend.submit(arm, kind, target)
         except (TimeoutError, TimeoutExpired, ConnectionError) as exc:
             result = dict(
                 action, episode=episode, status="dispatch_unknown", error=str(exc)

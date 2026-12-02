@@ -9,7 +9,7 @@ from uuid import uuid4
 
 
 @contextmanager
-def fixture(use_tool=False):
+def fixture(use_tool=False, scripted_calls=None):
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -43,7 +43,54 @@ def fixture(use_tool=False):
                     ],
                     usage=dict(input_tokens=10, output_tokens=5, total_tokens=15),
                 )
-                if body.get("stream"):
+                step = len(requests) - 1
+                scripted = scripted_calls is not None and step < len(scripted_calls)
+                if scripted:
+                    name, args = scripted_calls[step]
+                    item = dict(
+                        type="function_call",
+                        id=f"fc_fixture_{step}",
+                        call_id=f"call_fixture_{step}",
+                        status="completed",
+                        name="embodied_" + name,
+                        arguments=json.dumps(args),
+                    )
+                    response["output"] = [item]
+                if body.get("stream") and scripted:
+                    events = [
+                        (
+                            "response.created",
+                            dict(
+                                response=dict(response, output=[], status="in_progress")
+                            ),
+                        ),
+                        (
+                            "response.output_item.added",
+                            dict(
+                                output_index=0,
+                                item=dict(item, arguments="", status="in_progress"),
+                            ),
+                        ),
+                        (
+                            "response.function_call_arguments.delta",
+                            dict(
+                                output_index=0,
+                                item_id=item["id"],
+                                delta=item["arguments"],
+                            ),
+                        ),
+                        (
+                            "response.function_call_arguments.done",
+                            dict(
+                                output_index=0,
+                                item_id=item["id"],
+                                arguments=item["arguments"],
+                            ),
+                        ),
+                        ("response.output_item.done", dict(output_index=0, item=item)),
+                        ("response.completed", dict(response=response)),
+                    ]
+                elif body.get("stream"):
                     item = response["output"][0]
                     part = item["content"][0]
                     loc = dict(item_id=item["id"], output_index=0, content_index=0)
@@ -77,6 +124,7 @@ def fixture(use_tool=False):
                         ("response.output_item.done", dict(output_index=0, item=item)),
                         ("response.completed", dict(response=response)),
                     ]
+                if body.get("stream"):
                     data = "".join(
                         "event: "
                         + tag
@@ -264,11 +312,14 @@ def _run_fake_profile(use_tool=False):
             quiet_mode=True,
             session_id=uuid4().hex,
         )
-        result = agent.run_conversation(
-            "Run the simulated motion and gripper experiment, inspect the images."
-            if use_tool
-            else "Reply to the offline smoke test."
-        )
+        from .record_model import observing
+
+        with observing(agent, agent.session_id):
+            result = agent.run_conversation(
+                "Run the simulated motion and gripper experiment, inspect the images."
+                if use_tool
+                else "Reply to the offline smoke test."
+            )
         tool_results = [
             m.get("content")
             for m in requests[-1].get("messages", [])

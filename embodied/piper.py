@@ -101,27 +101,39 @@ class PiperBackend:
         tcp[:3, :3] = Rotation.from_euler("xyz", pose[3:], degrees=True).as_matrix()
         return pose_sdk(tcp @ np.linalg.inv(self.transforms[arm]))
 
+    def _command(self, arm, name, *args):
+        from .record_events import event
+
+        method = getattr(self.motors[arm], name)
+        event("sdk.command", arm=arm, method=name, arguments=args)
+        result = method(*args)
+        event("sdk.return", arm=arm, method=name)
+        return result
+
     def submit(self, arm, kind, target):
-        m = self.motors[arm]
         if kind == "grip":
-            m.GripperCtrl(
-                round(target["width_m"] * 1e6), round(target["effort"] * 1000), 1, 0
+            self._command(
+                arm,
+                "GripperCtrl",
+                round(target["width_m"] * 1e6),
+                round(target["effort"] * 1000),
+                1,
+                0,
             )
             return
         packet = self.packet(arm, target["pose"])
-        m.MotionCtrl_1(0, 1, 0)
-        m.MotionCtrl_1(0, 4, 0)
-        m.MotionCtrl_2(1, 0, target["speed"], 0)
-        m.EndPoseCtrl(*packet)
-        m.MotionCtrl_1(0, 2, 0)
+        self._command(arm, "MotionCtrl_1", 0, 1, 0)
+        self._command(arm, "MotionCtrl_1", 0, 4, 0)
+        self._command(arm, "MotionCtrl_2", 1, 0, target["speed"], 0)
+        self._command(arm, "EndPoseCtrl", *packet)
+        self._command(arm, "MotionCtrl_1", 0, 2, 0)
 
     def stop(self, arm, kind):
-        motor = self.motors[arm]
         if kind == "grip":
-            motor.GripperCtrl(0, 0, 0, 0)
+            self._command(arm, "GripperCtrl", 0, 0, 0, 0)
         else:
-            motor.MotionCtrl_1(0, 1, 0)
-            motor.MotionCtrl_1(0, 4, 0)
+            self._command(arm, "MotionCtrl_1", 0, 1, 0)
+            self._command(arm, "MotionCtrl_1", 0, 4, 0)
 
     def image(self, camera):
         if self.camera is None:

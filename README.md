@@ -7,6 +7,10 @@ An agent application for general conversation and embodied experiments. Hermes v
 
 Set `EMBODIED_BACKEND` to `piper`, `robowild` or `fake`. Hermes and MCP expose tools through the selected backend. On jszx2, the Isaac Sim 4.5 source adaptation runs RoboWild task 01-01 with ALOHA on Ubuntu 20.04. The model-free EAF smoke reads three RGB-D cameras, submits a joint target, reads measured feedback and starts a second episode. See the [installation, environment selection and measurements](docs/robowild.md).
 
+## Recording and replay
+
+Record timestamped Hermes, tool and action events alongside three independently sampled cameras. The read-only viewer can replay a past run or follow an active recorder. [Setup, commands and measured overhead](docs/recording.md)
+
 ## Quick Verification (Offline Demo & Tests)
 
 ```bash

@@ -60,6 +60,16 @@ class RoboWild:
                     f"RoboWild worker socket missing: {self.path}"
                 ) from exc
             wire = dict(request_id=rid, op=op, task=self.config["task"], args=args)
+            from .record_events import context, enabled, event
+
+            if enabled():
+                wire["trace"] = context.get()
+                event(
+                    "worker.dispatch",
+                    worker_request_id=rid,
+                    operation=op,
+                    action_id=args.get("action_id"),
+                )
             client.sendall(json.dumps(wire, allow_nan=False).encode() + b"\n")
             with client.makefile("rb") as stream:
                 line = stream.readline()
@@ -157,7 +167,10 @@ def add_tools(catalog):
                 raise
             import warnings
 
-            warnings.warn("Install the robowild extra to enable RGB-D and TCP tools.", stacklevel=2)
+            warnings.warn(
+                "Install the robowild extra to enable RGB-D and TCP tools.",
+                stacklevel=2,
+            )
             return
         solver = os.environ.get("ROBOWILD_IK", "measured")
         if solver == "bounded":

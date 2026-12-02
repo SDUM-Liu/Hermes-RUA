@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>实验回放</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7f3;
+      color: #20352f;
+      font:
+        15px/1.5 Inter,
+        system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1450px;
+      margin: auto;
+      padding: 20px;
+    }
+    header,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 27px;
+      margin: 0 auto 0 0;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    button,
+    select {
+      font: inherit;
+      padding: 5px 10px;
+      background: white;
+      border: 1px solid #acb9b1;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+    }
+    input {
+      flex: 1;
+      min-width: 120px;
+    }
+    .cams {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+    }
+    img.cam {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: contain;
+      background: #dae1dc;
+    }
+    small {
+      display: block;
+      color: #425d53;
+    }
+    .pane {
+      display: grid;
+      grid-template-columns: minmax(230px, 1fr) 2fr;
+      gap: 15px;
+    }
+    select#events {
+      width: 100%;
+      height: 370px;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #fff;
+      padding: 10px;
+      max-height: 340px;
+      overflow: auto;
+    }
+    .inputs img {
+      max-width: 190px;
+    }
+    @media (max-width: 650px) {
+      .pane {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>实验回放</h1>
+      <button id="live">暂停实时跟随</button><button id="play">播放</button>
+    </header>
+    <p id="status"></p>
+    <div class="cams" id="cams"></div>
+    <p class="bar">
+      <label for="clock">主机时钟</label
+      ><select id="clock"></select
+      ><input
+        id="time"
+        aria-label="回放时间"
+        type="range"
+        min="0"
+        step="1"
+      /><output id="when"></output>
+    </p>
+    <h2>模型输出</h2>
+    <div id="visible"></div>
+    <small id="summary"></small>
+    <h2>事件时间线</h2>
+    <div class="pane">
+      <select id="events" size="14" aria-label="事件时间线"></select>
+      <section>
+        <div id="related"></div>
+        <pre id="detail"></pre>
+      </section>
+    </div>
+    <h2>所选请求实际携带的图像</h2>
+    <div class="inputs" id="inputs"></div>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      rows = [],
+      cams = {},
+      domains = new Set(),
+      ids = [
+        "model_request_id",
+        "transport_attempt_id",
+        "tool_call_id",
+        "action_id",
+        "worker_request_id",
+      ];
+    let segment = 1,
+      offset = 0,
+      following = true,
+      playing = false,
+      selected,
+      base = 0,
+      manifest = {},
+      stamp = performance.now(),
+      busy = false;
+    for (const [role, name] of Object.entries({
+      top: "顶部",
+      left_wrist: "左腕",
+      right_wrist: "右腕",
+    })) {
+      let f = document.createElement("figure"),
+        img = new Image(),
+        c = document.createElement("small");
+      img.className = "cam";
+      img.alt = name;
+      f.append(name, img, c);
+      el("cams").append(f);
+      cams[role] = { img, c };
+    }
+    function label(r) {
+      return (
+        new Date(r.wall_time_ns / 1e6).toLocaleTimeString() +
+        " " +
+        r.kind +
+        " " +
+        (r.tool || r.camera || "")
+      );
+    }
+    function option(v, t) {
+      return new Option(t, v);
+    }
+    function focusRow(r) {
+      if (!r) return;
+      selected = r;
+      el("clock").value = r.clock_domain;
+      const group = rows.filter((x) => x.clock_domain === r.clock_domain);
+      base = group.reduce(
+        (v, x) => Math.min(v, x.monotonic_ns / 1e6),
+        Infinity,
+      );
+      el("time").max = Math.ceil(
+        group.reduce((v, x) => Math.max(v, x.monotonic_ns / 1e6), 0) - base,
+      );
+      el("time").value = Math.round(r.monotonic_ns / 1e6 - base);
+      render();
+    }
+    function render() {
+      const domain = el("clock").value,
+        group = rows
+          .filter((r) => r.clock_domain === domain)
+          .sort((a, b) => a.monotonic_ns - b.monotonic_ns);
+      if (!group.length) return;
+      base = group[0].monotonic_ns / 1e6;
+      let end = group[group.length - 1];
+      el("time").max = Math.ceil(end.monotonic_ns / 1e6 - base);
+      if (following) el("time").value = el("time").max;
+      let t = selected
+        ? selected.monotonic_ns / 1e6
+        : base + Number(el("time").value);
+      let past = group.filter((r) => r.monotonic_ns / 1e6 <= t + 0.001),
+        r = selected || past[past.length - 1];
+      if (!r) return;
+      el("when").textContent =
+        (Number(el("time").value) / 1000).toFixed(2) + " s";
+      el("detail").textContent = JSON.stringify(r, null, 2);
+      const reqId =
+          r.model_request_id ||
+          past.findLast((x) => x.model_request_id)?.model_request_id,
+        active = past.filter((x) => reqId && x.model_request_id === reqId),
+        response = active.findLast((x) => x.kind === "model.response");
+      const deltas = active.filter((x) => x.kind === "model.delta"),
+        fallback = active.filter((x) => x.kind === "model.callback_delta");
+      el("visible").textContent =
+        response?.text ||
+        (deltas.length ? deltas : fallback).map((x) => x.text || "").join("") ||
+        "尚无可见文字";
+      el("summary").textContent =
+        "推理摘要 · " +
+        (response?.reasoning_summary?.join(" ") ||
+          active
+            .filter((x) => x.kind === "model.summary_delta")
+            .map((x) => x.text)
+            .join("") ||
+          "未返回");
+      for (const [key, { img, c }] of Object.entries(cams)) {
+        const f = past.findLast(
+          (x) =>
+            x.kind === "camera.frame" &&
+            x.camera === key &&
+            (!r.run_id || !x.run_id || x.run_id === r.run_id),
+        );
+        if (f) {
+          if (img.dataset.hash !== f.digest) {
+            img.src = "media/" + f.digest;
+            img.dataset.hash = f.digest;
+          }
+          c.textContent =
+            "源 " +
+            (f.sensor_timestamp ?? "未知") +
+            " · 仿真 " +
+            (f.sim_time ?? "—") +
+            " · " +
+            new Date(f.wall_time_ns / 1e6).toLocaleTimeString() +
+            (f.sim_time != null
+              ? " · 仿真时钟停在此采样，保持 "
+              : " · 距采样 ") +
+            Math.max(
+              0,
+              (following && !manifest.finalized
+                ? Date.now() - f.wall_time_ns / 1e6
+                : t - f.monotonic_ns / 1e6) / 1000,
+            ).toFixed(1) +
+            " s";
+          const err = past.findLast(
+            (x) => x.kind === "camera.error" && x.camera === key,
+          );
+          if (err && err.monotonic_ns >= f.monotonic_ns)
+            c.textContent += " · 断流 " + err.error;
+        } else {
+          img.removeAttribute("src");
+          delete img.dataset.hash;
+          c.textContent = "此时间段尚无帧";
+        }
+      }
+      const list = el("events");
+      let recent = past.slice(-250);
+      list.replaceChildren(...recent.map((x) => option(x.event_id, label(x))));
+      list.value = r.event_id;
+      const linked = rows.filter(
+        (x) =>
+          x !== r &&
+          ids.some(
+            (k) =>
+              r[k] &&
+              r[k] === x[k] &&
+              (k !== "tool_call_id" ||
+                (r.session_id &&
+                  r.session_id === x.session_id &&
+                  (!r.model_request_id ||
+                    !x.model_request_id ||
+                    r.model_request_id === x.model_request_id))),
+          ),
+      );
+      el("related").replaceChildren();
+      for (const x of linked.slice(-12)) {
+        let b = document.createElement("button");
+        b.textContent = x.kind;
+        b.onclick = () => {
+          manual();
+          focusRow(x);
+        };
+        el("related").append(b);
+      }
+      let req =
+        r.kind === "transport.send"
+          ? r
+          : past.findLast(
+              (x) =>
+                x.kind === "transport.send" &&
+                (r.transport_attempt_id
+                  ? x.transport_attempt_id === r.transport_attempt_id
+                  : reqId && x.model_request_id === reqId),
+            );
+      let box = el("inputs");
+      box.replaceChildren();
+      if (req) {
+        box.append(
+          document.createTextNode(
+            label(req) + " · " + req.transport_attempt_id + " ",
+          ),
+        );
+        for (const m of req.images || []) {
+          if (!m.digest) continue;
+          let a = document.createElement("a"),
+            im = new Image();
+          a.href = im.src = "media/" + m.digest;
+          im.alt = "输入 " + (m.ordinal + 1);
+          a.append(im);
+          box.append(a);
+        }
+      }
+    }
+    function manual() {
+      following = false;
+      playing = false;
+      el("live").textContent = "回到实时";
+      el("play").textContent = "播放";
+    }
+    el("events").onchange = (e) => {
+      manual();
+      focusRow(rows.find((r) => r.event_id === e.target.value));
+    };
+    el("time").oninput = () => {
+      manual();
+      selected = null;
+      render();
+    };
+    el("clock").onchange = () => {
+      selected = null;
+      render();
+    };
+    el("live").onclick = () => {
+      following = !following;
+      playing = false;
+      selected = null;
+      el("live").textContent = following ? "暂停实时跟随" : "回到实时";
+      render();
+    };
+    el("play").onclick = () => {
+      let start = !playing;
+      manual();
+      playing = start;
+      selected = null;
+      stamp = performance.now();
+      el("play").textContent = start ? "暂停" : "播放";
+    };
+    async function poll() {
+      if (busy) return;
+      busy = true;
+      try {
+        let res = await fetch("manifest.json", { cache: "no-store" });
+        manifest = await res.json();
+        while (segment <= manifest.segments) {
+          let url =
+            "events-" +
+            String(segment).padStart(5, "0") +
+            ".jsonl?offset=" +
+            offset;
+          let resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) break;
+          let data = await resp.text();
+          let lines = data.slice(0, data.lastIndexOf("\n") + 1);
+          for (const l of lines.trimEnd().split("\n").filter(Boolean)) {
+            let r = JSON.parse(l);
+            rows.push(r);
+            if (!domains.has(r.clock_domain)) {
+              domains.add(r.clock_domain);
+              el("clock").add(option(r.clock_domain, r.clock_domain));
+            }
+          }
+          offset += new TextEncoder().encode(lines).length;
+          if (segment === manifest.segments) break;
+          segment++;
+          offset = 0;
+        }
+        el("status").textContent =
+          (manifest.finalized ? "已封装 · 记录 " : "实时 · 记录 ") +
+          manifest.records +
+          " · 相机采样与输入图像 " +
+          manifest.frames +
+          " · 记录端丢失 " +
+          manifest.discarded +
+          " · 来源报告 " +
+          JSON.stringify(
+            Object.fromEntries(
+              Object.entries(manifest.sources).map(([k, v]) => [
+                k.slice(0, 6),
+                v.reported_drops,
+              ]),
+            ),
+          ) +
+          " · 中断尾段缺失数量未知";
+        render();
+      } catch (e) {
+        el("status").textContent = "读取录制数据失败 " + e.message;
+      } finally {
+        busy = false;
+      }
+    }
+    const hz = Math.min(
+      10,
+      Math.max(
+        0.2,
+        Number(new URLSearchParams(location.search).get("hz")) || 1,
+      ),
+    );
+    setInterval(poll, 1000 / hz);
+    poll();
+    setInterval(() => {
+      if (!playing) return;
+      let now = performance.now();
+      el("time").value = Number(el("time").value) + now - stamp;
+      stamp = now;
+      render();
+      if (Number(el("time").value) >= Number(el("time").max)) manual();
+    }, 120);
+  </script>
+</html>

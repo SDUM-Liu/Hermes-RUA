@@ -55,7 +55,10 @@ def run(
             model=model, session_id=session, session_db=db, quiet_mode=True, **settings
         )
         try:
-            return agent.run_conversation(prompt, conversation_history=history)
+            from .record_model import observing
+
+            with observing(agent, session):
+                return agent.run_conversation(prompt, conversation_history=history)
         finally:
             agent.close()
     finally:

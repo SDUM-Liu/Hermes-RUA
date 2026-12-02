@@ -59,6 +59,20 @@ def visual_result(name, args, reply, dispatch):
             continue
         ref = args[label] if name == "embodied_compare" else item.get("ref", args.get("ref"))
         metadata = {"label": label, "camera": frame["camera"], "ref": ref, "digest": frame["digest"]}
+        from .record_events import event
+
+        event(
+            "tool.media",
+            episode_id=args["episode"],
+            ordinal=len(media),
+            frame=metadata,
+            capture_id=frame.get("capture_id"),
+            sensor_timestamp=frame.get("sensor_time_s"),
+            parent_digest=frame.get("parent_rgb_sha256"),
+            parent_ref=frame.get("parent_rgb_ref"),
+            crop=frame.get("crop_source_ltrb_exclusive"),
+            zoom=frame.get("zoom"),
+        )
         media.append(metadata)
         parts.extend(({"type": "text", "text": json.dumps(metadata)}, part))
 

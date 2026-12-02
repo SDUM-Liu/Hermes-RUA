@@ -14,7 +14,12 @@ def call(socket_path, name, args, expected_backend=None):
         client.settimeout(15)
         try:
             client.connect(str(socket_path))
-            client.sendall(json.dumps([name, args, expected_backend]).encode() + b"\n")
+            from .record_events import enabled, context
+
+            message = [name, args, expected_backend]
+            if enabled():
+                message.append(context.get())
+            client.sendall(json.dumps(message).encode() + b"\n")
             with client.makefile("rb") as stream:
                 return json.loads(stream.readline(MAX_LINE))
         except (TimeoutError, ConnectionError, ValueError) as exc:
@@ -46,7 +51,10 @@ def serve():
                     raise ValueError(
                         "selected backend or configuration differs from broker"
                     )
-                result = catalog.call(name, args)
+                from .record_events import scope
+
+                with scope(**(selection[1] if len(selection) > 1 else {})):
+                    result = catalog.call(name, args)
             except Exception as exc:
                 result = dict(ok=False, code=type(exc).__name__, message=str(exc))
             self.wfile.write(json.dumps(result).encode() + b"\n")
