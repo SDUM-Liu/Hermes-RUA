@@ -1,0 +1,10 @@
+{
+  "table_size_xy_m": [1.10, 1.30],
+  "table_center_xy_m": [0.30, 0.31],
+  "table_thickness_m": 0.035,
+  "initial_joint_angles_rad": {
+    "left": [-0.16, 0.72, -0.86, 0.0, 0.90, 0.0],
+    "right": [0.16, 0.72, -0.86, 0.0, 0.90, 0.0]
+  },
+  "initial_gripper_width_m": 0.06
+}

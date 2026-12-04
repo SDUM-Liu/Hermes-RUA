@@ -4,6 +4,7 @@
     "left": "left_piper",
     "right": "right_piper"
   },
+  "right_base_in_left_base": {"translation": [-0.00860924851822678, -0.6249034798143231, 0.0], "rotation_wxyz": [0.999788881654596, 0.0026570318901509267, 0.00032372818414137854, -0.020372223772818755]},
   "transforms": {
     "left": [
       [

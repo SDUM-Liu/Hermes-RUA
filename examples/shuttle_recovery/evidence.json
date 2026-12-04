@@ -1,0 +1,19 @@
+{
+  "model_requests": 12,
+  "tool_calls": 13,
+  "tool_counts": {
+    "embodied_scene_metrology": 4,
+    "embodied_events": 1,
+    "embodied_cartesian_waypoint": 5,
+    "embodied_grip": 2,
+    "embodied_model_result": 1
+  },
+  "distinct_verified_model_images": 0,
+  "video": {
+    "codec_name": "h264",
+    "width": 960,
+    "height": 776,
+    "duration": "14.900000",
+    "nb_frames": "298"
+  }
+}

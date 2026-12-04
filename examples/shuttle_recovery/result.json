@@ -1,0 +1,10 @@
+{
+  "model": "gpt-6.2-astra",
+  "completed": true,
+  "failed": false,
+  "api_calls": 12,
+  "input_tokens": 10166,
+  "output_tokens": 647,
+  "total_tokens": 84285,
+  "final_response": "Success. After the gripper released the shuttlecock and withdrew, simulator measurements showed it resting cork-first inside the upright tube. The cork center was 13 mm above the tube floor, and the feathers were below the rim."
+}

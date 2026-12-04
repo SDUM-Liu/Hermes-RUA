@@ -134,7 +134,7 @@ def project_top_pixel(frame, pixel, assumed_z_mm):
             camera="top",
             pixel=pixel,
             serial=frame["serial"],
-            sequence=frame["sequence"],
+            sequence=frame.get("sequence"),
             source_time=frame["stamp"],
             calibration=top.get("source"),
         ),
@@ -241,7 +241,7 @@ def triangulate_right_base(metadata, right_arm, top_pixel, right_wrist_pixel):
             name: dict(
                 pixel=list(pixel),
                 serial=frame["serial"],
-                sequence=frame["sequence"],
+                sequence=frame.get("sequence"),
                 source_time=frame["stamp"],
                 clock=frame.get("clock"),
             )

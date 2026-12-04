@@ -13,6 +13,7 @@ dependencies = ["jsonschema==4.26.0", "cryptography==50.0.2"]
 [project.optional-dependencies]
 geometry = ["numpy==2.5.5", "scipy==1.18.1", "opencv-python-headless==5.1.0.95"]
 robowild = ["numpy>=1.24", "scipy>=1.10", "Pillow>=9.1"]
+piper-sim = ["mujoco>=3.3,<5", "numpy>=1.24", "scipy>=1.10", "opencv-python-headless>=4.8", "Pillow>=9.1"]
 
 [project.scripts]
 embodied = "embodied.cli:main"
@@ -24,4 +25,4 @@ embodied = "embodied.integration"
 include = ["embodied*"]
 
 [tool.setuptools.package-data]
-embodied = ["skills/*/SKILL.md", "record_view.html"]
+embodied = ["skills/*/SKILL.md", "record_view.html", "scenes/shuttle/*.xml", "scenes/jszx2_piper/*.*", "scenes/jszx2_piper/urdf/*.urdf", "scenes/jszx2_piper/meshes/*.STL"]
