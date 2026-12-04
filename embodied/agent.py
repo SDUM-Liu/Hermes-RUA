@@ -25,7 +25,7 @@ def run(
     class AgentRegistry:
         @staticmethod
         def register_tool(**tool):
-            if os.environ.get("EMBODIED_BACKEND") == "robowild":
+            if os.environ.get("EMBODIED_BACKEND") in {"robowild", "piper_sim", "piper"}:
                 # Profile tools take precedence over the process-global registry.
                 tool["scope"] = registry.current_scope_key()
             registry.register(**tool)

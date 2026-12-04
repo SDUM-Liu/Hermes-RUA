@@ -16,6 +16,18 @@ def build(home, device_config=None):
         from .device import Device
 
         backend = Device(device_config)
+    elif selection == "piper_sim":
+        from .piper_scene import PiperScene
+
+        variant = os.environ.get("EMBODIED_PIPER_SCENE", "table")
+        if variant not in {"table", "shuttle"}:
+            raise ValueError("unknown PiPER simulation scene")
+        scene = Path(__file__).parent / "scenes/shuttle/scene.xml" if variant == "shuttle" else None
+        backend = PiperScene(scene)
+        if variant == "shuttle":
+            import mujoco
+            mujoco.mj_step(backend.model, backend.data, nstep=4500)
+            mujoco.mj_forward(backend.model, backend.data)
     elif selection == "robowild":
         from .robowild import RoboWild
 
@@ -41,6 +53,12 @@ def build(home, device_config=None):
     from .perception import add_tools as geometry
 
     geometry(catalog)
+    if selection == "piper":
+        from .physical_waypoints import add_tools as physical_tools
+        physical_tools(catalog)
+    if selection == "piper_sim" and variant == "shuttle":
+        from .shuttle_motion import add
+        add(catalog, backend)
     if selection == "robowild":
         from .robowild import add_tools as sim_tools
 
@@ -67,7 +85,7 @@ def _register(ctx, *, native_rgb):
     from .broker import call
     from .robowild_vision import VISUAL_TOOLS, visual_result
 
-    native_rgb = native_rgb and catalog.runtime.backend.name == "robowild"
+    native_rgb = native_rgb and catalog.runtime.backend.name in {"robowild", "piper_sim", "piper"}
 
     def dispatch(name, args):
         if socket:

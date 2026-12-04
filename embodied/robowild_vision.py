@@ -40,7 +40,7 @@ def visual_result(name, args, reply, dispatch):
     parts = []
     media = []
     for label, item in entries:
-        if item.get("available") is False or item.get("source") != "robowild" or item.get("mime") != "image/png":
+        if item.get("available") is False or item.get("source") not in {"robowild", "piper_sim", "piper"} or item.get("mime") != "image/png":
             continue
         try:
             frame = item
