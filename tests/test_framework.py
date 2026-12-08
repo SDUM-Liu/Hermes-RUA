@@ -104,7 +104,11 @@ class Framework(unittest.TestCase):
         )
 
     def test_revisions_cannot_verify_themselves(self):
-        self.assertEqual(len(self.call("skills")), 7)
+        skills = Path(__file__).resolve().parents[1] / "embodied" / "skills"
+        self.assertCountEqual(
+            (entry["name"] for entry in self.call("skills")),
+            (doc.parent.name for doc in skills.glob("*/SKILL.md")),
+        )
         name = "select-views"
         body = self.call("skill_load", name=name, rev=1)["body"]
         self.store.record(self.episode, "reflection", body="inspect view")
