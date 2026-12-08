@@ -97,7 +97,7 @@ def main(directory):
         if req.get('finish'):
             output('score.json',scene.score());output('events.json',scene.events);output('public-notes.json',notes)
             break
-    np.savez_compressed(out/'states.npz',time=[x[0] for x in states],qpos=[x[1] for x in states],
+    np.savez_compressed(out/'states.npz',mujoco_version=mujoco.__version__,time=[x[0] for x in states],qpos=[x[1] for x in states],
                         overlay=[x[2:] for x in states])
     with gzip.open(out/'fluid.json.gz','wt',encoding='utf8') as fp:
         json.dump(fluid_frames,fp,separators=(',',':'))

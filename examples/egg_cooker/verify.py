@@ -14,6 +14,7 @@ def verify(path):
     model,data=simulation.model,simulation.data
     with np.load(path/'states.npz') as archive:
         trajectory=archive['qpos']
+        recorded_version=str(archive['mujoco_version']) if 'mujoco_version' in archive else None
         dynamic=trajectory.shape[1]==model.nq
         if not dynamic:
             base=int(model.joint('cooker_joint').qposadr[0])
@@ -24,6 +25,23 @@ def verify(path):
         key_trace=trajectory[:,int(model.joint('switch_travel').qposadr[0])]
         elapsed=float(archive['time'][-1])
     mujoco.mj_forward(model,data)
+    replay={'recorded_engine':recorded_version,'verification_engine':mujoco.__version__,'settle_s':0.}
+    if recorded_version is not None and recorded_version!=mujoco.__version__:
+        # Different collision margins/solvers can place the recorded surfaces outside
+        # native contact range. Measure the rest pose again under the replay engine.
+        bodies=[model.body(name).id for name in ('egg','lid','cooker')]
+        initial_pos=data.xpos[bodies].copy()
+        initial_quat=data.xquat[bodies].copy()
+        replay['initial_contact_count']=data.ncon
+        data.qvel[:]=0.
+        data.ctrl[:]=data.qpos[model.jnt_qposadr[model.actuator_trnid[:,0]]]
+        settle_steps=round(.08/model.opt.timestep)
+        mujoco.mj_step(model,data,nstep=settle_steps)
+        mujoco.mj_forward(model,data)
+        replay['settle_s']=settle_steps*model.opt.timestep
+        replay['max_settle_shift_mm']=float(np.max(np.linalg.norm(data.xpos[bodies]-initial_pos,axis=1))*1000)
+        cos_half=np.abs(np.sum(initial_quat*data.xquat[bodies],axis=1))
+        replay['max_settle_angle_deg']=float(np.rad2deg(2*np.arccos(np.clip(cos_half,0,1))).max())
     result=json.loads((path/'score.json').read_text())
     events=json.loads((path/'events.json').read_text())
     pairs={(model.geom(c.geom1).name or '',model.geom(c.geom2).name or '')
@@ -54,6 +72,8 @@ def verify(path):
                 heat_cycle=bool(result['covered_steam_s']>=180 and result['egg_core_model_c']>=80),
                 water_accounted=bool(ledger_error<.001 and result['evaporated_ml']>0))
     evidence={}
+    if replay['settle_s']:
+        checks['rest_pose_stable_across_engines']=replay['max_settle_shift_mm']<2 and replay['max_settle_angle_deg']<2
     if dynamic:
         addr=int(model.joint('cooker_joint').qposadr[0]);cover=int(model.joint('lid_joint').qposadr[0])
         delta=trajectory[:,cover:cover+3]-trajectory[:,addr:addr+3]
@@ -90,7 +110,7 @@ def verify(path):
         checks['simultaneous_opposed_hands']=bool(right_key and force>.01)
         evidence=dict(reconstructed_left_normal_force_n=float(force),peak_airborne_ml=float(max(flying)),
                       max_sample_water_balance_error_ml=float(max(balances)))
-    return dict(success=all(checks.values()),checks=checks,seat_index=seat,egg_offset_mm=egg_radial,
+    return dict(success=all(checks.values()),checks=checks,physics_replay=replay,seat_index=seat,egg_offset_mm=egg_radial,
                 lid_offset_mm=lid_radial,lid_tilt_deg=lid_angle,egg_contacts=egg_contacts,
                 lid_contacts=lid_contacts,water_balance_error_ml=ledger_error,simulation_sample_end_s=elapsed,
                 sampled_max_key_travel_mm=float(max(key_trace)*1000),cycle=result,**evidence)

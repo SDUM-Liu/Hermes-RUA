@@ -11,6 +11,11 @@
     "water_in_flight_and_conserved": true,
     "simultaneous_opposed_hands": true
   },
+  "physics_replay": {
+    "recorded_engine": "4.1.0",
+    "verification_engine": "4.1.0",
+    "settle_s": 0.0
+  },
   "seat_index": 0,
   "egg_offset_mm": 0.09188807845921713,
   "lid_offset_mm": 1.9805547365267835,
