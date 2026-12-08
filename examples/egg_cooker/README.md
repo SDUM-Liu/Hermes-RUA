@@ -4,6 +4,18 @@
 
 在项目中设置 `EMBODIED_BACKEND=piper_sim` 和 `EMBODIED_PIPER_SCENE=egg-cooker` 即可通过现有运行入口加载双 PiPER 桌面。默认使用原版双耳蛋托。合盖的煮蛋器位于桌面几何中心，鸡蛋与蛋座、量杯分别放在锅两侧，各距锅心 15 cm，整组位于两臂之间。当前七孔蛋托和两只原有扁耳共用一个 55 g 自由刚体，锅身有独立的六自由度。蛋托由锅内支点承托，双爪可分别夹住两侧扁耳取出和装回。
 
+## 桌面中央完整煮蛋回合
+
+[顶视、双腕和逐步动作说明](full-cycle/boil-egg.mp4) · [同时间轴独立全景](full-cycle/panorama.mp4) · [动作请求与回执](full-cycle/actions.jsonl) · [独立验收数据](full-cycle/verification.json)
+
+从冷锅合盖开始，Codex 观察顶视、左右腕和动作回执，分步选择固定工位的示教动作。锅在桌面中央，按钮朝向右臂。双臂夹住原有的两只扁耳，把七孔蛋托放到旁边的三脚木托上。左臂向裸露的接水盘加水，双臂取回并装好蛋托，左臂放入鸡蛋、合盖。左手抵在锅身背面时右指压键。两臂退出后，模拟加热器持续通电，直到水耗尽自动断电。等待阶段热时钟加速 40 倍。全景只在回合结束后渲染。
+
+本回合实测入盘 36.13 mL，盘心 35 mm 内的落水占比为 100%，桌面损失为 0 mL。按键触发瞬间左手扶锅法向力为 1.84 N。合盖通汽 283.68 个模拟热秒，断电时模型蛋心为 84.78 °C。中央布局回合至少要通过锅盖、蛋托、鸡蛋、同步接触、水量和热循环的验收。仿真验收见同目录的 `verify.py`。
+
+运行工位用 `EMBODIED_BACKEND=piper_sim` 和 `EMBODIED_PIPER_SCENE=egg-cooker-full`。启动本例的交互录像入口用 `python examples/egg_cooker/operate.py <新目录> --full-cycle`。按顺序发送实录中 `actions.jsonl` 每行的 `request` 即可重放示教动作。给 `render.py` 传入回合目录导出三相机录像，另加 `--panorama` 导出全景。
+
+## 蛋托拆装与历史回合
+
 [中央布局双臂拆装录像（顶视、左右腕）](center-removable/tray-cycle.mp4) · [同回合独立全景](center-removable/panorama.mp4) · [接触与位移验收](center-removable/tray-verification.json) · [模型动作与公开返回](center-removable/actions.jsonl)。本回合从合盖开始，验证开盖、取托、移开、回装和松爪。顶视使用工位原标定，锅靠近画面边缘。全景在回合结束后从保存的运动状态单独渲染。Agent 相机入口只提供顶视、左腕和右腕。
 
 下文的历史煮蛋录像使用带提钮的可拆蛋托和旧摆位，复现时给 `operate.py` 加上 `--recorded-layout`。历史回合从合盖、冷锅开始，55 mL 水在量杯中，鸡蛋在锅外。左臂移开盖子和蛋托、倒水、回装、放蛋并扶住锅身，右臂按键。

@@ -13,10 +13,10 @@ from scipy.spatial.transform import Rotation
 from embodied.egg_cooker import EggCookerScene
 
 
-def main(directory, recorded_layout=False):
+def main(directory, recorded_layout=False, tray_rest=False, panel_towards_right=False):
     out=Path(directory)
     out.mkdir(parents=True,exist_ok=True)
-    layout = dict(removable_tray=True, centered=not recorded_layout)
+    layout = dict(removable_tray=True, centered=not recorded_layout, tray_rest=tray_rest, panel_towards_right=panel_towards_right)
     scene=EggCookerScene(**layout)
     (out/"scene-layout.json").write_text(json.dumps(layout), encoding="utf8")
     m,d=scene.model,scene.data
@@ -67,8 +67,12 @@ def main(directory, recorded_layout=False):
         depth=scene.render_sensor_frame(renderer,cam,depth=True)[v,u]
         return (origin+depth*(forward+right*ray[0]-up*ray[1])).round(5).tolist()
 
-    def play_tray_skill(name):
+    def play_motion(name, cooking=False):
+        if cooking and not (tray_rest and panel_towards_right):
+            raise ValueError('The central cooking motions use the tabletop trivet')
         motions=json.loads(Path(__file__).with_name('center-tray-motions.json').read_text())
+        if cooking:
+            motions.update(json.loads(Path(__file__).with_name('center-cook-motions.json').read_text()))
         if recorded_layout or name not in motions:
             raise ValueError("Unknown skill for this layout")
         for step in motions[name]:
@@ -95,7 +99,9 @@ def main(directory, recorded_layout=False):
     def command(cmd):
         arm=cmd.get('arm','left')
         if 'tray_skill' in cmd:
-            play_tray_skill(cmd['tray_skill'])
+            play_motion(cmd['tray_skill'])
+        if 'cooking_skill' in cmd:
+            play_motion(cmd['cooking_skill'], cooking=True)
         if 'pixels' in cmd:
             return [measure(*p,cam=cmd.get('camera','top')) for p in cmd['pixels']]
         if 'xyz' in cmd:
@@ -145,5 +151,8 @@ def main(directory, recorded_layout=False):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('directory')
-    p.add_argument('--recorded-layout',action='store_true',help='Use the archived tray-off demonstration layout.')
-    args=p.parse_args();main(args.directory,args.recorded_layout)
+    layout=p.add_mutually_exclusive_group()
+    layout.add_argument('--recorded-layout',action='store_true',help='Use the archived tray-off demonstration layout.')
+    layout.add_argument('--full-cycle',action='store_true',help='Use the central cooking layout with the trivet and power key facing the right arm.')
+    args=p.parse_args()
+    main(args.directory,recorded_layout=args.recorded_layout,tray_rest=args.full_cycle,panel_towards_right=args.full_cycle)

@@ -1,0 +1,94 @@
+[
+  {
+    "time": 0.012000000000000007,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 5.9579999999994175,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 5.969999999999411,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 6.5479999999990905,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 110.92200000034761,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 123.65800000040842,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 124.23600000041118,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 124.32600000041161,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 138.22400000018737,
+    "event": "switch_closed_by_finger",
+    "right_finger": true,
+    "left_housing_contacts": [
+      [
+        "base_solid",
+        "left_link7_mesh",
+        1.8385147246269558
+      ]
+    ],
+    "key_travel_mm": 1.5267249495616917,
+    "cooker_xyz_m": [
+      0.3024444326381241,
+      0.3124033842698045,
+      -0.006039773284711252
+    ]
+  },
+  {
+    "time": 138.22400000018737,
+    "heater": true,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 153.18599999983357,
+    "event": "automatic_dry_cutoff"
+  },
+  {
+    "time": 153.18599999983357,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": true
+  }
+]

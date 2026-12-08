@@ -11,7 +11,7 @@ from .cooker_water import Pour
 
 
 class EggCookerScene(PiperScene):
-    def __init__(self,removable_tray=True,*,centered=False):
+    def __init__(self,removable_tray=True,*,centered=False, tray_rest=False, panel_towards_right=False):
         scene = "scene-ears.xml" if centered else "scene.xml"
         super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / (scene if removable_tray else "scene-fixed-tray.xml"))
         self.sensor_only = True
@@ -31,12 +31,14 @@ class EggCookerScene(PiperScene):
         self.events = []
         self._last_conditions = (False, False, False, False)
         self.names = [self.model.geom(i).name or "" for i in range(self.model.ngeom)]
+        if tray_rest:
+            self.model.body("tray_rest").pos[2] = -.007976
         if centered:
-            self._place_on_table_center(removable_tray)
+            self._place_on_table_center(removable_tray, panel_towards_right)
         self.advance(0.65)
         self.started_closed = self.covered
 
-    def _place_on_table_center(self, removable_tray):
+    def _place_on_table_center(self, removable_tray, panel_towards_right=False):
         center = self.data.geom("worktop").xpos[:2].copy()
         turn = [math.sqrt(.5), 0, 0, math.sqrt(.5)]
         key = self.model.key("ready")
@@ -51,6 +53,8 @@ class EggCookerScene(PiperScene):
             key.qpos[start:start + 2] = center + [offset, 0]
             if name in ("cooker_joint", "lid_joint", "tray_joint"):
                 key.qpos[start + 3:start + 7] = turn
+            if panel_towards_right and name == "cooker_joint":
+                key.qpos[start + 3:start + 7] = [1, 0, 0, 0]
         mujoco.mj_resetDataKeyframe(self.model, self.data, key.id)
         mujoco.mj_forward(self.model, self.data)
 
@@ -59,7 +63,9 @@ class EggCookerScene(PiperScene):
         metadata = Path(path) / "scene-layout.json"
         if metadata.is_file():
             layout = json.loads(metadata.read_text(encoding="utf8"))
-            return cls(removable_tray=layout["removable_tray"], centered=layout["centered"])
+            return cls(removable_tray=layout["removable_tray"], centered=layout["centered"],
+                       tray_rest=layout.get("tray_rest", False),
+                       panel_towards_right=layout.get("panel_towards_right", False))
         return cls(removable_tray=(Path(path) / "pan-impacts.json").is_file())
 
     def advance(self, seconds, thermal_rate=1.):
