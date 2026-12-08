@@ -1,0 +1,34 @@
+{
+  "independent_freejoint": true,
+  "both_ears_in_gripper_contact_at_transfer": true,
+  "peak_relative_lift_mm": 84.14213284136613,
+  "peak_horizontal_separation_mm": 181.170602187649,
+  "peak_base_horizontal_drift_mm": 1.808831870775224,
+  "final_horizontal_error_mm": 0.36527464813907234,
+  "final_vertical_change_mm": -0.010787615677276471,
+  "final_tilt_deg": 1.1555955319081357,
+  "final_support": [
+    "tray_shelf_0",
+    "tray_shelf_3",
+    "tray_shelf_4",
+    "tray_shelf_5"
+  ],
+  "final_grippers_clear": true,
+  "robot_cameras": [
+    "top",
+    "left_wrist",
+    "right_wrist"
+  ],
+  "rejected_spectator_requests": {
+    "rgb/overview": true,
+    "capture/overview": true,
+    "capture_rgbd/overview": true,
+    "rgb/cooker_detail": true,
+    "capture/cooker_detail": true,
+    "capture_rgbd/cooker_detail": true,
+    "rgb/panorama": true,
+    "capture/panorama": true,
+    "capture_rgbd/panorama": true
+  },
+  "tray_cycle_passed": true
+}

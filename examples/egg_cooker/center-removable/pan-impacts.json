@@ -1,0 +1,9 @@
+{
+  "columns": [
+    "simulation_s",
+    "pan_x_m",
+    "pan_y_m",
+    "volume_ml"
+  ],
+  "impacts": []
+}

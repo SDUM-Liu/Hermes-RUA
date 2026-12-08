@@ -145,17 +145,27 @@ class PiperScene:
         with mj.Renderer(self.model, height=h, width=w) as renderer:
             self.update_camera_scene(renderer,role)
             if calibrated:
-                focal, pixel_map = self.maps[role]
-                for eye in renderer.scene.camera:
-                    half = eye.frustum_near * h / (2 * focal)
-                    eye.frustum_top, eye.frustum_bottom = half, -half
-                    eye.frustum_center = eye.frustum_width = 0
+                return self.render_sensor_frame(renderer, role, depth)
             if depth:
                 renderer.enable_depth_rendering()
+            return renderer.render()
+
+    def render_sensor_frame(self, renderer, role, depth=False):
+        """Render the prepared scene with the calibrated sensor optics."""
+        focal, pixel_map = self.maps[role]
+        height = self.cameras[role]["image_size"][1]
+        for eye in renderer.scene.camera:
+            half = eye.frustum_near * height / (2 * focal)
+            eye.frustum_top, eye.frustum_bottom = half, -half
+            eye.frustum_center = eye.frustum_width = 0
+        if depth:
+            renderer.enable_depth_rendering()
+        try:
             image = renderer.render()
-        return (
-            cv2.remap(image, pixel_map, None, cv2.INTER_NEAREST if depth else cv2.INTER_LINEAR) if calibrated else image
-        )
+        finally:
+            if depth:
+                renderer.disable_depth_rendering()
+        return cv2.remap(image, pixel_map, None, cv2.INTER_NEAREST if depth else cv2.INTER_LINEAR)
 
     def capture_rgbd(self, camera):
         # The station advertises D435 wrist cameras; its calibrated overhead is RGB.

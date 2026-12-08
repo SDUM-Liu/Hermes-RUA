@@ -26,7 +26,7 @@ def build(home, device_config=None):
         scene = None
         if cooker_scene:
             from .egg_cooker import EggCookerScene
-            backend = EggCookerScene(removable_tray=False, centered=True)
+            backend = EggCookerScene(removable_tray=True, centered=True)
             backend.config["variant"] = variant
         elif variant != "table":
             directory = "shuttle_left" if variant == "shuttle-left" else "shuttle"

@@ -13,12 +13,14 @@ from PIL import Image,ImageDraw,ImageFont
 from embodied.egg_cooker import EggCookerScene
 
 
-def render(path):
+def render(path, panorama=False):
     scene=EggCookerScene.from_recording(path)
     m,d=scene.model,scene.data
     renderer=mujoco.Renderer(m,height=480,width=640)
     # Presentation camera includes the entire cup. The three sensor views retain original poses.
-    m.cam_fovy[m.camera('cooker_detail').id]=46
+    spectator=mujoco.MjvCamera()
+    spectator.type=mujoco.mjtCamera.mjCAMERA_FREE
+    spectator.lookat[:]=[.245,.315,.09];spectator.azimuth=17;spectator.elevation=-36;spectator.distance=1.24
     fluid_path=path/'fluid.json.gz'
     liquid=None
     if fluid_path.is_file():
@@ -37,13 +39,14 @@ def render(path):
     if not ff:
         import imageio_ffmpeg
         ff=imageio_ffmpeg.get_ffmpeg_exe()
-    video=path/'boil-egg.mp4'
+    main_name='tray-cycle.mp4' if metadata.get('task')=='tray_cycle' else 'boil-egg.mp4'
+    video=path/('panorama.mp4' if panorama else main_name)
     fps=24
-    cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1152x768','-framerate',str(fps),'-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','fast','-crf','19','-movflags','+faststart',str(video)]
+    cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1152x768' if not panorama else '640x480','-framerate',str(fps),'-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','fast','-crf','19','-movflags','+faststart',str(video)]
     def rgb(camera):
         renderer.update_scene(d,camera=camera)
         if liquid is not None:scene.fluid.draw(renderer,m,d,liquid[sample])
-        return renderer.render().copy()
+        return scene.render_sensor_frame(renderer,camera) if isinstance(camera,str) else renderer.render().copy()
     def wrapped(text,draw,width):
         line=''
         for ch in text.replace('\n',' '):
@@ -66,16 +69,24 @@ def render(path):
                 m.geom(name).pos[2]=z;m.geom(name).rgba[3]=alpha
             m.geom('pilot').rgba[:]=[1,.29,.035,1] if power else [.23,.08,.03,1]
             mujoco.mj_forward(m,d)
+            if panorama:
+                raw=rgb(spectator).tobytes()
+                target=int(round((sim_t-a['time'][0])*fps))+1
+                for _ in range(target-emitted):encoder.stdin.write(raw)
+                emitted=target
+                continue
             canvas=Image.new('RGB',(1152,768),'#122321')
             draw=ImageDraw.Draw(canvas)
-            draw.text((20,9),'九阳 ZD7-GE130  /  机械臂蒸煮一枚鸡蛋',font=normal,fill='#ecf3ec')
+            draw.text((20,9),metadata.get('title','九阳 ZD7-GE130  /  机械臂蒸煮一枚鸡蛋'),font=normal,fill='#ecf3ec')
             draw.text((835,15),f'MuJoCo   ·   运动时钟 {sim_t:05.1f} s',font=small,fill='#bed0c3')
-            hero=Image.fromarray(rgb('cooker_detail')).resize((752,564),Image.Resampling.BILINEAR)
-            canvas.paste(hero,(12,46))
-            for j,(camera,label) in enumerate((('top','顶部'),('left_wrist','左腕'),('right_wrist','右腕'))):
-                im=Image.fromarray(rgb(camera)).resize((244,183),Image.Resampling.BILINEAR)
-                y=46+j*190;canvas.paste(im,(793,y))
-                draw.text((1048,y+12),label,font=small,fill='#d8e3db')
+            for camera,label,xy,size in (
+                ('top','顶视',(12,46),(752,564)),
+                ('left_wrist','左腕',(775,46),(364,273)),
+                ('right_wrist','右腕',(775,332),(364,273)),
+            ):
+                frame=Image.fromarray(rgb(camera)).resize(size,Image.Resampling.BILINEAR)
+                canvas.paste(frame,xy)
+                draw.text((xy[0]+8,xy[1]+6),label,font=small,fill='white',stroke_width=2,stroke_fill='#183331')
             draw.rectangle((12,613,1140,764),fill='#1b302d')
             if power and start_thermal is None:start_thermal=thermal
             state='自动断电' if off else ('加热中' if power else '待机')
@@ -87,20 +98,22 @@ def render(path):
             for j,line in enumerate(wrapped(note,draw,1095)):
                 if j==3:break
                 draw.text((26,677+j*26),line,font=normal,fill='#f5f6ef')
-            # Preserve simulation time at 12 fps; the note index comes from its original receipt.
+            # The note index comes from its original receipt.
             target=int(round((sim_t-a['time'][0])*fps))+1
             raw=canvas.tobytes()
             for _ in range(target-emitted):encoder.stdin.write(raw)
             emitted=target
             if power and charge>20 and start is not None and not (path/'heating.jpg').exists():
                 canvas.save(path/'heating.jpg',quality=90)
-        if notes:
+        if notes and not panorama:
             draw.rectangle((26,677,1135,763),fill='#1b302d')
             for j,line in enumerate(wrapped(notes[-1]['text'],draw,1095)):
                 if j==3:break
                 draw.text((26,677+j*26),line,font=normal,fill='#f5f6ef')
-        canvas.save(path/'end.jpg',quality=92)
-        for _ in range(2*fps):encoder.stdin.write(canvas.tobytes())
+        if not panorama:
+            canvas.save(path/'end.jpg',quality=92)
+            raw=canvas.tobytes()
+        for _ in range(2*fps):encoder.stdin.write(raw)
         encoder.stdin.close()
         if encoder.wait():raise RuntimeError('H.264 encoding failed')
     renderer.close()
@@ -109,4 +122,5 @@ def render(path):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('path',type=Path)
-    render(parser.parse_args().path)
+    parser.add_argument('--panorama',action='store_true',help='Render the independent spectator-only video.')
+    args=parser.parse_args();render(args.path,args.panorama)

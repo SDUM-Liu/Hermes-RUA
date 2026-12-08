@@ -12,7 +12,8 @@ from .cooker_water import Pour
 
 class EggCookerScene(PiperScene):
     def __init__(self,removable_tray=True,*,centered=False):
-        super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / ("scene.xml" if removable_tray else "scene-fixed-tray.xml"))
+        scene = "scene-ears.xml" if centered else "scene.xml"
+        super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / (scene if removable_tray else "scene-fixed-tray.xml"))
         self.sensor_only = True
         self.fluid = Pour(removable_tray)
         self.opened = self.reclosed = self.bimanual_press = False
@@ -149,6 +150,8 @@ class EggCookerScene(PiperScene):
             self._last_conditions=conditions
 
     def update_camera_scene(self,renderer,camera):
+        if camera not in self.cameras:
+            raise ValueError(f"Unavailable robot camera: {camera}")
         super().update_camera_scene(renderer,camera)
         self.fluid.draw(renderer,self.model,self.data)
 

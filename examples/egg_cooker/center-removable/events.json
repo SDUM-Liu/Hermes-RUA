@@ -1,0 +1,16 @@
+[
+  {
+    "time": 0.012000000000000007,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 6.5479999999990905,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  }
+]

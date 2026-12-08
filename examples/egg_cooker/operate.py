@@ -16,7 +16,7 @@ from embodied.egg_cooker import EggCookerScene
 def main(directory, recorded_layout=False):
     out=Path(directory)
     out.mkdir(parents=True,exist_ok=True)
-    layout = dict(removable_tray=recorded_layout, centered=not recorded_layout)
+    layout = dict(removable_tray=True, centered=not recorded_layout)
     scene=EggCookerScene(**layout)
     (out/"scene-layout.json").write_text(json.dumps(layout), encoding="utf8")
     m,d=scene.model,scene.data
@@ -38,10 +38,12 @@ def main(directory, recorded_layout=False):
     scene.on_sample=save_sample
     def frame(cam):
         scene.update_camera_scene(renderer,cam)
-        return renderer.render().copy()
+        return scene.render_sensor_frame(renderer,cam)
     def observe():
-        cv2.imwrite(str(out/'detail.jpg'),cv2.cvtColor(frame('cooker_detail'),cv2.COLOR_RGB2BGR))
+        # Publish only the three robot sensor views. Spectator cameras render offline.
         imgs=[frame(c) for c in ('top','left_wrist','right_wrist')]
+        for name, image in zip(('top','left_wrist','right_wrist'), imgs):
+            cv2.imwrite(str(out/f'{name}.jpg'),cv2.cvtColor(image,cv2.COLOR_RGB2BGR))
         im=imgs[0].copy()
         for x in range(0,640,40):
             cv2.line(im,(x,0),(x,479),(84,84,84),1);cv2.putText(im,str(x),(x+2,17),0,.37,(255,255,255),1)
@@ -51,18 +53,49 @@ def main(directory, recorded_layout=False):
         cv2.imwrite(str(out/'wrists.jpg'),cv2.cvtColor(np.hstack([cv2.resize(i,(400,300)) for i in imgs[1:]]),cv2.COLOR_RGB2BGR))
     def measure(u,v,cam='top'):
         scene.update_camera_scene(renderer,cam)
+        profile=scene.cameras[cam]
+        width,height=profile['image_size']
+        if not (0 <= u < width and 0 <= v < height):
+            raise ValueError("Pixel outside camera image")
+        if cam == 'top' and not recorded_layout:
+            raise ValueError("The overhead sensor supplies RGB only")
         camera=renderer.scene.camera[0]
-        near=camera.frustum_near
-        frustum=480*near/(camera.frustum_top-camera.frustum_bottom)
-        # Named camera optical centre is the cyclopean mid-point of the two GL eyes.
         origin=np.mean([c.pos for c in renderer.scene.camera],axis=0)
         forward=camera.forward.copy();up=camera.up.copy();right=np.cross(forward,up)
-        renderer.enable_depth_rendering()
-        try: depth=float(renderer.render()[v,u])
-        finally:renderer.disable_depth_rendering()
-        return (origin+depth*(forward + right*(u-319.5)/frustum-up*(v-239.5)/frustum)).round(5).tolist()
+        ray=cv2.undistortPoints(np.array([[[u,v]]],dtype=float),np.array(profile['camera_matrix']),
+                                np.array(profile['distortion_coefficients'])).ravel()
+        depth=scene.render_sensor_frame(renderer,cam,depth=True)[v,u]
+        return (origin+depth*(forward+right*ray[0]-up*ray[1])).round(5).tolist()
+
+    def play_tray_skill(name):
+        motions=json.loads(Path(__file__).with_name('center-tray-motions.json').read_text())
+        if recorded_layout or name not in motions:
+            raise ValueError("Unknown skill for this layout")
+        for step in motions[name]:
+            if 'joint_targets_rad' in step:
+                targets=step['joint_targets_rad']
+                indices=[m.actuator(f'{arm}_joint{i}').id for arm in targets for i in range(1,7)]
+                start=d.ctrl[indices].copy()
+                delta=np.concatenate(list(targets.values()))-start
+                count=max(8,round(step['duration_s']/.024))
+                for k in range(1,count+1):
+                    u=k/count
+                    d.ctrl[indices]=start+u*u*(3-2*u)*delta
+                    scene.advance(.024)
+                scene.advance(.18)
+            elif 'both_width_m' in step:
+                width=step['both_width_m']
+                for arm in ('left','right'):
+                    d.ctrl[m.actuator(arm+'_joint7').id]=width/2
+                    d.ctrl[m.actuator(arm+'_joint8').id]=-width/2
+                scene.advance(.55)
+            else:
+                command(step)
+
     def command(cmd):
         arm=cmd.get('arm','left')
+        if 'tray_skill' in cmd:
+            play_tray_skill(cmd['tray_skill'])
         if 'pixels' in cmd:
             return [measure(*p,cam=cmd.get('camera','top')) for p in cmd['pixels']]
         if 'xyz' in cmd:
