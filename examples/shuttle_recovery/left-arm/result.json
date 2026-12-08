@@ -1,0 +1,10 @@
+{
+  "model": "gpt-6.2-astra",
+  "completed": true,
+  "failed": false,
+  "api_calls": 24,
+  "input_tokens": 43012,
+  "output_tokens": 3218,
+  "total_tokens": 363670,
+  "final_response": "羽毛球已收入深绿配奶油色的球筒，全程仅使用左臂。最终左腕画面清楚显示：夹爪已张开撤离，羽裙和黑色束环均位于金色筒沿下方，未挂在筒口。"
+}

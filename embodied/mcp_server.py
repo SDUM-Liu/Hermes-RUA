@@ -48,7 +48,7 @@ def server():
         )
 
     return Server(
-        "embodied-agent-framework",
+        "Hermes-RUA",
         version="0.1.0",
         on_list_tools=list_tools,
         on_call_tool=invoke,

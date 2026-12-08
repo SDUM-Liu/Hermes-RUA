@@ -6,7 +6,26 @@ from uuid import uuid4
 
 def capture(runtime, episode, camera, channel="rgb"):
     extra = {}
-    if (
+    paired = None
+    if channel == "rgbd":
+        if hasattr(runtime.backend, "capture_rgbd"):
+            paired = runtime.backend.capture_rgbd(camera)
+        channel = "rgb"
+    if paired is not None:
+        import io
+        import numpy as np
+        data, mime, stamp, extra, depth = paired
+        archive = io.BytesIO()
+        np.save(archive, np.asarray(depth, dtype=np.float32), allow_pickle=False)
+        payload = archive.getvalue()
+        depth_digest = sha256(payload).hexdigest()
+        directory = runtime.store.home / "frames"
+        directory.mkdir(exist_ok=True)
+        tmp = directory / uuid4().hex
+        tmp.write_bytes(payload)
+        tmp.replace(directory / depth_digest)
+        extra = dict(extra, aligned_depth=dict(sha256=depth_digest, kind="axis_z_m",stamp=stamp))
+    elif (
         runtime.backend.name == "piper"
         and channel == "rgb"
         and os.environ.get("EAF_CAMERA_SOCKET_DIR")

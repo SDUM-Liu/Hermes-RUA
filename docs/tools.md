@@ -8,6 +8,6 @@ For an external integration, send one UTF-8 JSON line of the form [tool_name, ar
 
 ## Desktop MCP
 
-Configure a stdio server with the project's absolute .venv/bin/embodied executable, argument mcp, and an absolute EMBODIED_HOME. The desktop client discovers input and output schemas and receives structured tool results. On jszx2 the executable is /mnt/data/geqingyu/workspace/embodied-agent-framework/.venv/bin/embodied. For physical tools set EMBODIED_SOCKET to the running broker socket. A desktop on another machine can launch the stdio server through its existing SSH alias. No new TCP listener is necessary.
+Configure a stdio server with the project's absolute .venv/bin/embodied executable, argument mcp, and an absolute EMBODIED_HOME. The desktop client discovers input and output schemas and receives structured tool results. On jszx2 the executable is /mnt/data/geqingyu/workspace/Hermes-RUA/.venv/bin/embodied. For physical tools set EMBODIED_SOCKET to the running broker socket. A desktop on another machine can launch the stdio server through its existing SSH alias. No new TCP listener is necessary.
 
 The catalog includes the four RoboWild-specific tools. On RoboWild the stop tool also accepts the base actuator. Piper and fake use the existing two-arm stop schema. See [simulator tool inputs and units](robowild.md#tools-and-observations).

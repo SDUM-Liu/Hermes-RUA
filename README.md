@@ -1,15 +1,25 @@
-# Embodied Agent Framework
+# Hermes-RUA
 
 An agent application for general conversation and embodied experiments. Hermes v0.23.4 runs the conversation and supplies models, context, memory, delegation and clients. A shared device runtime connects that agent to a fake backend or physical robot arms (such as a bimanual Piper station). The default backend is `fake`.
 
 
-## Piper, RoboWild and fake environments
+## Piper, calibrated PiPER simulation, RoboWild and fake environments
 
 Set `EMBODIED_BACKEND` to `piper`, `robowild` or `fake`. Hermes and MCP expose tools through the selected backend. On jszx2, the Isaac Sim 4.5 source adaptation runs RoboWild task 01-01 with ALOHA on Ubuntu 20.04. The model-free EAF smoke reads three RGB-D cameras, submits a joint target, reads measured feedback and starts a second episode. See the [installation, environment selection and measurements](docs/robowild.md).
+
+Use `EMBODIED_BACKEND=piper_sim` for the jszx2 dual PiPER tabletop, its calibrated top and wrist cameras, and 145 mm flange-to-TCP offsets. [Launch, render and calibration sources](docs/jszx2-piper-scene.md)
+
+Set `EMBODIED_PIPER_SCENE=shuttle-left` to place the shuttle and a custom 85 × 240 mm tube near the left arm. The open tube has an 80 mm nominal bore, a 3 mm floor and 64 convex wall sectors. The feather vanes participate in collision. This variant uses the camera-based skills and a 0.5 ms physics timestep.
 
 ## PiPER shuttlecock recovery
 
 [Run the calibrated scene, watch the successful recovery, inspect the full public tool trace and use the physical PiPER equivalents](examples/shuttle_recovery/README.md).
+
+[Watch the sensor-only left-arm run](examples/shuttle_recovery/left-arm/sensor-recovery.mp4) · [Contact audit](examples/shuttle_recovery/left-arm/contacts.json)
+
+## Egg cooker
+
+Set `EMBODIED_BACKEND=piper_sim` and `EMBODIED_PIPER_SCENE=egg-cooker` to load the two-arm station. Hermes selects demonstrated motions to pour water, seat an egg, fit the lid and press the power key. The recorded run ends at automatic cutoff. [Video](examples/egg_cooker/success-run/boil-egg.mp4) · [Task, model and verification](examples/egg_cooker/README.md)
 
 ## Recording and replay
 
@@ -18,7 +28,7 @@ Record timestamped Hermes, tool and action events alongside three independently 
 ## Quick Verification (Offline Demo & Tests)
 
 ```bash
-cd /mnt/data/geqingyu/workspace/embodied-agent-framework
+cd /mnt/data/geqingyu/workspace/Hermes-RUA
 .venv/bin/embodied demo
 .venv/bin/embodied demo fake
 .venv/bin/python -m unittest discover -s tests -v

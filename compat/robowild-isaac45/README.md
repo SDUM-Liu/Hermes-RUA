@@ -48,7 +48,7 @@ python3 "$PKG/install.py" --dest "$PORT" --verify
 "$PORT/run45.sh" step --device cuda:0
 ```
 
-在 embodied-agent-framework 项目根目录启动 Agent 的仿真工作进程时，用 `"$PORT/run45.sh" worker --device cuda:0`。也可把 `EAF_ROOT` 显式设为含 `embodied/robowild_worker.py` 的源码根目录。可先运行 `"$PORT/run45.sh" worker --help` 检查参数入口。
+在 Hermes-RUA 项目根目录启动 Agent 的仿真工作进程时，用 `"$PORT/run45.sh" worker --device cuda:0`。也可把 `EAF_ROOT` 显式设为含 `embodied/robowild_worker.py` 的源码根目录。可先运行 `"$PORT/run45.sh" worker --help` 检查参数入口。
 
 `catalog` 只读取任务目录；`prepare`、`config`、`reset`、`step` 都由独立入口启动 Isaac Sim。最后一项构建原任务，执行重置和一个零动作，然后运行原评分器。已验证的运行在 `policy` 和 `rgb_camera` 组返回观察，物理步长为 1/240 秒，控制周期为 0.2 秒。一次零动作的实测结果为 reward 0、terminated false、truncated false、success false、hook_through_ring false。它验证了仿真和评分链路；完成挂钥匙任务需要实际操作。
 

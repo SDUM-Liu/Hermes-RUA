@@ -2,11 +2,17 @@ from concurrent.futures import ThreadPoolExecutor
 from .observations import capture
 
 
-def capture_views(runtime, episode, cameras):
+def capture_views(runtime, episode, cameras, channel="rgb"):
     def read(role):
         try:
-            return capture(runtime, episode, role)
+            return capture(runtime, episode, role, channel)
         except Exception as exc:
+            if channel == "rgbd":
+                try:
+                    rgb = capture(runtime, episode, role)
+                    return dict(rgb, depth_error=str(exc))
+                except Exception as rgb_exc:
+                    exc = rgb_exc
             failure = dict(available=False, source=runtime.backend.name, camera=role, error=str(exc))
             runtime.store.record(episode, "observation_error", **failure)
             return failure

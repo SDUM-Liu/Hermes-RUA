@@ -37,6 +37,7 @@ class PiperScene:
     name = "piper_sim"
 
     def __init__(self, scene=None):
+        self.sensor_only = False
         scene = scene or SCENE
         self.model = mj.MjModel.from_xml_path(str(scene))
         self.data = mj.MjData(self.model)
@@ -47,6 +48,10 @@ class PiperScene:
         self.maps = {role: raster_map(camera) for role, camera in self.cameras.items()}
         self.run = uuid4().hex
         self.config = {"robot": "dual PiPER", "scene": scene.parent.name, "site": "jszx2"}
+
+    def station_config(self):
+        site = Path(__file__).with_name("scenes") / "jszx2_piper"
+        return json.loads((site / "station_frames.json").read_bytes())
 
     def state(self, arm):
         data = self.data
@@ -72,6 +77,7 @@ class PiperScene:
             valid=True,
             sim_time=data.time,
             stamp=data.time,
+            feedback_stamps=dict(pose=data.time, status=data.time),
             ee_pose=relative(flange),
             tcp_pose=tcp_pose,
             pose=tcp_pose["position_m"] + tcp_pose["rpy_deg"],
@@ -89,6 +95,11 @@ class PiperScene:
                 d.ctrl[actuator.id] = np.clip(value, *actuator.ctrlrange)
             mj.mj_step(m, d, nstep=steps)
         elif kind == "move":
+            if self.config["scene"] == "shuttle_left":
+                from .piper_cartesian import move
+
+                move(m, d, arm, target)
+                return
             base, tcp = d.body(arm + "_base_link"), d.site(arm + "_tcp")
             basis = Rotation.from_matrix(base.xmat.reshape(3, 3))
             goal = base.xpos + basis.apply(target["pose"][:3])
@@ -125,7 +136,7 @@ class PiperScene:
             name = f"{arm}_joint{i}"
             self.data.ctrl[self.model.actuator(name).id] = self.data.joint(name).qpos[0]
 
-    def rgb(self, role):
+    def rgb(self, role, depth=False):
         calibrated = role in self.cameras
         w, h = self.cameras[role]["image_size"] if calibrated else (640, 480)
         with mj.Renderer(self.model, height=h, width=w) as renderer:
@@ -136,10 +147,19 @@ class PiperScene:
                     half = eye.frustum_near * h / (2 * focal)
                     eye.frustum_top, eye.frustum_bottom = half, -half
                     eye.frustum_center = eye.frustum_width = 0
+            if depth:
+                renderer.enable_depth_rendering()
             image = renderer.render()
         return (
-            cv2.remap(image, pixel_map, None, cv2.INTER_LINEAR) if calibrated else image
+            cv2.remap(image, pixel_map, None, cv2.INTER_NEAREST if depth else cv2.INTER_LINEAR) if calibrated else image
         )
+
+    def capture_rgbd(self, camera):
+        # The station advertises D435 wrist cameras; its calibrated overhead is RGB.
+        if camera == "top":
+            return None
+        # Simulation is stepped only by action calls in this same execution context.
+        return (*self.capture(camera, "rgb"), self.rgb(camera, depth=True))
 
     def capture(self, camera, channel):
         if channel != "rgb":
@@ -150,10 +170,13 @@ class PiperScene:
         if not ok:
             raise ValueError("Could not encode rendered frame")
         w, h = profile["image_size"]
-        optical = self.data.camera(camera)
-        transform = np.eye(4)
-        transform[:3, :3] = optical.xmat.reshape(3, 3) @ np.diag([1, -1, -1])
-        transform[:3, 3] = optical.xpos
+        extra = {}
+        if not self.sensor_only:
+            optical = self.data.camera(camera)
+            transform = np.eye(4)
+            transform[:3, :3] = optical.xmat.reshape(3, 3) @ np.diag([1, -1, -1])
+            transform[:3, 3] = optical.xpos
+            extra["T_right_base_from_optical"] = transform.tolist()
         stamp = self.data.time
         return (
             encoded.tobytes(),
@@ -172,7 +195,7 @@ class PiperScene:
                 capture_id=uuid4().hex,
                 lossless=True,
                 resized=False,
-                T_right_base_from_optical=transform.tolist(),
+                **extra,
             ),
         )
 

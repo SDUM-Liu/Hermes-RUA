@@ -54,6 +54,14 @@ class Device:
     def stop(self, arm, kind):
         return self.call("stop", arm, kind)
 
+    def capture_rgbd(self, camera):
+        cfg = json.loads(self.config.read_text())
+        pair = cfg.get("aligned_rgbd_topics", {}).get(camera)
+        if pair is None:
+            return None
+        from .ros_rgbd import read
+        return read(pair["rgb"], pair["depth"])
+
     def image(self, camera):
         if os.environ.get("EAF_CAMERA_SOCKET_DIR"):
             from .camera_source import read

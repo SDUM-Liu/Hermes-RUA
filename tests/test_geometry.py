@@ -158,3 +158,17 @@ class Geometry(unittest.TestCase):
                 dict(frame=frames["top"], pixel=[132, 72], assumed_z_mm=[500, 600]),
             )
             self.assertTrue(plane["ok"], plane)
+            from hashlib import sha256
+
+            store = tools.runtime.store
+            episode = store.begin("projection", "resolve an archived top frame")
+            ok, png = cv2.imencode(".png", np.zeros((144,224,3),np.uint8))
+            self.assertTrue(ok)
+            digest = sha256(png.tobytes()).hexdigest()
+            (store.home / "frames").mkdir(exist_ok=True)
+            (store.home / "frames" / digest).write_bytes(png.tobytes())
+            ref = store.record(episode, "observation", **(frames["top"] | {"digest":digest}))
+            args = dict(frame={"episode":episode,"ref":ref}, pixel=[132,72], assumed_z_mm=[500,600])
+            self.assertEqual(tools.call("embodied_project", args)["result"], plane["result"])
+            args["frame"]["episode"] = store.begin("other", "unrelated frame")
+            self.assertFalse(tools.call("embodied_project", args)["ok"])

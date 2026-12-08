@@ -1,0 +1,18 @@
+{
+  "physics_states_checked": 50673,
+  "physics_step_s": 0.0005,
+  "matched_states": 508,
+  "saved_states": 508,
+  "max_state_discrepancy": 0.0,
+  "cork_downward_crossings_inside_mouth": [
+    {
+      "sim_s": 28.61999999997865,
+      "cork_center_distance_to_axis_mm": 4.962488377618688
+    }
+  ],
+  "min_cork_clearance_above_exterior_floor": {
+    "clearance_mm": 3.2180331848941472,
+    "sim_s": 28.860999999978088
+  },
+  "peak_overlaps": {}
+}

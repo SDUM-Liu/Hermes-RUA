@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "seated": true,
+  "covered": true,
+  "cutoff": true,
+  "power": false,
+  "egg_core_model_c": 93.46571738837844,
+  "covered_steam_s": 431.68000000000427,
+  "cup_ml": 0.0,
+  "pan_ml": 0.0,
+  "spilled_ml": 0.0,
+  "evaporated_ml": 55.00000000000005,
+  "peak_key_travel_mm": 6.349173951563534,
+  "simulated_clock_s": 78.29800000019183,
+  "thermal_clock_s": 663.2980000000118
+}

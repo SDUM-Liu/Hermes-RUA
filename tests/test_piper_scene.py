@@ -28,6 +28,27 @@ def matrix(frame):
 
 
 class PiperSceneTests(unittest.TestCase):
+    def test_left_shuttle_scene_uses_sensor_tools_and_solid_tube(self):
+        from embodied.integration import build
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+            "EMBODIED_BACKEND": "piper_sim", "EMBODIED_PIPER_SCENE": "shuttle-left",
+        }):
+            catalog = build(directory)
+            scene = catalog.runtime.backend
+            self.assertTrue(scene.sensor_only)
+            self.assertIn("embodied_scene_metrology", catalog.entries)
+            self.assertEqual(scene.model.opt.timestep, .0005)
+            floor = scene.model.geom("bucket_floor")
+            np.testing.assert_allclose(floor.size[:2], [.0425, .0015])
+            self.assertTrue(all(scene.model.geom(f"Wall_{i:02d}").contype[0] for i in range(64)))
+            self.assertTrue(all(scene.model.geom(f"vane_{i}").contype[0] for i in range(16)))
+            left = scene.data.body("left_base_link").xpos
+            right = scene.data.body("right_base_link").xpos
+            for name in ("shuttle", "tube"):
+                position = scene.data.body(name).xpos
+                self.assertLess(np.linalg.norm(position-left), np.linalg.norm(position-right))
+
     def test_mounted_frames_and_rendered_pixels(self):
         scene = PiperScene()
         reference = json.loads(

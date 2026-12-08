@@ -65,7 +65,7 @@
     "right_wrist": "/right_wrist_camera/color/image_raw"
   },
   "camera_transport": "uvc",
-  "rgb_python": "/mnt/data/geqingyu/workspace/embodied-agent-framework/../pika_ros/quickstart/astra_VLA/.venv/bin/python",
+  "rgb_python": "/mnt/data/geqingyu/workspace/Hermes-RUA/../pika_ros/quickstart/astra_VLA/.venv/bin/python",
   "serials": {
     "top": "AY23B5200TB",
     "left_wrist": "214423023127",

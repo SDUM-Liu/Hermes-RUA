@@ -20,13 +20,23 @@ def build(home, device_config=None):
         from .piper_scene import PiperScene
 
         variant = os.environ.get("EMBODIED_PIPER_SCENE", "table")
-        if variant not in {"table", "shuttle"}:
+        if variant not in {"table", "shuttle", "shuttle-left", "shuttle-oracle", "egg-cooker"}:
             raise ValueError("unknown PiPER simulation scene")
-        scene = Path(__file__).parent / "scenes/shuttle/scene.xml" if variant == "shuttle" else None
-        backend = PiperScene(scene)
-        if variant == "shuttle":
+        scene = None
+        if variant == "egg-cooker":
+            from .egg_cooker import EggCookerScene
+            backend = EggCookerScene()
+            backend.config["variant"] = variant
+        elif variant != "table":
+            directory = "shuttle_left" if variant == "shuttle-left" else "shuttle"
+            scene = Path(__file__).parent / "scenes" / directory / "scene.xml"
+        if variant != "egg-cooker":
+            backend = PiperScene(scene)
+        if scene is not None:
+            backend.config["variant"] = variant
+            backend.sensor_only = variant != "shuttle-oracle"
             import mujoco
-            mujoco.mj_step(backend.model, backend.data, nstep=4500)
+            mujoco.mj_step(backend.model, backend.data, nstep=round(9 / backend.model.opt.timestep))
             mujoco.mj_forward(backend.model, backend.data)
     elif selection == "robowild":
         from .robowild import RoboWild
@@ -53,12 +63,21 @@ def build(home, device_config=None):
     from .perception import add_tools as geometry
 
     geometry(catalog)
-    if selection == "piper":
+    if selection == "piper" or (selection == "piper_sim" and backend.sensor_only):
         from .physical_waypoints import add_tools as physical_tools
-        physical_tools(catalog)
-    if selection == "piper_sim" and variant == "shuttle":
+        physical_tools(catalog, backend.station_config if selection == "piper_sim" else None)
+    if selection == "piper_sim" and variant == "shuttle-oracle":
         from .shuttle_motion import add
         add(catalog, backend)
+    if selection == "piper_sim" and variant == "egg-cooker":
+        from .tools import fields
+
+        def wait_for_cooker(seconds):
+            backend.advance(seconds / 40, thermal_rate=40)
+            return {"elapsed_thermal_s": seconds, "pilot_lit": backend.on}
+
+        catalog.add("cooker_wait", "Advance the simulated cooking clock; return the visible pilot state.",
+                    fields(seconds={"type": "number", "minimum": 1, "maximum": 900}), wait_for_cooker)
     if selection == "robowild":
         from .robowild import add_tools as sim_tools
 

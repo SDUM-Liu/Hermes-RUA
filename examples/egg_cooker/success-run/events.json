@@ -1,0 +1,66 @@
+[
+  {
+    "time": 34.92599999998474,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 45.59000000003566,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 45.61400000003577,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 45.734000000036346,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 45.7460000000364,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 45.95000000003738,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 57.282000000091486,
+    "event": "switch_closed_by_finger"
+  },
+  {
+    "time": 57.282000000091486,
+    "heater": true,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 75.29800000017751,
+    "event": "automatic_dry_cutoff"
+  },
+  {
+    "time": 75.29800000017751,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": true
+  }
+]

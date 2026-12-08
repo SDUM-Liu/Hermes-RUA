@@ -15,7 +15,7 @@ if [ "${1:-}" = worker ]; then
     shift
     EAF_ROOT="${EAF_ROOT:-$PWD}"
     if [ ! -f "$EAF_ROOT/embodied/robowild_worker.py" ]; then
-        echo "Set EAF_ROOT to the embodied-agent-framework source directory." >&2
+        echo "Set EAF_ROOT to the Hermes-RUA source directory." >&2
         exit 2
     fi
     export PYTHONPATH="$EAF_ROOT:$PYTHONPATH"
