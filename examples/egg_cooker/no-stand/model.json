@@ -1,0 +1,1 @@
+{"display_name":"Codex","task":"full_cooking_cycle","title":"双臂煮蛋  /  右手持托，左手倒水","observations":["top","left_wrist","right_wrist","robot_telemetry","visible_pilot"],"control":"fixed-layout taught motions selected from robot observations","panorama":"offline replay only"}

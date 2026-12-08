@@ -13,14 +13,19 @@ from scipy.spatial.transform import Rotation
 from embodied.egg_cooker import EggCookerScene
 
 
-def main(directory, recorded_layout=False, tray_rest=False, panel_towards_right=False):
+def main(directory, recorded_layout=False, panel_towards_right=False):
     out=Path(directory)
     out.mkdir(parents=True,exist_ok=True)
-    layout = dict(removable_tray=True, centered=not recorded_layout, tray_rest=tray_rest, panel_towards_right=panel_towards_right)
+    layout = dict(removable_tray=True, centered=not recorded_layout, panel_towards_right=panel_towards_right)
     scene=EggCookerScene(**layout)
     (out/"scene-layout.json").write_text(json.dumps(layout), encoding="utf8")
     m,d=scene.model,scene.data
     renderer=mujoco.Renderer(m,height=480,width=640)
+    audit=None
+    if panel_towards_right:
+        from motion_audit import MotionAudit
+        audit=MotionAudit(scene)
+        scene.on_physics_step=audit.sample
     fluid_frames=[]
     states=[]
     notes=[]
@@ -68,13 +73,15 @@ def main(directory, recorded_layout=False, tray_rest=False, panel_towards_right=
         return (origin+depth*(forward+right*ray[0]-up*ray[1])).round(5).tolist()
 
     def play_motion(name, cooking=False):
-        if cooking and not (tray_rest and panel_towards_right):
-            raise ValueError('The central cooking motions use the tabletop trivet')
+        if cooking and not panel_towards_right:
+            raise ValueError('These cooking motions use the central layout with the key facing the right arm')
         motions=json.loads(Path(__file__).with_name('center-tray-motions.json').read_text())
         if cooking:
             motions.update(json.loads(Path(__file__).with_name('center-cook-motions.json').read_text()))
         if recorded_layout or name not in motions:
             raise ValueError("Unknown skill for this layout")
+        if audit:
+            audit.begin(name)
         for step in motions[name]:
             if 'joint_targets_rad' in step:
                 targets=step['joint_targets_rad']
@@ -128,7 +135,10 @@ def main(directory, recorded_layout=False, tray_rest=False, panel_towards_right=
         if req.get('note'):notes.append({'time':d.time,'text':req['note'],'id':n})
         replies=[]
         try:
-            for c in req.get('commands',[]):replies.append(command(c))
+            for c in req.get('commands',[]):
+                if audit and not ('cooking_skill' in c or 'tray_skill' in c):
+                    audit.begin('wait' if 'wait' in c else 'manual')
+                replies.append(command(c))
             observe()
             output('response.json',{'id':n,'returns':replies})
         except Exception as exc:
@@ -136,6 +146,8 @@ def main(directory, recorded_layout=False, tray_rest=False, panel_towards_right=
         with (out/'actions.jsonl').open('a',encoding='utf8') as fp:
             fp.write(json.dumps({'request':req,'returns':replies,'sim_time':d.time},ensure_ascii=False)+'\n')
         if req.get('finish'):
+            if audit:
+                output('motion-audit.json',audit.report())
             output('score.json',scene.score());output('events.json',scene.events);output('public-notes.json',notes)
             break
     np.savez_compressed(out/'states.npz',mujoco_version=mujoco.__version__,time=[x[0] for x in states],qpos=[x[1] for x in states],
@@ -153,6 +165,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('directory')
     layout=p.add_mutually_exclusive_group()
     layout.add_argument('--recorded-layout',action='store_true',help='Use the archived tray-off demonstration layout.')
-    layout.add_argument('--full-cycle',action='store_true',help='Use the central cooking layout with the trivet and power key facing the right arm.')
+    layout.add_argument('--full-cycle',action='store_true',help='Use the central cooking layout with the power key facing the right arm.')
     args=p.parse_args()
-    main(args.directory,recorded_layout=args.recorded_layout,tray_rest=args.full_cycle,panel_towards_right=args.full_cycle)
+    main(args.directory,recorded_layout=args.recorded_layout,panel_towards_right=args.full_cycle)

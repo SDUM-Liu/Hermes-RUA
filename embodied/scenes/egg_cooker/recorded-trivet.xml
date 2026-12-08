@@ -1,0 +1,11 @@
+<mujoco>
+  <worldbody>
+    <body name="tray_rest" pos=".425 .17 -.007976">
+      <geom name="trivet_top" type="cylinder" size=".053 .003" pos="0 0 .079" rgba=".53 .38 .25 1" friction=".9 .005 .001" />
+      <geom type="cylinder" size=".006 .038" pos="0 0.037 .038" rgba=".48 .35 .22 1" />
+      <geom type="cylinder" size=".006 .038" pos="0.034 -0.02 .038" rgba=".48 .35 .22 1" />
+      <geom type="cylinder" size=".006 .038" pos="-0.034 -0.02 .038" rgba=".48 .35 .22 1" />
+    </body>
+  </worldbody>
+  <include file="scene-ears.xml" />
+</mujoco>

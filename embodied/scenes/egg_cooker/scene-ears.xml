@@ -20,12 +20,6 @@
     <mesh name="link8" file="../jszx2_piper/meshes/link8.STL" />
   </asset>
   <worldbody>
-    <body name="tray_rest" pos=".425 .17 -2">
-      <geom name="trivet_top" type="cylinder" size=".053 .003" pos="0 0 .079" rgba=".53 .38 .25 1" friction=".9 .005 .001" />
-      <geom type="cylinder" size=".006 .038" pos="0 0.037 .038" rgba=".48 .35 .22 1" />
-      <geom type="cylinder" size=".006 .038" pos="0.034 -0.02 .038" rgba=".48 .35 .22 1" />
-      <geom type="cylinder" size=".006 .038" pos="-0.034 -0.02 .038" rgba=".48 .35 .22 1" />
-    </body>
     <light pos="1 0 2" dir="-.4 .14 -1" diffuse=".7 .7 .7" />
     <geom name="worktop" type="box" size="0.55 0.65 0.0175" pos="0.3 0.31 -0.02547607241603379" rgba=".55 .61 .62 1" friction=".7 .01 .001" margin=".0008" />
     <camera name="top" pos="0.6378866831918499 -0.05470194180001797 0.5584967021815552" quat="0.695390376614804 0.2196719236808655 0.2331463942511957 0.6432878274190605" resolution="640 480" sensorsize="0.0064 0.0048" focalpixel="457.9411551035843 457.9411551035843" principalpixel="-0.5 0.5" />

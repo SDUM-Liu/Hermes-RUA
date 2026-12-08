@@ -36,14 +36,14 @@ def raster_map(profile):
 class PiperScene:
     name = "piper_sim"
 
-    def __init__(self, scene=None):
+    def __init__(self, scene=None, *, camera_profile_scene=None):
         self.sensor_only = False
         scene = scene or SCENE
         self.model = mj.MjModel.from_xml_path(str(scene))
         self.data = mj.MjData(self.model)
         mj.mj_resetDataKeyframe(self.model, self.data, self.model.key("ready").id)
         mj.mj_forward(self.model, self.data)
-        profile = ET.parse(scene).find(".//text[@name='camera_profiles']")
+        profile = ET.parse(camera_profile_scene or scene).find(".//text[@name='camera_profiles']")
         self.cameras = json.loads(profile.attrib["data"])
         self.maps = {role: raster_map(camera) for role, camera in self.cameras.items()}
         self.run = uuid4().hex

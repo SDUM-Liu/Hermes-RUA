@@ -6,13 +6,15 @@
 
 ## 桌面中央完整煮蛋回合
 
-[顶视、双腕和逐步动作说明](full-cycle/boil-egg.mp4) · [同时间轴独立全景](full-cycle/panorama.mp4) · [动作请求与回执](full-cycle/actions.jsonl) · [独立验收数据](full-cycle/verification.json)
+[顶视和双腕录像，含逐步动作说明](no-stand/boil-egg.mp4) · [观众全景](no-stand/panorama.mp4) · [模型动作和回执](no-stand/actions.jsonl) · [任务验收](no-stand/verification.json) · [逐物理步净空与持托接触统计](no-stand/motion-audit.json)
 
-从冷锅合盖开始，Codex 观察顶视、左右腕和动作回执，分步选择固定工位的示教动作。锅在桌面中央，按钮朝向右臂。双臂夹住原有的两只扁耳，把七孔蛋托放到旁边的三脚木托上。左臂向裸露的接水盘加水，双臂取回并装好蛋托，左臂放入鸡蛋、合盖。左手抵在锅身背面时右指压键。两臂退出后，模拟加热器持续通电，直到水耗尽自动断电。等待阶段热时钟加速 40 倍。全景只在回合结束后渲染。
+冷锅从合盖开始。双臂从侧面夹住原有扁耳、抬起蛋托并移开，右爪夹稳后左爪退出。左臂取杯、倒水和放回量杯的整个阶段，蛋托悬空，由右爪单独支承。右臂送回蛋托，左臂放蛋合盖。左手扶住锅身、右指压键，双臂退出后，热时钟以 40 倍速度运行到自动断电。Agent 依据三路工位传感器和动作回执选择固定布局的示教动作。全景和物理验收数据供观众事后查看。
 
-本回合实测入盘 36.13 mL，盘心 35 mm 内的落水占比为 100%，桌面损失为 0 mL。按键触发瞬间左手扶锅法向力为 1.84 N。合盖通汽 283.68 个模拟热秒，断电时模型蛋心为 84.78 °C。中央布局回合至少要通过锅盖、蛋托、鸡蛋、同步接触、水量和热循环的验收。仿真验收见同目录的 `verify.py`。
+右腕在高处定向，下降到耳片的四段路点采用连续的关节解。每个 0.5 ms 物理步记录两臂活动连杆、夹爪网格和指垫相对桌面上表面的最低高度。全回合 307240 步的最小净空为 3.50 mm。左臂操作量杯的 37.792 秒内，右爪两指均承力，持续接触耳片，其余物体对蛋托的承力步数为零。接水盘收到 35.92 mL，桌面损失为 0 mL。按键触发时左手对锅身的法向力为 1.49 N，合盖通汽 282.08 个模拟热秒，断电时模型蛋心 84.64 °C。
 
-运行工位用 `EMBODIED_BACKEND=piper_sim` 和 `EMBODIED_PIPER_SCENE=egg-cooker-full`。启动本例的交互录像入口用 `python examples/egg_cooker/operate.py <新目录> --full-cycle`。按顺序发送实录中 `actions.jsonl` 每行的 `request` 即可重放示教动作。给 `render.py` 传入回合目录导出三相机录像，另加 `--panorama` 导出全景。
+设置 `EMBODIED_BACKEND=piper_sim` 和 `EMBODIED_PIPER_SCENE=egg-cooker-full` 可加载该工位。交互录像入口为 `python examples/egg_cooker/operate.py <新目录> --full-cycle`。按顺序发送 `no-stand/actions.jsonl` 中每行的 `request` 可重放动作。`verify.py <回合目录>` 核对任务和接触证据，`render.py <回合目录>` 导出顶视和双腕录像，加 `--panorama` 则单独导出全景。
+
+[早期使用木托架的历史录像](full-cycle/boil-egg.mp4) 使用当时的工位参数回放。
 
 ## 蛋托拆装与历史回合
 

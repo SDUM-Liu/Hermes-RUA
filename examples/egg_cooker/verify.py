@@ -15,6 +15,7 @@ def verify(path):
     model,data=simulation.model,simulation.data
     with np.load(path/'states.npz') as archive:
         trajectory=archive['qpos']
+        sample_times=archive['time']
         recorded_version=str(archive['mujoco_version']) if 'mujoco_version' in archive else None
         dynamic=trajectory.shape[1]==model.nq
         if not dynamic:
@@ -127,6 +128,35 @@ def verify(path):
         checks['simultaneous_opposed_hands']=bool(right_key and force>.01)
         evidence.update(reconstructed_left_normal_force_n=float(force),peak_airborne_ml=float(max(flying)),
                         max_sample_water_balance_error_ml=float(max(balances)))
+    layout_path=path/'scene-layout.json'
+    layout=json.loads(layout_path.read_text()) if layout_path.exists() else {}
+    if layout.get('panel_towards_right') and not layout.get('tray_rest'):
+        audit=json.loads((path/'motion-audit.json').read_text())
+        rows=audit['skills']
+        samples=sum(row['steps'] for row in rows)
+        elapsed_native=result['simulated_clock_s']-rows[0]['start_s']
+        checks['all_native_steps_measured']=abs(samples*audit['physics_step_s']-elapsed_native)<1e-6
+        checks['moving_arms_above_table']=all(row['min_gap_mm']>0 for row in rows)
+        checks['no_tray_stand']=bool(audit['trivet_absent'] and
+            mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_BODY,'tray_rest')<0)
+        hold=[row for row in rows if row['skill'] in ('pick_cup','pour','put_cup')]
+        checks['right_hand_alone_holds_tray']=bool([r['skill'] for r in hold]==['pick_cup','pour','put_cup']
+            and all(r['min_right_finger_force_n']>0 and not r['lost_ear_contact_steps'] and
+                    not r['other_support_steps'] and not r['unsupported_steps'] for r in hold))
+        # Recompute clearance from archived poses on the verification engine.
+        from examples.egg_cooker.motion_audit import MotionAudit
+        geometry=MotionAudit(simulation)
+        for timestamp, q in zip(sample_times,trajectory):
+            data.time=timestamp
+            data.qpos[:]=q
+            mujoco.mj_kinematics(model,data)
+            geometry.sample()
+        frame_min=geometry.report()['min_gap_mm']
+        checks['saved_poses_above_table']=bool(frame_min>0)
+        evidence['replayed_frame_clearance_mm']=frame_min
+        evidence.update(measured_native_steps=samples,minimum_clearance_mm=audit['min_gap_mm'],
+                        lineup_clearance_mm=min(r['min_gap_mm'] for r in rows if r['skill']=='lineup'),
+                        exclusive_hold_seconds=sum(r['steps'] for r in hold)*audit['physics_step_s'])
     return dict(success=all(checks.values()),checks=checks,physics_replay=replay,seat_index=seat,egg_offset_mm=egg_radial,
                 lid_offset_mm=lid_radial,lid_tilt_deg=lid_angle,egg_contacts=egg_contacts,
                 lid_contacts=lid_contacts,water_balance_error_ml=ledger_error,simulation_sample_end_s=elapsed,

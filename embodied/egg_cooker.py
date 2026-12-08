@@ -11,9 +11,12 @@ from .cooker_water import Pour
 
 
 class EggCookerScene(PiperScene):
-    def __init__(self,removable_tray=True,*,centered=False, tray_rest=False, panel_towards_right=False):
+    def __init__(self,removable_tray=True,*,centered=False, panel_towards_right=False, _archived_trivet=False):
         scene = "scene-ears.xml" if centered else "scene.xml"
-        super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / (scene if removable_tray else "scene-fixed-tray.xml"))
+        folder = Path(__file__).with_name("scenes") / "egg_cooker"
+        scene_path = folder / (scene if removable_tray else "scene-fixed-tray.xml")
+        super().__init__(folder / "recorded-trivet.xml" if _archived_trivet else scene_path,
+                         camera_profile_scene=scene_path)
         self.sensor_only = True
         self.fluid = Pour(removable_tray)
         self.opened = self.reclosed = self.bimanual_press = False
@@ -28,11 +31,10 @@ class EggCookerScene(PiperScene):
         self.boil_s = self.thermal_s = 0.
         self.max_switch_mm = 0.
         self.on_sample = None
+        self.on_physics_step = None
         self.events = []
         self._last_conditions = (False, False, False, False)
         self.names = [self.model.geom(i).name or "" for i in range(self.model.ngeom)]
-        if tray_rest:
-            self.model.body("tray_rest").pos[2] = -.007976
         if centered:
             self._place_on_table_center(removable_tray, panel_towards_right)
         self.advance(0.65)
@@ -64,7 +66,7 @@ class EggCookerScene(PiperScene):
         if metadata.is_file():
             layout = json.loads(metadata.read_text(encoding="utf8"))
             return cls(removable_tray=layout["removable_tray"], centered=layout["centered"],
-                       tray_rest=layout.get("tray_rest", False),
+                       _archived_trivet=layout.get("tray_rest", False),
                        panel_towards_right=layout.get("panel_towards_right", False))
         return cls(removable_tray=(Path(path) / "pan-impacts.json").is_file())
 
@@ -72,7 +74,12 @@ class EggCookerScene(PiperScene):
         steps = round(seconds / self.model.opt.timestep)
         while steps > 0:
             n = min(steps, round(.012 / self.model.opt.timestep))
-            mujoco.mj_step(self.model, self.data, nstep=n)
+            if self.on_physics_step is None:
+                mujoco.mj_step(self.model, self.data, nstep=n)
+            else:
+                for _ in range(n):
+                    mujoco.mj_step(self.model, self.data)
+                    self.on_physics_step()
             steps -= n
             self.update(n * self.model.opt.timestep, thermal_rate)
             if self.on_sample:
