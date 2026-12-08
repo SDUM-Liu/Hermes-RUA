@@ -14,7 +14,7 @@ from embodied.egg_cooker import EggCookerScene
 
 
 def render(path):
-    scene=EggCookerScene()
+    scene=EggCookerScene(removable_tray=(path/'pan-impacts.json').is_file())
     m,d=scene.model,scene.data
     renderer=mujoco.Renderer(m,height=480,width=640)
     # Presentation camera includes the entire cup. The three sensor views retain original poses.
@@ -25,6 +25,8 @@ def render(path):
         with gzip.open(fluid_path,'rt',encoding='utf8') as fp:
             liquid=json.load(fp)
     notes=json.loads((path/'public-notes.json').read_text(encoding='utf8'))
+    metadata=json.loads((path/'model.json').read_text(encoding='utf8')) if (path/'model.json').is_file() else {}
+    source=metadata.get('display_name','Hermes')
     events=json.loads((path/'events.json').read_text())
     score=json.loads((path/'score.json').read_text())
     start=next((e['time'] for e in events if e.get('event')=='switch_closed_by_finger'),None)
@@ -81,7 +83,7 @@ def render(path):
             text=f'指示灯  {state}     |     盘内水量  {charge:04.1f} mL     |     热时钟  {thermal:.0f} s'
             draw.text((26,622),text,font=small,fill='#accfb9')
             idx=int(idx);note=notes[idx]['text'] if 0<=idx<len(notes) else '等待首个视觉观察'
-            draw.text((26,651),'Hermes 现场返回',font=small,fill='#efb77c')
+            draw.text((26,651),f'{source} 现场返回',font=small,fill='#efb77c')
             for j,line in enumerate(wrapped(note,draw,1095)):
                 if j==3:break
                 draw.text((26,677+j*26),line,font=normal,fill='#f5f6ef')
@@ -92,6 +94,11 @@ def render(path):
             emitted=target
             if power and charge>20 and start is not None and not (path/'heating.jpg').exists():
                 canvas.save(path/'heating.jpg',quality=90)
+        if notes:
+            draw.rectangle((26,677,1135,763),fill='#1b302d')
+            for j,line in enumerate(wrapped(notes[-1]['text'],draw,1095)):
+                if j==3:break
+                draw.text((26,677+j*26),line,font=normal,fill='#f5f6ef')
         canvas.save(path/'end.jpg',quality=92)
         for _ in range(2*fps):encoder.stdin.write(canvas.tobytes())
         encoder.stdin.close()

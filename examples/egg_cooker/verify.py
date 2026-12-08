@@ -10,7 +10,8 @@ from embodied.egg_cooker import EggCookerScene
 
 def verify(path):
     path=Path(path)
-    simulation=EggCookerScene()
+    removable=(path/'pan-impacts.json').is_file()
+    simulation=EggCookerScene(removable_tray=removable)
     model,data=simulation.model,simulation.data
     with np.load(path/'states.npz') as archive:
         trajectory=archive['qpos']
@@ -52,7 +53,8 @@ def verify(path):
                          (b.startswith(prefix_a) and a.startswith(prefix_b)))
     pot=data.body('cooker').xpos
     lid_delta=data.body('lid').xpos-pot
-    egg_xy=data.body('egg').xpos[:2]-pot[:2]
+    support=data.body('tray' if removable else 'cooker')
+    egg_xy=(support.xmat.reshape(3,3).T@(data.body('egg').xpos-support.xpos))[:2]
     angle=np.arange(6)*np.pi/3
     seats=np.vstack([[0,0],.046*np.c_[np.cos(angle),np.sin(angle)]])
     seat=int(np.argmin(np.linalg.norm(seats-egg_xy,axis=1)))
@@ -88,6 +90,21 @@ def verify(path):
         checks['lid_closed_open_and_reseated']=bool(landed[0] and landed[-1] and
             np.any((np.linalg.norm(delta[:,:2],axis=1)>.10)&(flying>.1)))
         checks['water_in_flight_and_conserved']=bool(flying.max()>.1 and max(balances)<.001)
+        if removable:
+            tray=int(model.joint('tray_joint').qposadr[0])
+            separation=np.linalg.norm(trajectory[:,tray:tray+2]-trajectory[:,addr:addr+2],axis=1)
+            checks['tray_removed_during_discharge']=bool(np.all(separation[flying>0]>.145) and np.any(flying>0))
+            checks['tray_reseated']=bool(separation[0]<.007 and separation[-1]<.007 and
+                data.body('tray').xmat[8]>.995 and contacts(('seat','tray_tile','tray_guide'),('tray_shelf','bowl_section','lid_ledge')))
+            impacts=np.asarray(json.loads((path/'pan-impacts.json').read_text())['impacts'],dtype=float).reshape(-1,4)
+            radius=np.linalg.norm(impacts[:,1:3],axis=1)
+            received=float(impacts[:,3].sum())
+            central=float(impacts[radius<.035,3].sum())
+            checks['centered_direct_pour']=bool(received>25 and central>=.98*received and
+                result['tray_impact_ml']==0 and max(f['spill'] for f in flow)<.001 and
+                abs(received-result['evaporated_ml']-result['pan_ml'])<.001)
+            evidence.update(direct_received_ml=received,within_35mm_ml=central,
+                            min_tray_clearance_center_mm=float(separation[flying>0].min()*1000) if np.any(flying>0) else None)
         force=0.;right_key=False
         if (path/'key-contact.npz').is_file():
             with np.load(path/'key-contact.npz') as key:
@@ -108,8 +125,8 @@ def verify(path):
                     if model.geom_bodyid[v]==model.body('cooker').id and finger.startswith(('left_link7','left_link8','left_pad')):
                         force+=reaction[0]
         checks['simultaneous_opposed_hands']=bool(right_key and force>.01)
-        evidence=dict(reconstructed_left_normal_force_n=float(force),peak_airborne_ml=float(max(flying)),
-                      max_sample_water_balance_error_ml=float(max(balances)))
+        evidence.update(reconstructed_left_normal_force_n=float(force),peak_airborne_ml=float(max(flying)),
+                        max_sample_water_balance_error_ml=float(max(balances)))
     return dict(success=all(checks.values()),checks=checks,physics_replay=replay,seat_index=seat,egg_offset_mm=egg_radial,
                 lid_offset_mm=lid_radial,lid_tilt_deg=lid_angle,egg_contacts=egg_contacts,
                 lid_contacts=lid_contacts,water_balance_error_ml=ledger_error,simulation_sample_end_s=elapsed,

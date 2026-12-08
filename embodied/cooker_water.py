@@ -15,7 +15,10 @@ class Pour:
     lo,hi=.003,.058
     bottom_r,top_r=.018,.024
     seats=np.vstack(([0.,0.],.046*polar_ring(6)))
-    def __init__(self):
+    def __init__(self, removable_tray=False):
+        self.removable_tray=removable_tray
+        self.open_pan_ml=self.open_radial_ml_m=self.open_max_radius=0.
+        self.open_impacts=[]
         self.cup=55.
         self.pan=self.spill=self.received=self.tray_hits=self.direct=0.
         self.max_flight=0.
@@ -86,6 +89,8 @@ class Pour:
         self.emit(d.body('cup'),dt,stamp)
         if not self.air and not self.film:return
         pot=d.body('cooker');basis=pot.xmat.reshape(3,3)
+        tray=d.body('tray') if self.removable_tray else pot
+        tray_basis=tray.xmat.reshape(3,3)
         lid=d.body('lid');lid_basis=lid.xmat.reshape(3,3)
         retained=[]
         for pos,vel,ml,born,r,passed in self.air:
@@ -96,8 +101,9 @@ class Pour:
             if 0<lid_local[2]<.095 and (np.linalg.norm(lid_local[:2])/.077)**2+(lid_local[2]/.096)**2<=1:
                 self.stopped_by_lid+=ml;self.spill+=ml;self.wet_table.append((end[:2].copy(),ml))
                 continue
-            if not passed and start_local[2]>=.054>=local[2]:
-                at=start_local+(local-start_local)*((.054-start_local[2])/(local[2]-start_local[2]))
+            ts=tray_basis.T@(pos-tray.xpos);te=tray_basis.T@(end-tray.xpos)
+            if not passed and ts[2]>=.054>=te[2]:
+                at=ts+(te-ts)*((.054-ts[2])/(te[2]-ts[2]))
                 if np.linalg.norm(at[:2])<.078:
                     dist=np.linalg.norm(self.seats-at[:2],axis=1)
                     if np.min(dist)<.0155:
@@ -110,8 +116,17 @@ class Pour:
                                 patch[0]=(patch[0]*patch[1]+at[:2]*ml)/(patch[1]+ml);patch[1]+=ml;break
                         else:self.film.append([at[:2].copy(),ml])
                         continue
-            if passed and local[2]<=.0315 and np.linalg.norm(local[:2])<.07:
-                self.pan+=ml;self.received+=ml;self.captured_via_hole+=ml
+            hit=None
+            if start_local[2]>.0315>=local[2]:
+                hit=start_local+(local-start_local)*((.0315-start_local[2])/(local[2]-start_local[2]))
+            if hit is not None and np.linalg.norm(hit[:2])<.069:
+                self.pan+=ml;self.received+=ml
+                if passed:self.captured_via_hole+=ml
+                else:
+                    radius=float(np.linalg.norm(hit[:2]))
+                    self.open_pan_ml+=ml;self.open_radial_ml_m+=ml*radius
+                    self.open_max_radius=max(self.open_max_radius,radius)
+                    self.open_impacts.append([float(stamp),float(hit[0]),float(hit[1]),float(ml)])
                 self.max_flight=max(self.max_flight,stamp-born)
             elif end[2]<=-.007:
                 self.spill+=ml;self.wet_table.append((end[:2].copy(),ml))
@@ -124,10 +139,10 @@ class Pour:
             if dist[idx]-.015<radius:
                 flow=min(ml,dt*max(1.,ml*12))
                 target=self.seats[idx]+(xy-self.seats[idx])*min(1,.013/max(.001,dist[idx]))
-                self.air.append([pot.xpos+basis@np.r_[target,.052],basis@np.array([0.,0.,-.05]),flow,stamp,.0015,True])
+                self.air.append([tray.xpos+tray_basis@np.r_[target,.052],tray_basis@np.array([0.,0.,-.05]),flow,stamp,.0015,True])
                 patch[1]-=flow
             elif np.linalg.norm(xy)+radius>.078:
-                self.spill+=ml;self.wet_table.append(((pot.xpos+basis@np.r_[xy,0.])[:2],ml));patch[1]=0.
+                self.spill+=ml;self.wet_table.append(((tray.xpos+tray_basis@np.r_[xy,0.])[:2],ml));patch[1]=0.
         self.film=[p for p in self.film if p[1]>1e-9]
 
     def snapshot(self):
@@ -195,6 +210,18 @@ class Pour:
                 lip=cup.xpos+rot@np.r_[-self.top_r*rot[2,:2]/tilt,self.hi]
                 if .0001<np.linalg.norm(lip-centers[0])<.025:
                     centers.insert(0,lip);radii.insert(0,radii[0])
+            if (self.removable_tray and len(centers)<48 and
+                np.linalg.norm(data.body('tray').xpos[:2]-data.body('cooker').xpos[:2])>.145 and
+                np.linalg.norm(data.body('lid').xpos[:2]-data.body('cooker').xpos[:2])>.145):
+                pot=data.body('cooker');basis=pot.xmat.reshape(3,3)
+                local=basis.T@(centers[-1]-pot.xpos)
+                vel=basis.T@run[-1][1]
+                gap=local[2]-(.0315+state['pan']*1e-6/(np.pi*.067**2))
+                if gap>0 and vel[2]<0:
+                    arrival=(vel[2]+math.sqrt(vel[2]**2+19.62*gap))/9.81
+                    dest=local+vel*arrival+(basis.T@self.g)*(.5*arrival**2)
+                    if arrival<=intervals[-1] and np.linalg.norm(dest[:2])<.067:
+                        centers.append(pot.xpos+basis@dest);radii.append(radii[-1])
             tangent=np.gradient(np.asarray(centers),axis=0)
             tangent/=np.maximum(np.linalg.norm(tangent,axis=1,keepdims=True),1e-10)
             ref=np.eye(3)[np.argmin(np.max(abs(tangent),axis=0))]
@@ -219,7 +246,7 @@ class Pour:
             if jet is not None:
                 # mjv uses adjacent display lists for the mesh and its convex hull.
                 jet.dataid=2*mesh.id;jet.mat[:]=basis
-        pot=data.body('cooker')
+        pot=data.body('tray' if self.removable_tray else 'cooker')
         for xy,ml in state['film']:
             radius=math.sqrt(ml*1e-6/(np.pi*.00045))
             add(mujoco.mjtGeom.mjGEOM_ELLIPSOID,[radius,radius,.0006],pot.xpos+pot.xmat.reshape(3,3)@np.r_[xy,.0545],.56)

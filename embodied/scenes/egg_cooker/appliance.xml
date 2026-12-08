@@ -289,420 +289,73 @@
   <worldbody>
     <body name="cooker" pos="0.312 0.48 -0.007976">
       <freejoint name="cooker_joint" /><inertial mass=".32" pos="0 0 .027" diaginertia=".00056 .00056 .00092" /><geom name="housing" type="mesh" mesh="pedestal" material="jade" contype="0" conaffinity="0" mass="0" group="1" />
-      <geom name="base_solid" type="cylinder" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" size="0.073 0.014" pos="0 0 0.017" />
-      <geom name="bowl_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0" />
-      <geom name="bowl_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0.31415927" />
-      <geom name="bowl_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0.62831853" />
-      <geom name="bowl_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0.9424778" />
-      <geom name="bowl_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 1.2566371" />
-      <geom name="bowl_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 1.5707963" />
-      <geom name="bowl_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 1.8849556" />
-      <geom name="bowl_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 2.1991149" />
-      <geom name="bowl_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 2.5132741" />
-      <geom name="bowl_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 2.8274334" />
-      <geom name="bowl_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 3.1415927" />
-      <geom name="bowl_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 3.4557519" />
-      <geom name="bowl_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 3.7699112" />
-      <geom name="bowl_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 4.0840704" />
-      <geom name="bowl_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 4.3982297" />
-      <geom name="bowl_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 4.712389" />
-      <geom name="bowl_section_0_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.0265482" />
-      <geom name="bowl_section_0_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.3407075" />
-      <geom name="bowl_section_0_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.6548668" />
-      <geom name="bowl_section_0_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.969026" />
-      <geom name="pan" type="cylinder" size="0.069 0.002" pos="0 0 0.029" material="steel" />
+      <geom name="base_solid" type="cylinder" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" size="0.073 0.014" pos="0 0 0.017" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0.31415927" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0.62831853" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 0.9424778" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 1.2566371" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 1.8849556" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 2.1991149" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 2.5132741" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 2.8274334" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 3.4557519" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 3.7699112" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 4.0840704" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 4.3982297" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.0265482" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.3407075" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.6548668" contype="2" conaffinity="3" />
+      <geom name="bowl_section_0_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="bowl_section_0" euler="0 0 5.969026" contype="2" conaffinity="3" />
+      <geom name="pan" type="cylinder" size="0.069 0.002" pos="0 0 0.029" material="steel" contype="2" conaffinity="3" />
       <geom name="water_surface" type="cylinder" size="0.067 0.0004" pos="0 0 0.0316" contype="0" conaffinity="0" rgba=".53 .79 .84 0" />
-      <geom name="foot0" type="ellipsoid" size="0.011 0.01 0.006" pos="0.052 0 0.005" material="jade" friction=".48 .002 .0001" priority="2" margin=".0003" />
-      <geom name="foot1" type="ellipsoid" size="0.011 0.01 0.006" pos="-0.026 0.045033321 0.005" material="jade" friction=".48 .002 .0001" priority="2" margin=".0003" />
-      <geom name="foot2" type="ellipsoid" size="0.011 0.01 0.006" pos="-0.026 -0.045033321 0.005" material="jade" friction=".48 .002 .0001" priority="2" margin=".0003" />
-      <geom name="tray_top" type="mesh" mesh="seven_seat_tray" material="rim" contype="0" conaffinity="0" mass="0" group="1" />
-      <geom name="tray_tile_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_0" />
-      <geom name="tray_tile_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_1" />
-      <geom name="tray_tile_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_2" />
-      <geom name="tray_tile_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_3" />
-      <geom name="tray_tile_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_4" />
-      <geom name="tray_tile_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_5" />
-      <geom name="tray_tile_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_6" />
-      <geom name="tray_tile_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_7" />
-      <geom name="tray_tile_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_8" />
-      <geom name="tray_tile_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_9" />
-      <geom name="tray_tile_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_10" />
-      <geom name="tray_tile_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_11" />
-      <geom name="tray_tile_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_12" />
-      <geom name="tray_tile_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_13" />
-      <geom name="tray_tile_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_14" />
-      <geom name="tray_tile_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_15" />
-      <geom name="tray_tile_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_16" />
-      <geom name="tray_tile_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_17" />
-      <geom name="tray_tile_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_18" />
-      <geom name="tray_tile_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_19" />
-      <geom name="tray_tile_20" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_20" />
-      <geom name="tray_tile_21" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_21" />
-      <geom name="tray_tile_22" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_22" />
-      <geom name="tray_tile_23" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_23" />
-      <geom name="tray_tile_24" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_24" />
-      <geom name="tray_tile_25" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_25" />
-      <geom name="tray_tile_26" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_26" />
-      <geom name="tray_tile_27" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_27" />
-      <geom name="tray_tile_28" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_28" />
-      <geom name="tray_tile_29" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_29" />
-      <geom name="tray_tile_30" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_30" />
-      <geom name="tray_tile_31" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_31" />
-      <geom name="tray_tile_32" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_32" />
-      <geom name="tray_tile_33" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_33" />
-      <geom name="tray_tile_34" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_34" />
-      <geom name="tray_tile_35" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_35" />
-      <geom name="tray_tile_36" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_36" />
-      <geom name="tray_tile_37" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_37" />
-      <geom name="tray_tile_38" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_38" />
-      <geom name="tray_tile_39" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_39" />
-      <geom name="tray_tile_40" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_40" />
-      <geom name="tray_tile_41" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_41" />
-      <geom name="tray_tile_42" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_42" />
-      <geom name="tray_tile_43" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_43" />
-      <geom name="tray_tile_44" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_44" />
-      <geom name="tray_tile_45" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_45" />
-      <geom name="tray_tile_46" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_46" />
-      <geom name="tray_tile_47" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_47" />
-      <geom name="tray_tile_48" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_48" />
-      <geom name="tray_tile_49" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_49" />
-      <geom name="tray_tile_50" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_50" />
-      <geom name="tray_tile_51" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_51" />
-      <geom name="tray_tile_52" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_52" />
-      <geom name="tray_tile_53" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_53" />
-      <geom name="tray_tile_54" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_54" />
-      <geom name="tray_tile_55" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_55" />
-      <geom name="tray_tile_56" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_56" />
-      <geom name="tray_tile_57" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_57" />
-      <geom name="tray_tile_58" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_58" />
-      <geom name="tray_tile_59" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_59" />
-      <geom name="tray_tile_60" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_60" />
-      <geom name="tray_tile_61" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_61" />
-      <geom name="tray_tile_62" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_62" />
-      <geom name="tray_tile_63" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_63" />
-      <geom name="tray_tile_64" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_64" />
-      <geom name="tray_tile_65" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_65" />
-      <geom name="tray_tile_66" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_66" />
-      <geom name="tray_tile_67" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_67" />
-      <geom name="tray_tile_68" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_68" />
-      <geom name="tray_tile_69" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_69" />
-      <geom name="tray_tile_70" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_70" />
-      <geom name="tray_tile_71" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_71" />
-      <geom name="tray_tile_72" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_72" />
-      <geom name="tray_tile_73" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_73" />
-      <geom name="tray_tile_74" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_74" />
-      <geom name="tray_tile_75" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_75" />
-      <geom name="tray_tile_76" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_76" />
-      <geom name="tray_tile_77" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_77" />
-      <geom name="tray_tile_78" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_78" />
-      <geom name="tray_tile_79" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_79" />
-      <geom name="tray_tile_80" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_80" />
-      <geom name="tray_tile_81" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_81" />
-      <geom name="tray_tile_82" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_82" />
-      <geom name="tray_tile_83" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_83" />
-      <geom name="tray_tile_84" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_84" />
-      <geom name="tray_tile_85" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_85" />
-      <geom name="tray_tile_86" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_86" />
-      <geom name="tray_tile_87" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_87" />
-      <geom name="tray_tile_88" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_88" />
-      <geom name="tray_tile_89" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_89" />
-      <geom name="tray_tile_90" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_90" />
-      <geom name="tray_tile_91" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_91" />
-      <geom name="tray_tile_92" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_92" />
-      <geom name="tray_tile_93" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_93" />
-      <geom name="tray_tile_94" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_94" />
-      <geom name="tray_tile_95" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_95" />
-      <geom name="tray_tile_96" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_96" />
-      <geom name="tray_tile_97" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_97" />
-      <geom name="tray_tile_98" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_98" />
-      <geom name="tray_tile_99" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_99" />
-      <geom name="tray_tile_100" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_100" />
-      <geom name="tray_tile_101" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_101" />
-      <geom name="tray_tile_102" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_102" />
-      <geom name="tray_tile_103" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_103" />
-      <geom name="tray_tile_104" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_104" />
-      <geom name="tray_tile_105" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_105" />
-      <geom name="tray_tile_106" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_106" />
-      <geom name="tray_tile_107" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_107" />
-      <geom name="tray_tile_108" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_108" />
-      <geom name="tray_tile_109" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_109" />
-      <geom name="tray_tile_110" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_110" />
-      <geom name="tray_tile_111" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_111" />
-      <geom name="tray_tile_112" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_112" />
-      <geom name="tray_tile_113" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_113" />
-      <geom name="tray_tile_114" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_114" />
-      <geom name="tray_tile_115" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_115" />
-      <geom name="tray_tile_116" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_116" />
-      <geom name="tray_tile_117" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_117" />
-      <geom name="tray_tile_118" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_118" />
-      <geom name="tray_tile_119" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_119" />
-      <geom name="tray_tile_120" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_120" />
-      <geom name="tray_tile_121" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_121" />
-      <geom name="tray_tile_122" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_122" />
-      <geom name="tray_tile_123" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_123" />
-      <geom name="tray_tile_124" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_124" />
-      <geom name="tray_tile_125" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_125" />
-      <geom name="tray_tile_126" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_126" />
-      <geom name="tray_tile_127" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_127" />
-      <geom name="tray_tile_128" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_128" />
-      <geom name="tray_tile_129" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_129" />
-      <geom name="tray_tile_130" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_130" />
-      <geom name="tray_tile_131" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_131" />
-      <geom name="tray_tile_132" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_132" />
-      <geom name="tray_tile_133" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_133" />
-      <geom name="tray_tile_134" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_134" />
-      <geom name="tray_tile_135" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_135" />
-      <geom name="tray_tile_136" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_136" />
-      <geom name="tray_tile_137" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_137" />
-      <geom name="tray_tile_138" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_138" />
-      <geom name="tray_tile_139" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_139" />
-      <geom name="tray_tile_140" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_140" />
-      <geom name="tray_tile_141" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_141" />
-      <geom name="tray_tile_142" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_142" />
-      <geom name="tray_tile_143" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_143" />
-      <geom name="tray_tile_144" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_144" />
-      <geom name="tray_tile_145" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_145" />
-      <geom name="tray_tile_146" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_146" />
-      <geom name="tray_tile_147" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_147" />
-      <geom name="tray_tile_148" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_148" />
-      <geom name="tray_tile_149" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_149" />
-      <geom name="tray_tile_150" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_150" />
-      <geom name="tray_tile_151" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_151" />
-      <geom name="tray_tile_152" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_152" />
-      <geom name="tray_tile_153" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_153" />
-      <geom name="tray_tile_154" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_154" />
-      <geom name="tray_tile_155" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_155" />
-      <geom name="tray_tile_156" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_156" />
-      <geom name="tray_tile_157" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_157" />
-      <geom name="tray_tile_158" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_158" />
-      <geom name="tray_tile_159" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_159" />
-      <geom name="tray_tile_160" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_160" />
-      <geom name="tray_tile_161" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_161" />
-      <geom name="tray_tile_162" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_162" />
-      <geom name="tray_tile_163" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_163" />
-      <geom name="tray_tile_164" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_164" />
-      <geom name="tray_tile_165" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_165" />
-      <geom name="tray_tile_166" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_166" />
-      <geom name="tray_tile_167" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_167" />
-      <geom name="tray_tile_168" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_168" />
-      <geom name="tray_tile_169" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_169" />
-      <geom name="tray_tile_170" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_170" />
-      <geom name="tray_tile_171" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_171" />
-      <geom name="tray_tile_172" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_172" />
-      <geom name="tray_tile_173" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_173" />
-      <geom name="tray_tile_174" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_174" />
-      <geom name="tray_tile_175" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_175" />
-      <geom name="tray_tile_176" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_176" />
-      <geom name="tray_tile_177" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_177" />
-      <geom name="tray_tile_178" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_178" />
-      <geom name="tray_tile_179" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_179" />
-      <geom name="tray_tile_180" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_180" />
-      <geom name="tray_tile_181" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_181" />
-      <geom name="tray_tile_182" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_182" />
-      <geom name="tray_tile_183" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_183" />
-      <geom name="tray_tile_184" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_184" />
-      <geom name="tray_tile_185" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_185" />
-      <geom name="tray_tile_186" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_186" />
-      <geom name="tray_tile_187" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_187" />
-      <geom name="tray_tile_188" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_188" />
-      <geom name="tray_tile_189" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_189" />
-      <geom name="tray_tile_190" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_190" />
-      <geom name="tray_tile_191" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_191" />
-      <geom name="tray_tile_192" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_192" />
-      <geom name="tray_tile_193" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_193" />
-      <geom name="tray_tile_194" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_194" />
-      <geom name="tray_tile_195" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_195" />
-      <geom name="tray_tile_196" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_196" />
-      <geom name="tray_tile_197" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_197" />
-      <geom name="tray_tile_198" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_198" />
-      <geom name="tray_tile_199" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_199" />
-      <geom name="tray_tile_200" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_200" />
-      <geom name="tray_tile_201" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_201" />
-      <geom name="tray_tile_202" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_202" />
-      <geom name="tray_tile_203" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_203" />
-      <geom name="tray_tile_204" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_204" />
-      <geom name="tray_tile_205" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_205" />
-      <geom name="tray_tile_206" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_206" />
-      <geom name="tray_tile_207" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_207" />
-      <geom name="tray_tile_208" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_208" />
-      <geom name="tray_tile_209" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_209" />
-      <geom name="tray_tile_210" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_210" />
-      <geom name="tray_tile_211" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_211" />
-      <geom name="tray_tile_212" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_212" />
-      <geom name="tray_tile_213" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_213" />
-      <geom name="tray_tile_214" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_214" />
-      <geom name="tray_tile_215" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_215" />
-      <geom name="tray_tile_216" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_216" />
-      <geom name="tray_tile_217" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_217" />
-      <geom name="tray_tile_218" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_218" />
-      <geom name="tray_tile_219" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_219" />
-      <geom name="tray_tile_220" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_220" />
-      <geom name="tray_tile_221" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_221" />
-      <geom name="tray_tile_222" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_222" />
-      <geom name="tray_tile_223" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_223" />
-      <geom name="tray_tile_224" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_224" />
-      <geom name="tray_tile_225" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_225" />
-      <geom name="tray_tile_226" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_226" />
-      <geom name="tray_tile_227" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_227" />
-      <geom name="tray_tile_228" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_228" />
-      <geom name="tray_tile_229" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_229" />
-      <geom name="tray_tile_230" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_230" />
-      <geom name="tray_tile_231" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_231" />
-      <geom name="tray_tile_232" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_232" />
-      <geom name="tray_tile_233" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_233" />
-      <geom name="tray_tile_234" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_234" />
-      <geom name="tray_tile_235" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_235" />
-      <geom name="tray_tile_236" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_236" />
-      <geom name="tray_tile_237" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_237" />
-      <geom name="tray_tile_238" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_238" />
-      <geom name="tray_tile_239" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_239" />
-      <geom name="tray_tile_240" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_240" />
-      <geom name="tray_tile_241" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_241" />
-      <geom name="tray_tile_242" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_242" />
-      <geom name="tray_tile_243" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_243" />
-      <geom name="tray_tile_244" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_244" />
-      <geom name="tray_tile_245" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_245" />
-      <geom name="tray_tile_246" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_246" />
-      <geom name="tray_tile_247" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_247" />
-      <geom name="tray_tile_248" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_248" />
-      <geom name="tray_tile_249" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_249" />
-      <geom name="tray_tile_250" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_250" />
-      <geom name="tray_tile_251" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_251" />
-      <geom name="tray_tile_252" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_252" />
-      <geom name="tray_tile_253" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_253" />
-      <geom name="tray_tile_254" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_254" />
-      <geom name="tray_tile_255" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_255" />
-      <geom name="tray_tile_256" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_256" />
-      <geom name="tray_tile_257" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_257" />
-      <geom name="tray_tile_258" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_258" />
-      <geom name="tray_tile_259" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_259" />
-      <geom name="seat0_0" type="capsule" fromto="0.0175 0 0.053 0.015155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_1" type="capsule" fromto="0.015155445 0.00875 0.053 0.00875 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_2" type="capsule" fromto="0.00875 0.015155445 0.053 1.0715659e-18 0.0175 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_3" type="capsule" fromto="1.0715659e-18 0.0175 0.053 -0.00875 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_4" type="capsule" fromto="-0.00875 0.015155445 0.053 -0.015155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_5" type="capsule" fromto="-0.015155445 0.00875 0.053 -0.0175 2.1431319e-18 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_6" type="capsule" fromto="-0.0175 2.1431319e-18 0.053 -0.015155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_7" type="capsule" fromto="-0.015155445 -0.00875 0.053 -0.00875 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_8" type="capsule" fromto="-0.00875 -0.015155445 0.053 -3.2146978e-18 -0.0175 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_9" type="capsule" fromto="-3.2146978e-18 -0.0175 0.053 0.00875 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_10" type="capsule" fromto="0.00875 -0.015155445 0.053 0.015155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat0_11" type="capsule" fromto="0.015155445 -0.00875 0.053 0.0175 -4.2862638e-18 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_0" type="capsule" fromto="0.0635 0 0.053 0.061155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_1" type="capsule" fromto="0.061155445 0.00875 0.053 0.05475 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_2" type="capsule" fromto="0.05475 0.015155445 0.053 0.046 0.0175 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_3" type="capsule" fromto="0.046 0.0175 0.053 0.03725 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_4" type="capsule" fromto="0.03725 0.015155445 0.053 0.030844555 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_5" type="capsule" fromto="0.030844555 0.00875 0.053 0.0285 2.1431319e-18 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_6" type="capsule" fromto="0.0285 2.1431319e-18 0.053 0.030844555 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_7" type="capsule" fromto="0.030844555 -0.00875 0.053 0.03725 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_8" type="capsule" fromto="0.03725 -0.015155445 0.053 0.046 -0.0175 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_9" type="capsule" fromto="0.046 -0.0175 0.053 0.05475 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_10" type="capsule" fromto="0.05475 -0.015155445 0.053 0.061155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat1_11" type="capsule" fromto="0.061155445 -0.00875 0.053 0.0635 -4.2862638e-18 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_0" type="capsule" fromto="0.0405 0.039837169 0.053 0.038155445 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_1" type="capsule" fromto="0.038155445 0.048587169 0.053 0.03175 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_2" type="capsule" fromto="0.03175 0.054992613 0.053 0.023 0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_3" type="capsule" fromto="0.023 0.057337169 0.053 0.01425 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_4" type="capsule" fromto="0.01425 0.054992613 0.053 0.0078445554 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_5" type="capsule" fromto="0.0078445554 0.048587169 0.053 0.0055 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_6" type="capsule" fromto="0.0055 0.039837169 0.053 0.0078445554 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_7" type="capsule" fromto="0.0078445554 0.031087169 0.053 0.01425 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_8" type="capsule" fromto="0.01425 0.024681724 0.053 0.023 0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_9" type="capsule" fromto="0.023 0.022337169 0.053 0.03175 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_10" type="capsule" fromto="0.03175 0.024681724 0.053 0.038155445 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat2_11" type="capsule" fromto="0.038155445 0.031087169 0.053 0.0405 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_0" type="capsule" fromto="-0.0055 0.039837169 0.053 -0.0078445554 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_1" type="capsule" fromto="-0.0078445554 0.048587169 0.053 -0.01425 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_2" type="capsule" fromto="-0.01425 0.054992613 0.053 -0.023 0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_3" type="capsule" fromto="-0.023 0.057337169 0.053 -0.03175 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_4" type="capsule" fromto="-0.03175 0.054992613 0.053 -0.038155445 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_5" type="capsule" fromto="-0.038155445 0.048587169 0.053 -0.0405 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_6" type="capsule" fromto="-0.0405 0.039837169 0.053 -0.038155445 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_7" type="capsule" fromto="-0.038155445 0.031087169 0.053 -0.03175 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_8" type="capsule" fromto="-0.03175 0.024681724 0.053 -0.023 0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_9" type="capsule" fromto="-0.023 0.022337169 0.053 -0.01425 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_10" type="capsule" fromto="-0.01425 0.024681724 0.053 -0.0078445554 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat3_11" type="capsule" fromto="-0.0078445554 0.031087169 0.053 -0.0055 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_0" type="capsule" fromto="-0.0285 5.6333753e-18 0.053 -0.030844555 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_1" type="capsule" fromto="-0.030844555 0.00875 0.053 -0.03725 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_2" type="capsule" fromto="-0.03725 0.015155445 0.053 -0.046 0.0175 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_3" type="capsule" fromto="-0.046 0.0175 0.053 -0.05475 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_4" type="capsule" fromto="-0.05475 0.015155445 0.053 -0.061155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_5" type="capsule" fromto="-0.061155445 0.00875 0.053 -0.0635 7.7765072e-18 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_6" type="capsule" fromto="-0.0635 7.7765072e-18 0.053 -0.061155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_7" type="capsule" fromto="-0.061155445 -0.00875 0.053 -0.05475 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_8" type="capsule" fromto="-0.05475 -0.015155445 0.053 -0.046 -0.0175 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_9" type="capsule" fromto="-0.046 -0.0175 0.053 -0.03725 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_10" type="capsule" fromto="-0.03725 -0.015155445 0.053 -0.030844555 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat4_11" type="capsule" fromto="-0.030844555 -0.00875 0.053 -0.0285 1.3471115e-18 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_0" type="capsule" fromto="-0.0055 -0.039837169 0.053 -0.0078445554 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_1" type="capsule" fromto="-0.0078445554 -0.031087169 0.053 -0.01425 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_2" type="capsule" fromto="-0.01425 -0.024681724 0.053 -0.023 -0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_3" type="capsule" fromto="-0.023 -0.022337169 0.053 -0.03175 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_4" type="capsule" fromto="-0.03175 -0.024681724 0.053 -0.038155445 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_5" type="capsule" fromto="-0.038155445 -0.031087169 0.053 -0.0405 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_6" type="capsule" fromto="-0.0405 -0.039837169 0.053 -0.038155445 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_7" type="capsule" fromto="-0.038155445 -0.048587169 0.053 -0.03175 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_8" type="capsule" fromto="-0.03175 -0.054992613 0.053 -0.023 -0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_9" type="capsule" fromto="-0.023 -0.057337169 0.053 -0.01425 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_10" type="capsule" fromto="-0.01425 -0.054992613 0.053 -0.0078445554 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat5_11" type="capsule" fromto="-0.0078445554 -0.048587169 0.053 -0.0055 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_0" type="capsule" fromto="0.0405 -0.039837169 0.053 0.038155445 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_1" type="capsule" fromto="0.038155445 -0.031087169 0.053 0.03175 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_2" type="capsule" fromto="0.03175 -0.024681724 0.053 0.023 -0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_3" type="capsule" fromto="0.023 -0.022337169 0.053 0.01425 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_4" type="capsule" fromto="0.01425 -0.024681724 0.053 0.0078445554 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_5" type="capsule" fromto="0.0078445554 -0.031087169 0.053 0.0055 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_6" type="capsule" fromto="0.0055 -0.039837169 0.053 0.0078445554 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_7" type="capsule" fromto="0.0078445554 -0.048587169 0.053 0.01425 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_8" type="capsule" fromto="0.01425 -0.054992613 0.053 0.023 -0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_9" type="capsule" fromto="0.023 -0.057337169 0.053 0.03175 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_10" type="capsule" fromto="0.03175 -0.054992613 0.053 0.038155445 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="seat6_11" type="capsule" fromto="0.038155445 -0.048587169 0.053 0.0405 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" />
-      <geom name="tab-1" type="ellipsoid" size="0.014 0.023 0.002" pos="-0.076 0 0.051" material="rim" />
-      <geom name="tab1" type="ellipsoid" size="0.014 0.023 0.002" pos="0.076 0 0.051" material="rim" />
+      <geom name="foot0" type="ellipsoid" size="0.011 0.01 0.006" pos="0.052 0 0.005" material="jade" friction=".48 .002 .0001" priority="2" margin=".0003" contype="2" conaffinity="3" />
+      <geom name="foot1" type="ellipsoid" size="0.011 0.01 0.006" pos="-0.026 0.045033321 0.005" material="jade" friction=".48 .002 .0001" priority="2" margin=".0003" contype="2" conaffinity="3" />
+      <geom name="foot2" type="ellipsoid" size="0.011 0.01 0.006" pos="-0.026 -0.045033321 0.005" material="jade" friction=".48 .002 .0001" priority="2" margin=".0003" contype="2" conaffinity="3" />
       <geom name="rim_finish" type="mesh" mesh="seat_lip" material="rim" contype="0" conaffinity="0" mass="0" group="1" />
-      <geom name="rim_support_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0" />
-      <geom name="rim_support_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0.31415927" />
-      <geom name="rim_support_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0.62831853" />
-      <geom name="rim_support_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0.9424778" />
-      <geom name="rim_support_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 1.2566371" />
-      <geom name="rim_support_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 1.5707963" />
-      <geom name="rim_support_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 1.8849556" />
-      <geom name="rim_support_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 2.1991149" />
-      <geom name="rim_support_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 2.5132741" />
-      <geom name="rim_support_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 2.8274334" />
-      <geom name="rim_support_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 3.1415927" />
-      <geom name="rim_support_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 3.4557519" />
-      <geom name="rim_support_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 3.7699112" />
-      <geom name="rim_support_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 4.0840704" />
-      <geom name="rim_support_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 4.3982297" />
-      <geom name="rim_support_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 4.712389" />
-      <geom name="rim_support_section_0_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.0265482" />
-      <geom name="rim_support_section_0_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.3407075" />
-      <geom name="rim_support_section_0_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.6548668" />
-      <geom name="rim_support_section_0_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.969026" />
-      <geom name="lid_ledge_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0" />
-      <geom name="lid_ledge_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0.31415927" />
-      <geom name="lid_ledge_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0.62831853" />
-      <geom name="lid_ledge_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0.9424778" />
-      <geom name="lid_ledge_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 1.2566371" />
-      <geom name="lid_ledge_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 1.5707963" />
-      <geom name="lid_ledge_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 1.8849556" />
-      <geom name="lid_ledge_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 2.1991149" />
-      <geom name="lid_ledge_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 2.5132741" />
-      <geom name="lid_ledge_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 2.8274334" />
-      <geom name="lid_ledge_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 3.1415927" />
-      <geom name="lid_ledge_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 3.4557519" />
-      <geom name="lid_ledge_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 3.7699112" />
-      <geom name="lid_ledge_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 4.0840704" />
-      <geom name="lid_ledge_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 4.3982297" />
-      <geom name="lid_ledge_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 4.712389" />
-      <geom name="lid_ledge_section_0_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.0265482" />
-      <geom name="lid_ledge_section_0_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.3407075" />
-      <geom name="lid_ledge_section_0_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.6548668" />
-      <geom name="lid_ledge_section_0_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.969026" />
+      <geom name="rim_support_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0.31415927" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0.62831853" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 0.9424778" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 1.2566371" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 1.8849556" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 2.1991149" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 2.5132741" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 2.8274334" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 3.4557519" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 3.7699112" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 4.0840704" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 4.3982297" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.0265482" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.3407075" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.6548668" contype="2" conaffinity="3" />
+      <geom name="rim_support_section_0_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="rim_support_section_0" euler="0 0 5.969026" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0.31415927" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0.62831853" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 0.9424778" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 1.2566371" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 1.8849556" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 2.1991149" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 2.5132741" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 2.8274334" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 3.4557519" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 3.7699112" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 4.0840704" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 4.3982297" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.0265482" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.3407075" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.6548668" contype="2" conaffinity="3" />
+      <geom name="lid_ledge_section_0_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="lid_ledge_section_0" euler="0 0 5.969026" contype="2" conaffinity="3" />
       <body name="button" pos="0 -0.075 0.03">
         <joint name="switch_travel" type="slide" axis="0 0.91 -0.415" range="0 .0055" stiffness="440" damping="1.4" solreflimit=".002 1" />
         <geom name="orange_key" type="ellipsoid" size="0.009 0.005 0.008" material="amber" mass="0.004" margin="0.0003" contype="2" conaffinity="0" />
@@ -711,126 +364,126 @@
       <geom name="brand_stroke0" type="box" pos="-0.005 -0.076 0.039" size="0.0012 0.0003 0.001" rgba=".12 .23 .18 1" contype="0" conaffinity="0" />
       <geom name="brand_stroke1" type="box" pos="0 -0.076 0.039" size="0.0012 0.0003 0.001" rgba=".12 .23 .18 1" contype="0" conaffinity="0" />
       <geom name="brand_stroke2" type="box" pos="0.005 -0.076 0.039" size="0.0012 0.0003 0.001" rgba=".12 .23 .18 1" contype="0" conaffinity="0" />
-    </body>
+    <geom name="tray_shelf_0" type="cylinder" size=".006 .003" pos="0.068000 0.000000 .048" material="steel" /><geom name="tray_shelf_1" type="cylinder" size=".006 .003" pos="0.034000 0.058890 .048" material="steel" /><geom name="tray_shelf_2" type="cylinder" size=".006 .003" pos="-0.034000 0.058890 .048" material="steel" /><geom name="tray_shelf_3" type="cylinder" size=".006 .003" pos="-0.068000 0.000000 .048" material="steel" /><geom name="tray_shelf_4" type="cylinder" size=".006 .003" pos="-0.034000 -0.058890 .048" material="steel" /><geom name="tray_shelf_5" type="cylinder" size=".006 .003" pos="0.034000 -0.058890 .048" material="steel" /></body>
     <body name="lid" pos=".312 .480 .0476">
       <freejoint name="lid_joint" />
       <inertial mass="0.058" pos="0 0 0.038" diaginertia="0.00013 0.00013 0.0002" />
       <geom name="dome" type="mesh" mesh="clear_dome" material="glass" contype="0" conaffinity="0" mass="0" group="1" />
-      <geom name="cover_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 0" />
-      <geom name="cover_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 0.39269908" />
-      <geom name="cover_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 0.78539816" />
-      <geom name="cover_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 1.1780972" />
-      <geom name="cover_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 1.5707963" />
-      <geom name="cover_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 1.9634954" />
-      <geom name="cover_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 2.3561945" />
-      <geom name="cover_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 2.7488936" />
-      <geom name="cover_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 3.1415927" />
-      <geom name="cover_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 3.5342917" />
-      <geom name="cover_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 3.9269908" />
-      <geom name="cover_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 4.3196899" />
-      <geom name="cover_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 4.712389" />
-      <geom name="cover_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 5.1050881" />
-      <geom name="cover_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 5.4977871" />
-      <geom name="cover_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 5.8904862" />
-      <geom name="cover_section_1_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 0" />
-      <geom name="cover_section_1_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 0.39269908" />
-      <geom name="cover_section_1_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 0.78539816" />
-      <geom name="cover_section_1_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 1.1780972" />
-      <geom name="cover_section_1_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 1.5707963" />
-      <geom name="cover_section_1_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 1.9634954" />
-      <geom name="cover_section_1_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 2.3561945" />
-      <geom name="cover_section_1_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 2.7488936" />
-      <geom name="cover_section_1_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 3.1415927" />
-      <geom name="cover_section_1_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 3.5342917" />
-      <geom name="cover_section_1_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 3.9269908" />
-      <geom name="cover_section_1_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 4.3196899" />
-      <geom name="cover_section_1_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 4.712389" />
-      <geom name="cover_section_1_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 5.1050881" />
-      <geom name="cover_section_1_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 5.4977871" />
-      <geom name="cover_section_1_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 5.8904862" />
-      <geom name="cover_section_2_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 0" />
-      <geom name="cover_section_2_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 0.39269908" />
-      <geom name="cover_section_2_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 0.78539816" />
-      <geom name="cover_section_2_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 1.1780972" />
-      <geom name="cover_section_2_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 1.5707963" />
-      <geom name="cover_section_2_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 1.9634954" />
-      <geom name="cover_section_2_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 2.3561945" />
-      <geom name="cover_section_2_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 2.7488936" />
-      <geom name="cover_section_2_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 3.1415927" />
-      <geom name="cover_section_2_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 3.5342917" />
-      <geom name="cover_section_2_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 3.9269908" />
-      <geom name="cover_section_2_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 4.3196899" />
-      <geom name="cover_section_2_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 4.712389" />
-      <geom name="cover_section_2_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 5.1050881" />
-      <geom name="cover_section_2_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 5.4977871" />
-      <geom name="cover_section_2_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 5.8904862" />
-      <geom name="cover_section_3_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 0" />
-      <geom name="cover_section_3_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 0.39269908" />
-      <geom name="cover_section_3_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 0.78539816" />
-      <geom name="cover_section_3_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 1.1780972" />
-      <geom name="cover_section_3_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 1.5707963" />
-      <geom name="cover_section_3_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 1.9634954" />
-      <geom name="cover_section_3_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 2.3561945" />
-      <geom name="cover_section_3_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 2.7488936" />
-      <geom name="cover_section_3_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 3.1415927" />
-      <geom name="cover_section_3_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 3.5342917" />
-      <geom name="cover_section_3_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 3.9269908" />
-      <geom name="cover_section_3_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 4.3196899" />
-      <geom name="cover_section_3_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 4.712389" />
-      <geom name="cover_section_3_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 5.1050881" />
-      <geom name="cover_section_3_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 5.4977871" />
-      <geom name="cover_section_3_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 5.8904862" />
-      <geom name="cover_section_4_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 0" />
-      <geom name="cover_section_4_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 0.39269908" />
-      <geom name="cover_section_4_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 0.78539816" />
-      <geom name="cover_section_4_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 1.1780972" />
-      <geom name="cover_section_4_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 1.5707963" />
-      <geom name="cover_section_4_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 1.9634954" />
-      <geom name="cover_section_4_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 2.3561945" />
-      <geom name="cover_section_4_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 2.7488936" />
-      <geom name="cover_section_4_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 3.1415927" />
-      <geom name="cover_section_4_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 3.5342917" />
-      <geom name="cover_section_4_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 3.9269908" />
-      <geom name="cover_section_4_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 4.3196899" />
-      <geom name="cover_section_4_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 4.712389" />
-      <geom name="cover_section_4_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 5.1050881" />
-      <geom name="cover_section_4_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 5.4977871" />
-      <geom name="cover_section_4_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 5.8904862" />
-      <geom name="cover_section_5_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 0" />
-      <geom name="cover_section_5_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 0.39269908" />
-      <geom name="cover_section_5_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 0.78539816" />
-      <geom name="cover_section_5_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 1.1780972" />
-      <geom name="cover_section_5_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 1.5707963" />
-      <geom name="cover_section_5_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 1.9634954" />
-      <geom name="cover_section_5_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 2.3561945" />
-      <geom name="cover_section_5_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 2.7488936" />
-      <geom name="cover_section_5_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 3.1415927" />
-      <geom name="cover_section_5_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 3.5342917" />
-      <geom name="cover_section_5_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 3.9269908" />
-      <geom name="cover_section_5_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 4.3196899" />
-      <geom name="cover_section_5_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 4.712389" />
-      <geom name="cover_section_5_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 5.1050881" />
-      <geom name="cover_section_5_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 5.4977871" />
-      <geom name="cover_section_5_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 5.8904862" />
-      <geom name="cover_section_6_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 0" />
-      <geom name="cover_section_6_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 0.39269908" />
-      <geom name="cover_section_6_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 0.78539816" />
-      <geom name="cover_section_6_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 1.1780972" />
-      <geom name="cover_section_6_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 1.5707963" />
-      <geom name="cover_section_6_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 1.9634954" />
-      <geom name="cover_section_6_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 2.3561945" />
-      <geom name="cover_section_6_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 2.7488936" />
-      <geom name="cover_section_6_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 3.1415927" />
-      <geom name="cover_section_6_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 3.5342917" />
-      <geom name="cover_section_6_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 3.9269908" />
-      <geom name="cover_section_6_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 4.3196899" />
-      <geom name="cover_section_6_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 4.712389" />
-      <geom name="cover_section_6_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 5.1050881" />
-      <geom name="cover_section_6_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 5.4977871" />
-      <geom name="cover_section_6_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 5.8904862" />
+      <geom name="cover_section_0_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_0_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_0" euler="0 0 5.8904862" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_1_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_1" euler="0 0 5.8904862" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_2_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_2" euler="0 0 5.8904862" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_3_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_3" euler="0 0 5.8904862" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_4_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_4" euler="0 0 5.8904862" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_5_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_5" euler="0 0 5.8904862" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 0" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 0.39269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 0.78539816" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 1.1780972" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 1.5707963" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 1.9634954" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 2.3561945" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 2.7488936" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 3.1415927" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 3.5342917" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 3.9269908" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 4.3196899" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 4.712389" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 5.1050881" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 5.4977871" contype="2" conaffinity="3" />
+      <geom name="cover_section_6_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="cover_section_6" euler="0 0 5.8904862" contype="2" conaffinity="3" />
       <geom name="cover_band" type="mesh" mesh="cover_rim" material="rim" contype="0" conaffinity="0" mass="0" group="1" />
       <geom name="crown" type="mesh" mesh="knob_finish" material="jade" contype="0" conaffinity="0" mass="0" group="1" />
-      <geom name="lid_knob" type="cylinder" size="0.01 0.007" pos="0 0 0.102" material="jade" mass="0" friction="1.5 .01 .0001" />
+      <geom name="lid_knob" type="cylinder" size="0.01 0.007" pos="0 0 0.102" material="jade" mass="0" friction="1.5 .01 .0001" contype="2" conaffinity="3" />
     </body>
     <body name="egg" pos="0.183 0.389 0.025024">
       <freejoint name="egg_joint" />
@@ -874,5 +527,352 @@
       <geom name="graduation3" type="capsule" fromto="-0.005 -0.0227 0.03 0.005 -0.0227 0.03" size="0.00065" mass="0" rgba=".15 .33 .37 1" contype="0" conaffinity="0" />
       <geom name="graduation4" type="capsule" fromto="-0.005 -0.0236 0.04 0.005 -0.0236 0.04" size="0.00065" mass="0" rgba=".15 .33 .37 1" contype="0" conaffinity="0" />
     <geom name="liquid_volume" type="mesh" mesh="cup_liquid_mesh" rgba=".48 .77 .82 .54" contype="0" conaffinity="0" mass="0" /></body>
-  <geom name="water_jet" type="mesh" mesh="jet_mesh" pos=".31 .48 .05" rgba=".56 .78 .81 0" contype="0" conaffinity="0" mass="0" /></worldbody>
+  <geom name="water_jet" type="mesh" mesh="jet_mesh" pos=".31 .48 .05" rgba=".56 .78 .81 0" contype="0" conaffinity="0" mass="0" /><body name="tray" pos="0.312 0.48 -0.007976"><freejoint name="tray_joint" /><inertial mass=".055" pos="0 -.004 .053" diaginertia=".00011 .00011 .00020" /><geom name="tray_top" type="mesh" mesh="seven_seat_tray" material="rim" contype="0" conaffinity="0" mass="0" group="1" />
+      <geom name="tray_tile_0" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_0" contype="4" conaffinity="1" />
+      <geom name="tray_tile_1" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_1" contype="4" conaffinity="1" />
+      <geom name="tray_tile_2" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_2" contype="4" conaffinity="1" />
+      <geom name="tray_tile_3" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_3" contype="4" conaffinity="1" />
+      <geom name="tray_tile_4" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_4" contype="4" conaffinity="1" />
+      <geom name="tray_tile_5" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_5" contype="4" conaffinity="1" />
+      <geom name="tray_tile_6" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_6" contype="4" conaffinity="1" />
+      <geom name="tray_tile_7" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_7" contype="4" conaffinity="1" />
+      <geom name="tray_tile_8" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_8" contype="4" conaffinity="1" />
+      <geom name="tray_tile_9" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_9" contype="4" conaffinity="1" />
+      <geom name="tray_tile_10" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_10" contype="4" conaffinity="1" />
+      <geom name="tray_tile_11" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_11" contype="4" conaffinity="1" />
+      <geom name="tray_tile_12" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_12" contype="4" conaffinity="1" />
+      <geom name="tray_tile_13" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_13" contype="4" conaffinity="1" />
+      <geom name="tray_tile_14" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_14" contype="4" conaffinity="1" />
+      <geom name="tray_tile_15" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_15" contype="4" conaffinity="1" />
+      <geom name="tray_tile_16" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_16" contype="4" conaffinity="1" />
+      <geom name="tray_tile_17" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_17" contype="4" conaffinity="1" />
+      <geom name="tray_tile_18" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_18" contype="4" conaffinity="1" />
+      <geom name="tray_tile_19" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_19" contype="4" conaffinity="1" />
+      <geom name="tray_tile_20" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_20" contype="4" conaffinity="1" />
+      <geom name="tray_tile_21" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_21" contype="4" conaffinity="1" />
+      <geom name="tray_tile_22" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_22" contype="4" conaffinity="1" />
+      <geom name="tray_tile_23" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_23" contype="4" conaffinity="1" />
+      <geom name="tray_tile_24" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_24" contype="4" conaffinity="1" />
+      <geom name="tray_tile_25" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_25" contype="4" conaffinity="1" />
+      <geom name="tray_tile_26" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_26" contype="4" conaffinity="1" />
+      <geom name="tray_tile_27" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_27" contype="4" conaffinity="1" />
+      <geom name="tray_tile_28" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_28" contype="4" conaffinity="1" />
+      <geom name="tray_tile_29" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_29" contype="4" conaffinity="1" />
+      <geom name="tray_tile_30" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_30" contype="4" conaffinity="1" />
+      <geom name="tray_tile_31" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_31" contype="4" conaffinity="1" />
+      <geom name="tray_tile_32" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_32" contype="4" conaffinity="1" />
+      <geom name="tray_tile_33" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_33" contype="4" conaffinity="1" />
+      <geom name="tray_tile_34" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_34" contype="4" conaffinity="1" />
+      <geom name="tray_tile_35" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_35" contype="4" conaffinity="1" />
+      <geom name="tray_tile_36" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_36" contype="4" conaffinity="1" />
+      <geom name="tray_tile_37" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_37" contype="4" conaffinity="1" />
+      <geom name="tray_tile_38" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_38" contype="4" conaffinity="1" />
+      <geom name="tray_tile_39" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_39" contype="4" conaffinity="1" />
+      <geom name="tray_tile_40" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_40" contype="4" conaffinity="1" />
+      <geom name="tray_tile_41" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_41" contype="4" conaffinity="1" />
+      <geom name="tray_tile_42" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_42" contype="4" conaffinity="1" />
+      <geom name="tray_tile_43" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_43" contype="4" conaffinity="1" />
+      <geom name="tray_tile_44" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_44" contype="4" conaffinity="1" />
+      <geom name="tray_tile_45" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_45" contype="4" conaffinity="1" />
+      <geom name="tray_tile_46" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_46" contype="4" conaffinity="1" />
+      <geom name="tray_tile_47" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_47" contype="4" conaffinity="1" />
+      <geom name="tray_tile_48" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_48" contype="4" conaffinity="1" />
+      <geom name="tray_tile_49" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_49" contype="4" conaffinity="1" />
+      <geom name="tray_tile_50" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_50" contype="4" conaffinity="1" />
+      <geom name="tray_tile_51" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_51" contype="4" conaffinity="1" />
+      <geom name="tray_tile_52" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_52" contype="4" conaffinity="1" />
+      <geom name="tray_tile_53" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_53" contype="4" conaffinity="1" />
+      <geom name="tray_tile_54" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_54" contype="4" conaffinity="1" />
+      <geom name="tray_tile_55" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_55" contype="4" conaffinity="1" />
+      <geom name="tray_tile_56" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_56" contype="4" conaffinity="1" />
+      <geom name="tray_tile_57" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_57" contype="4" conaffinity="1" />
+      <geom name="tray_tile_58" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_58" contype="4" conaffinity="1" />
+      <geom name="tray_tile_59" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_59" contype="4" conaffinity="1" />
+      <geom name="tray_tile_60" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_60" contype="4" conaffinity="1" />
+      <geom name="tray_tile_61" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_61" contype="4" conaffinity="1" />
+      <geom name="tray_tile_62" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_62" contype="4" conaffinity="1" />
+      <geom name="tray_tile_63" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_63" contype="4" conaffinity="1" />
+      <geom name="tray_tile_64" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_64" contype="4" conaffinity="1" />
+      <geom name="tray_tile_65" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_65" contype="4" conaffinity="1" />
+      <geom name="tray_tile_66" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_66" contype="4" conaffinity="1" />
+      <geom name="tray_tile_67" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_67" contype="4" conaffinity="1" />
+      <geom name="tray_tile_68" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_68" contype="4" conaffinity="1" />
+      <geom name="tray_tile_69" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_69" contype="4" conaffinity="1" />
+      <geom name="tray_tile_70" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_70" contype="4" conaffinity="1" />
+      <geom name="tray_tile_71" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_71" contype="4" conaffinity="1" />
+      <geom name="tray_tile_72" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_72" contype="4" conaffinity="1" />
+      <geom name="tray_tile_73" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_73" contype="4" conaffinity="1" />
+      <geom name="tray_tile_74" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_74" contype="4" conaffinity="1" />
+      <geom name="tray_tile_75" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_75" contype="4" conaffinity="1" />
+      <geom name="tray_tile_76" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_76" contype="4" conaffinity="1" />
+      <geom name="tray_tile_77" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_77" contype="4" conaffinity="1" />
+      <geom name="tray_tile_78" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_78" contype="4" conaffinity="1" />
+      <geom name="tray_tile_79" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_79" contype="4" conaffinity="1" />
+      <geom name="tray_tile_80" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_80" contype="4" conaffinity="1" />
+      <geom name="tray_tile_81" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_81" contype="4" conaffinity="1" />
+      <geom name="tray_tile_82" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_82" contype="4" conaffinity="1" />
+      <geom name="tray_tile_83" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_83" contype="4" conaffinity="1" />
+      <geom name="tray_tile_84" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_84" contype="4" conaffinity="1" />
+      <geom name="tray_tile_85" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_85" contype="4" conaffinity="1" />
+      <geom name="tray_tile_86" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_86" contype="4" conaffinity="1" />
+      <geom name="tray_tile_87" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_87" contype="4" conaffinity="1" />
+      <geom name="tray_tile_88" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_88" contype="4" conaffinity="1" />
+      <geom name="tray_tile_89" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_89" contype="4" conaffinity="1" />
+      <geom name="tray_tile_90" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_90" contype="4" conaffinity="1" />
+      <geom name="tray_tile_91" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_91" contype="4" conaffinity="1" />
+      <geom name="tray_tile_92" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_92" contype="4" conaffinity="1" />
+      <geom name="tray_tile_93" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_93" contype="4" conaffinity="1" />
+      <geom name="tray_tile_94" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_94" contype="4" conaffinity="1" />
+      <geom name="tray_tile_95" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_95" contype="4" conaffinity="1" />
+      <geom name="tray_tile_96" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_96" contype="4" conaffinity="1" />
+      <geom name="tray_tile_97" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_97" contype="4" conaffinity="1" />
+      <geom name="tray_tile_98" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_98" contype="4" conaffinity="1" />
+      <geom name="tray_tile_99" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_99" contype="4" conaffinity="1" />
+      <geom name="tray_tile_100" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_100" contype="4" conaffinity="1" />
+      <geom name="tray_tile_101" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_101" contype="4" conaffinity="1" />
+      <geom name="tray_tile_102" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_102" contype="4" conaffinity="1" />
+      <geom name="tray_tile_103" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_103" contype="4" conaffinity="1" />
+      <geom name="tray_tile_104" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_104" contype="4" conaffinity="1" />
+      <geom name="tray_tile_105" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_105" contype="4" conaffinity="1" />
+      <geom name="tray_tile_106" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_106" contype="4" conaffinity="1" />
+      <geom name="tray_tile_107" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_107" contype="4" conaffinity="1" />
+      <geom name="tray_tile_108" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_108" contype="4" conaffinity="1" />
+      <geom name="tray_tile_109" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_109" contype="4" conaffinity="1" />
+      <geom name="tray_tile_110" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_110" contype="4" conaffinity="1" />
+      <geom name="tray_tile_111" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_111" contype="4" conaffinity="1" />
+      <geom name="tray_tile_112" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_112" contype="4" conaffinity="1" />
+      <geom name="tray_tile_113" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_113" contype="4" conaffinity="1" />
+      <geom name="tray_tile_114" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_114" contype="4" conaffinity="1" />
+      <geom name="tray_tile_115" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_115" contype="4" conaffinity="1" />
+      <geom name="tray_tile_116" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_116" contype="4" conaffinity="1" />
+      <geom name="tray_tile_117" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_117" contype="4" conaffinity="1" />
+      <geom name="tray_tile_118" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_118" contype="4" conaffinity="1" />
+      <geom name="tray_tile_119" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_119" contype="4" conaffinity="1" />
+      <geom name="tray_tile_120" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_120" contype="4" conaffinity="1" />
+      <geom name="tray_tile_121" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_121" contype="4" conaffinity="1" />
+      <geom name="tray_tile_122" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_122" contype="4" conaffinity="1" />
+      <geom name="tray_tile_123" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_123" contype="4" conaffinity="1" />
+      <geom name="tray_tile_124" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_124" contype="4" conaffinity="1" />
+      <geom name="tray_tile_125" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_125" contype="4" conaffinity="1" />
+      <geom name="tray_tile_126" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_126" contype="4" conaffinity="1" />
+      <geom name="tray_tile_127" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_127" contype="4" conaffinity="1" />
+      <geom name="tray_tile_128" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_128" contype="4" conaffinity="1" />
+      <geom name="tray_tile_129" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_129" contype="4" conaffinity="1" />
+      <geom name="tray_tile_130" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_130" contype="4" conaffinity="1" />
+      <geom name="tray_tile_131" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_131" contype="4" conaffinity="1" />
+      <geom name="tray_tile_132" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_132" contype="4" conaffinity="1" />
+      <geom name="tray_tile_133" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_133" contype="4" conaffinity="1" />
+      <geom name="tray_tile_134" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_134" contype="4" conaffinity="1" />
+      <geom name="tray_tile_135" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_135" contype="4" conaffinity="1" />
+      <geom name="tray_tile_136" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_136" contype="4" conaffinity="1" />
+      <geom name="tray_tile_137" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_137" contype="4" conaffinity="1" />
+      <geom name="tray_tile_138" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_138" contype="4" conaffinity="1" />
+      <geom name="tray_tile_139" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_139" contype="4" conaffinity="1" />
+      <geom name="tray_tile_140" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_140" contype="4" conaffinity="1" />
+      <geom name="tray_tile_141" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_141" contype="4" conaffinity="1" />
+      <geom name="tray_tile_142" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_142" contype="4" conaffinity="1" />
+      <geom name="tray_tile_143" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_143" contype="4" conaffinity="1" />
+      <geom name="tray_tile_144" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_144" contype="4" conaffinity="1" />
+      <geom name="tray_tile_145" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_145" contype="4" conaffinity="1" />
+      <geom name="tray_tile_146" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_146" contype="4" conaffinity="1" />
+      <geom name="tray_tile_147" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_147" contype="4" conaffinity="1" />
+      <geom name="tray_tile_148" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_148" contype="4" conaffinity="1" />
+      <geom name="tray_tile_149" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_149" contype="4" conaffinity="1" />
+      <geom name="tray_tile_150" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_150" contype="4" conaffinity="1" />
+      <geom name="tray_tile_151" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_151" contype="4" conaffinity="1" />
+      <geom name="tray_tile_152" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_152" contype="4" conaffinity="1" />
+      <geom name="tray_tile_153" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_153" contype="4" conaffinity="1" />
+      <geom name="tray_tile_154" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_154" contype="4" conaffinity="1" />
+      <geom name="tray_tile_155" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_155" contype="4" conaffinity="1" />
+      <geom name="tray_tile_156" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_156" contype="4" conaffinity="1" />
+      <geom name="tray_tile_157" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_157" contype="4" conaffinity="1" />
+      <geom name="tray_tile_158" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_158" contype="4" conaffinity="1" />
+      <geom name="tray_tile_159" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_159" contype="4" conaffinity="1" />
+      <geom name="tray_tile_160" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_160" contype="4" conaffinity="1" />
+      <geom name="tray_tile_161" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_161" contype="4" conaffinity="1" />
+      <geom name="tray_tile_162" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_162" contype="4" conaffinity="1" />
+      <geom name="tray_tile_163" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_163" contype="4" conaffinity="1" />
+      <geom name="tray_tile_164" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_164" contype="4" conaffinity="1" />
+      <geom name="tray_tile_165" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_165" contype="4" conaffinity="1" />
+      <geom name="tray_tile_166" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_166" contype="4" conaffinity="1" />
+      <geom name="tray_tile_167" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_167" contype="4" conaffinity="1" />
+      <geom name="tray_tile_168" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_168" contype="4" conaffinity="1" />
+      <geom name="tray_tile_169" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_169" contype="4" conaffinity="1" />
+      <geom name="tray_tile_170" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_170" contype="4" conaffinity="1" />
+      <geom name="tray_tile_171" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_171" contype="4" conaffinity="1" />
+      <geom name="tray_tile_172" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_172" contype="4" conaffinity="1" />
+      <geom name="tray_tile_173" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_173" contype="4" conaffinity="1" />
+      <geom name="tray_tile_174" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_174" contype="4" conaffinity="1" />
+      <geom name="tray_tile_175" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_175" contype="4" conaffinity="1" />
+      <geom name="tray_tile_176" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_176" contype="4" conaffinity="1" />
+      <geom name="tray_tile_177" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_177" contype="4" conaffinity="1" />
+      <geom name="tray_tile_178" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_178" contype="4" conaffinity="1" />
+      <geom name="tray_tile_179" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_179" contype="4" conaffinity="1" />
+      <geom name="tray_tile_180" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_180" contype="4" conaffinity="1" />
+      <geom name="tray_tile_181" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_181" contype="4" conaffinity="1" />
+      <geom name="tray_tile_182" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_182" contype="4" conaffinity="1" />
+      <geom name="tray_tile_183" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_183" contype="4" conaffinity="1" />
+      <geom name="tray_tile_184" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_184" contype="4" conaffinity="1" />
+      <geom name="tray_tile_185" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_185" contype="4" conaffinity="1" />
+      <geom name="tray_tile_186" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_186" contype="4" conaffinity="1" />
+      <geom name="tray_tile_187" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_187" contype="4" conaffinity="1" />
+      <geom name="tray_tile_188" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_188" contype="4" conaffinity="1" />
+      <geom name="tray_tile_189" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_189" contype="4" conaffinity="1" />
+      <geom name="tray_tile_190" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_190" contype="4" conaffinity="1" />
+      <geom name="tray_tile_191" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_191" contype="4" conaffinity="1" />
+      <geom name="tray_tile_192" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_192" contype="4" conaffinity="1" />
+      <geom name="tray_tile_193" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_193" contype="4" conaffinity="1" />
+      <geom name="tray_tile_194" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_194" contype="4" conaffinity="1" />
+      <geom name="tray_tile_195" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_195" contype="4" conaffinity="1" />
+      <geom name="tray_tile_196" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_196" contype="4" conaffinity="1" />
+      <geom name="tray_tile_197" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_197" contype="4" conaffinity="1" />
+      <geom name="tray_tile_198" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_198" contype="4" conaffinity="1" />
+      <geom name="tray_tile_199" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_199" contype="4" conaffinity="1" />
+      <geom name="tray_tile_200" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_200" contype="4" conaffinity="1" />
+      <geom name="tray_tile_201" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_201" contype="4" conaffinity="1" />
+      <geom name="tray_tile_202" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_202" contype="4" conaffinity="1" />
+      <geom name="tray_tile_203" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_203" contype="4" conaffinity="1" />
+      <geom name="tray_tile_204" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_204" contype="4" conaffinity="1" />
+      <geom name="tray_tile_205" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_205" contype="4" conaffinity="1" />
+      <geom name="tray_tile_206" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_206" contype="4" conaffinity="1" />
+      <geom name="tray_tile_207" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_207" contype="4" conaffinity="1" />
+      <geom name="tray_tile_208" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_208" contype="4" conaffinity="1" />
+      <geom name="tray_tile_209" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_209" contype="4" conaffinity="1" />
+      <geom name="tray_tile_210" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_210" contype="4" conaffinity="1" />
+      <geom name="tray_tile_211" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_211" contype="4" conaffinity="1" />
+      <geom name="tray_tile_212" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_212" contype="4" conaffinity="1" />
+      <geom name="tray_tile_213" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_213" contype="4" conaffinity="1" />
+      <geom name="tray_tile_214" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_214" contype="4" conaffinity="1" />
+      <geom name="tray_tile_215" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_215" contype="4" conaffinity="1" />
+      <geom name="tray_tile_216" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_216" contype="4" conaffinity="1" />
+      <geom name="tray_tile_217" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_217" contype="4" conaffinity="1" />
+      <geom name="tray_tile_218" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_218" contype="4" conaffinity="1" />
+      <geom name="tray_tile_219" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_219" contype="4" conaffinity="1" />
+      <geom name="tray_tile_220" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_220" contype="4" conaffinity="1" />
+      <geom name="tray_tile_221" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_221" contype="4" conaffinity="1" />
+      <geom name="tray_tile_222" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_222" contype="4" conaffinity="1" />
+      <geom name="tray_tile_223" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_223" contype="4" conaffinity="1" />
+      <geom name="tray_tile_224" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_224" contype="4" conaffinity="1" />
+      <geom name="tray_tile_225" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_225" contype="4" conaffinity="1" />
+      <geom name="tray_tile_226" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_226" contype="4" conaffinity="1" />
+      <geom name="tray_tile_227" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_227" contype="4" conaffinity="1" />
+      <geom name="tray_tile_228" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_228" contype="4" conaffinity="1" />
+      <geom name="tray_tile_229" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_229" contype="4" conaffinity="1" />
+      <geom name="tray_tile_230" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_230" contype="4" conaffinity="1" />
+      <geom name="tray_tile_231" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_231" contype="4" conaffinity="1" />
+      <geom name="tray_tile_232" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_232" contype="4" conaffinity="1" />
+      <geom name="tray_tile_233" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_233" contype="4" conaffinity="1" />
+      <geom name="tray_tile_234" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_234" contype="4" conaffinity="1" />
+      <geom name="tray_tile_235" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_235" contype="4" conaffinity="1" />
+      <geom name="tray_tile_236" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_236" contype="4" conaffinity="1" />
+      <geom name="tray_tile_237" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_237" contype="4" conaffinity="1" />
+      <geom name="tray_tile_238" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_238" contype="4" conaffinity="1" />
+      <geom name="tray_tile_239" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_239" contype="4" conaffinity="1" />
+      <geom name="tray_tile_240" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_240" contype="4" conaffinity="1" />
+      <geom name="tray_tile_241" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_241" contype="4" conaffinity="1" />
+      <geom name="tray_tile_242" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_242" contype="4" conaffinity="1" />
+      <geom name="tray_tile_243" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_243" contype="4" conaffinity="1" />
+      <geom name="tray_tile_244" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_244" contype="4" conaffinity="1" />
+      <geom name="tray_tile_245" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_245" contype="4" conaffinity="1" />
+      <geom name="tray_tile_246" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_246" contype="4" conaffinity="1" />
+      <geom name="tray_tile_247" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_247" contype="4" conaffinity="1" />
+      <geom name="tray_tile_248" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_248" contype="4" conaffinity="1" />
+      <geom name="tray_tile_249" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_249" contype="4" conaffinity="1" />
+      <geom name="tray_tile_250" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_250" contype="4" conaffinity="1" />
+      <geom name="tray_tile_251" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_251" contype="4" conaffinity="1" />
+      <geom name="tray_tile_252" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_252" contype="4" conaffinity="1" />
+      <geom name="tray_tile_253" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_253" contype="4" conaffinity="1" />
+      <geom name="tray_tile_254" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_254" contype="4" conaffinity="1" />
+      <geom name="tray_tile_255" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_255" contype="4" conaffinity="1" />
+      <geom name="tray_tile_256" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_256" contype="4" conaffinity="1" />
+      <geom name="tray_tile_257" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_257" contype="4" conaffinity="1" />
+      <geom name="tray_tile_258" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_258" contype="4" conaffinity="1" />
+      <geom name="tray_tile_259" type="mesh" group="3" rgba="0 0 0 0" mass="0" margin="0.00045" solref=".003 1" friction="1 .005 .0002" mesh="tray_tile_259" contype="4" conaffinity="1" />
+      <geom name="seat0_0" type="capsule" fromto="0.0175 0 0.053 0.015155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_1" type="capsule" fromto="0.015155445 0.00875 0.053 0.00875 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_2" type="capsule" fromto="0.00875 0.015155445 0.053 1.0715659e-18 0.0175 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_3" type="capsule" fromto="1.0715659e-18 0.0175 0.053 -0.00875 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_4" type="capsule" fromto="-0.00875 0.015155445 0.053 -0.015155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_5" type="capsule" fromto="-0.015155445 0.00875 0.053 -0.0175 2.1431319e-18 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_6" type="capsule" fromto="-0.0175 2.1431319e-18 0.053 -0.015155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_7" type="capsule" fromto="-0.015155445 -0.00875 0.053 -0.00875 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_8" type="capsule" fromto="-0.00875 -0.015155445 0.053 -3.2146978e-18 -0.0175 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_9" type="capsule" fromto="-3.2146978e-18 -0.0175 0.053 0.00875 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_10" type="capsule" fromto="0.00875 -0.015155445 0.053 0.015155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat0_11" type="capsule" fromto="0.015155445 -0.00875 0.053 0.0175 -4.2862638e-18 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_0" type="capsule" fromto="0.0635 0 0.053 0.061155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_1" type="capsule" fromto="0.061155445 0.00875 0.053 0.05475 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_2" type="capsule" fromto="0.05475 0.015155445 0.053 0.046 0.0175 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_3" type="capsule" fromto="0.046 0.0175 0.053 0.03725 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_4" type="capsule" fromto="0.03725 0.015155445 0.053 0.030844555 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_5" type="capsule" fromto="0.030844555 0.00875 0.053 0.0285 2.1431319e-18 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_6" type="capsule" fromto="0.0285 2.1431319e-18 0.053 0.030844555 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_7" type="capsule" fromto="0.030844555 -0.00875 0.053 0.03725 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_8" type="capsule" fromto="0.03725 -0.015155445 0.053 0.046 -0.0175 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_9" type="capsule" fromto="0.046 -0.0175 0.053 0.05475 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_10" type="capsule" fromto="0.05475 -0.015155445 0.053 0.061155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat1_11" type="capsule" fromto="0.061155445 -0.00875 0.053 0.0635 -4.2862638e-18 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_0" type="capsule" fromto="0.0405 0.039837169 0.053 0.038155445 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_1" type="capsule" fromto="0.038155445 0.048587169 0.053 0.03175 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_2" type="capsule" fromto="0.03175 0.054992613 0.053 0.023 0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_3" type="capsule" fromto="0.023 0.057337169 0.053 0.01425 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_4" type="capsule" fromto="0.01425 0.054992613 0.053 0.0078445554 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_5" type="capsule" fromto="0.0078445554 0.048587169 0.053 0.0055 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_6" type="capsule" fromto="0.0055 0.039837169 0.053 0.0078445554 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_7" type="capsule" fromto="0.0078445554 0.031087169 0.053 0.01425 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_8" type="capsule" fromto="0.01425 0.024681724 0.053 0.023 0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_9" type="capsule" fromto="0.023 0.022337169 0.053 0.03175 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_10" type="capsule" fromto="0.03175 0.024681724 0.053 0.038155445 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat2_11" type="capsule" fromto="0.038155445 0.031087169 0.053 0.0405 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_0" type="capsule" fromto="-0.0055 0.039837169 0.053 -0.0078445554 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_1" type="capsule" fromto="-0.0078445554 0.048587169 0.053 -0.01425 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_2" type="capsule" fromto="-0.01425 0.054992613 0.053 -0.023 0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_3" type="capsule" fromto="-0.023 0.057337169 0.053 -0.03175 0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_4" type="capsule" fromto="-0.03175 0.054992613 0.053 -0.038155445 0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_5" type="capsule" fromto="-0.038155445 0.048587169 0.053 -0.0405 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_6" type="capsule" fromto="-0.0405 0.039837169 0.053 -0.038155445 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_7" type="capsule" fromto="-0.038155445 0.031087169 0.053 -0.03175 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_8" type="capsule" fromto="-0.03175 0.024681724 0.053 -0.023 0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_9" type="capsule" fromto="-0.023 0.022337169 0.053 -0.01425 0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_10" type="capsule" fromto="-0.01425 0.024681724 0.053 -0.0078445554 0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat3_11" type="capsule" fromto="-0.0078445554 0.031087169 0.053 -0.0055 0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_0" type="capsule" fromto="-0.0285 5.6333753e-18 0.053 -0.030844555 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_1" type="capsule" fromto="-0.030844555 0.00875 0.053 -0.03725 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_2" type="capsule" fromto="-0.03725 0.015155445 0.053 -0.046 0.0175 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_3" type="capsule" fromto="-0.046 0.0175 0.053 -0.05475 0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_4" type="capsule" fromto="-0.05475 0.015155445 0.053 -0.061155445 0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_5" type="capsule" fromto="-0.061155445 0.00875 0.053 -0.0635 7.7765072e-18 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_6" type="capsule" fromto="-0.0635 7.7765072e-18 0.053 -0.061155445 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_7" type="capsule" fromto="-0.061155445 -0.00875 0.053 -0.05475 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_8" type="capsule" fromto="-0.05475 -0.015155445 0.053 -0.046 -0.0175 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_9" type="capsule" fromto="-0.046 -0.0175 0.053 -0.03725 -0.015155445 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_10" type="capsule" fromto="-0.03725 -0.015155445 0.053 -0.030844555 -0.00875 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat4_11" type="capsule" fromto="-0.030844555 -0.00875 0.053 -0.0285 1.3471115e-18 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_0" type="capsule" fromto="-0.0055 -0.039837169 0.053 -0.0078445554 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_1" type="capsule" fromto="-0.0078445554 -0.031087169 0.053 -0.01425 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_2" type="capsule" fromto="-0.01425 -0.024681724 0.053 -0.023 -0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_3" type="capsule" fromto="-0.023 -0.022337169 0.053 -0.03175 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_4" type="capsule" fromto="-0.03175 -0.024681724 0.053 -0.038155445 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_5" type="capsule" fromto="-0.038155445 -0.031087169 0.053 -0.0405 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_6" type="capsule" fromto="-0.0405 -0.039837169 0.053 -0.038155445 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_7" type="capsule" fromto="-0.038155445 -0.048587169 0.053 -0.03175 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_8" type="capsule" fromto="-0.03175 -0.054992613 0.053 -0.023 -0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_9" type="capsule" fromto="-0.023 -0.057337169 0.053 -0.01425 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_10" type="capsule" fromto="-0.01425 -0.054992613 0.053 -0.0078445554 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat5_11" type="capsule" fromto="-0.0078445554 -0.048587169 0.053 -0.0055 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_0" type="capsule" fromto="0.0405 -0.039837169 0.053 0.038155445 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_1" type="capsule" fromto="0.038155445 -0.031087169 0.053 0.03175 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_2" type="capsule" fromto="0.03175 -0.024681724 0.053 0.023 -0.022337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_3" type="capsule" fromto="0.023 -0.022337169 0.053 0.01425 -0.024681724 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_4" type="capsule" fromto="0.01425 -0.024681724 0.053 0.0078445554 -0.031087169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_5" type="capsule" fromto="0.0078445554 -0.031087169 0.053 0.0055 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_6" type="capsule" fromto="0.0055 -0.039837169 0.053 0.0078445554 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_7" type="capsule" fromto="0.0078445554 -0.048587169 0.053 0.01425 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_8" type="capsule" fromto="0.01425 -0.054992613 0.053 0.023 -0.057337169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_9" type="capsule" fromto="0.023 -0.057337169 0.053 0.03175 -0.054992613 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_10" type="capsule" fromto="0.03175 -0.054992613 0.053 0.038155445 -0.048587169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="seat6_11" type="capsule" fromto="0.038155445 -0.048587169 0.053 0.0405 -0.039837169 0.053" size="0.0023" material="rim" margin="0.00035" contype="4" conaffinity="1" />
+      <geom name="tab-1" type="ellipsoid" size="0.014 0.023 0.002" pos="-0.076 0 0.051" material="rim" contype="4" conaffinity="1" />
+      <geom name="tab1" type="ellipsoid" size="0.014 0.023 0.002" pos="0.076 0 0.051" material="rim" contype="4" conaffinity="1" />
+      <geom name="tray_grip" type="cylinder" size=".008 .013" pos="-.024 .018 .067" material="rim" friction="1.5 .005 .001" contype="4" conaffinity="1" /><geom name="tray_grip_cap" type="cylinder" size=".012 .0035" pos="-.024 .018 .082" material="rim" friction="1.5 .005 .001" contype="4" conaffinity="1" /><geom name="tray_guide_0" type="sphere" size=".0022" pos="0.059000 0.000000 .0515" material="rim" /><geom name="tray_guide_1" type="sphere" size=".0022" pos="0.051095 0.029500 .0515" material="rim" /><geom name="tray_guide_2" type="sphere" size=".0022" pos="0.029500 0.051095 .0515" material="rim" /><geom name="tray_guide_3" type="sphere" size=".0022" pos="0.000000 0.059000 .0515" material="rim" /><geom name="tray_guide_4" type="sphere" size=".0022" pos="-0.029500 0.051095 .0515" material="rim" /><geom name="tray_guide_5" type="sphere" size=".0022" pos="-0.051095 0.029500 .0515" material="rim" /><geom name="tray_guide_6" type="sphere" size=".0022" pos="-0.059000 0.000000 .0515" material="rim" /><geom name="tray_guide_7" type="sphere" size=".0022" pos="-0.051095 -0.029500 .0515" material="rim" /><geom name="tray_guide_8" type="sphere" size=".0022" pos="-0.029500 -0.051095 .0515" material="rim" /><geom name="tray_guide_9" type="sphere" size=".0022" pos="-0.000000 -0.059000 .0515" material="rim" /><geom name="tray_guide_10" type="sphere" size=".0022" pos="0.029500 -0.051095 .0515" material="rim" /><geom name="tray_guide_11" type="sphere" size=".0022" pos="0.051095 -0.029500 .0515" material="rim" /></body></worldbody>
 </mujoco>

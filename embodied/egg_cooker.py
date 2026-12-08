@@ -10,10 +10,10 @@ from .cooker_water import Pour
 
 
 class EggCookerScene(PiperScene):
-    def __init__(self):
-        super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / "scene.xml")
+    def __init__(self,removable_tray=True):
+        super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / ("scene.xml" if removable_tray else "scene-fixed-tray.xml"))
         self.sensor_only = True
-        self.fluid = Pour()
+        self.fluid = Pour(removable_tray)
         self.opened = self.reclosed = self.bimanual_press = False
         self.started_closed = False
         self.brace_force_n = 0.
@@ -136,12 +136,22 @@ class EggCookerScene(PiperScene):
             super().submit(arm,kind,target)
 
     def score(self):
+        if self.fluid.removable_tray:
+            tray=self.data.body('tray')
+            on_cooker=np.linalg.norm(tray.xpos[:2]-self.data.body('cooker').xpos[:2])<.007 and tray.xmat[8]>.995
+            received=self.fluid.open_pan_ml
+            central=sum(ml for _,x,y,ml in self.fluid.open_impacts if math.hypot(x,y)<.035)
+            pour_ok=received>25 and central>=.98*received and self.spilled_ml<.001 and self.fluid.tray_hits==0
+        else:
+            on_cooker=pour_ok=True
         return dict(started_closed=self.started_closed, opened=self.opened,reclosed=self.reclosed,
+                    direct_to_open_pan_ml=self.fluid.open_pan_ml,mean_impact_radius_mm=1000*self.fluid.open_radial_ml_m/max(self.fluid.open_pan_ml,1e-20),
+                    max_impact_radius_mm=1000*self.fluid.open_max_radius,
                     simultaneous_brace_and_press=self.bimanual_press,brace_normal_force_n=self.brace_force_n,
                     through_holes_ml=self.fluid.captured_via_hole,directly_through_holes_ml=self.fluid.direct,
                     tray_impact_ml=self.fluid.tray_hits,tray_retained_ml=sum(v for _,v in self.fluid.film),
                     airborne_ml=sum(row[2] for row in self.fluid.air),longest_flight_s=self.fluid.max_flight,
-                    success=bool(self.started_closed and self.opened and self.reclosed and self.bimanual_press and self.seated and self.covered and self.cutoff and
+                    success=bool(on_cooker and pour_ok and self.started_closed and self.opened and self.reclosed and self.bimanual_press and self.seated and self.covered and self.cutoff and
                                  not self.on and self.egg_c>=80 and self.boil_s>=180 and
                                  any(e.get("event")=="switch_closed_by_finger" for e in self.events)),
                     seated=self.seated,covered=self.covered,cutoff=self.cutoff,power=self.on,

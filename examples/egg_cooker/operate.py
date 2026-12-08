@@ -101,6 +101,8 @@ def main(directory):
                         overlay=[x[2:] for x in states])
     with gzip.open(out/'fluid.json.gz','wt',encoding='utf8') as fp:
         json.dump(fluid_frames,fp,separators=(',',':'))
+    output('pan-impacts.json',{'columns':['simulation_s','pan_x_m','pan_y_m','volume_ml'],
+                               'impacts':scene.fluid.open_impacts})
     if scene.switch_sample is not None:
         np.savez_compressed(out/'key-contact.npz',**scene.switch_sample)
     renderer.close()

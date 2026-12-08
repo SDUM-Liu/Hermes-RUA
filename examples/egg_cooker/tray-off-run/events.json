@@ -1,0 +1,108 @@
+[
+  {
+    "time": 0.012000000000000007,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 4.086000000000455,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 4.158000000000415,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 4.662000000000136,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 66.46200000013532,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 77.13600000018629,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 93.4740000002643,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 93.48600000026435,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 93.94200000026653,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 93.95400000026659,
+    "event": "switch_closed_by_finger",
+    "right_finger": true,
+    "left_housing_contacts": [
+      [
+        "left_link7_mesh",
+        "lid_ledge_section_0_5",
+        7.368701381954225
+      ]
+    ],
+    "key_travel_mm": 1.512398244403222,
+    "cooker_xyz_m": [
+      0.32151992204421115,
+      0.4823557735249254,
+      -0.0062616871510825034
+    ]
+  },
+  {
+    "time": 93.95400000026659,
+    "heater": true,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 93.96600000026665,
+    "heater": true,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 110.46600000034543,
+    "event": "automatic_dry_cutoff"
+  },
+  {
+    "time": 110.46600000034543,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": true
+  }
+]
