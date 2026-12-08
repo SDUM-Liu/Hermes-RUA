@@ -7,8 +7,8 @@ from PIL import Image,ImageDraw,ImageFont
 from embodied.egg_cooker import EggCookerScene
 
 def render(path):
-    removable=(path/'pan-impacts.json').is_file()
-    s=EggCookerScene(removable_tray=removable);m,d=s.model,s.data
+    s=EggCookerScene.from_recording(path);m,d=s.model,s.data
+    removable=s.fluid.removable_tray
     with gzip.open(path/'fluid.json.gz','rt',encoding='utf8') as f:water=json.load(f)
     a=np.load(path/'states.npz')
     flying=np.array([sum(p[2] for p in x['air'] if not p[-1]) for x in water])
@@ -16,7 +16,7 @@ def render(path):
     if not len(ix):raise ValueError('no recorded discharge')
     t=a['time'];start=t[ix[0]]-.60;end=t[ix[-1]]+.65
     eyes=mujoco.MjvCamera();eyes.type=mujoco.mjtCamera.mjCAMERA_FREE
-    eyes.lookat[:]=[.310,.478,.101];eyes.azimuth=128;eyes.elevation=-15;eyes.distance=.34
+    eyes.lookat[:]=[*d.body('cooker').xpos[:2],.101];eyes.azimuth=128;eyes.elevation=-15;eyes.distance=.34
     if removable:
         eyes.lookat[:]=[.312,.479,.075];eyes.azimuth=210;eyes.elevation=-26;eyes.distance=.34
     font_path=next((str(p) for p in map(Path,['C:/Windows/Fonts/msyh.ttc','/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']) if p.exists()),'DejaVuSans.ttf')

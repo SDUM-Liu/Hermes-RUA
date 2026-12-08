@@ -1,4 +1,5 @@
 """MuJoCo cooker electronics and lumped-energy steam model, isolated from agent observations."""
+import json
 import math
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from .cooker_water import Pour
 
 
 class EggCookerScene(PiperScene):
-    def __init__(self,removable_tray=True):
+    def __init__(self,removable_tray=True,*,centered=False):
         super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / ("scene.xml" if removable_tray else "scene-fixed-tray.xml"))
         self.sensor_only = True
         self.fluid = Pour(removable_tray)
@@ -29,8 +30,36 @@ class EggCookerScene(PiperScene):
         self.events = []
         self._last_conditions = (False, False, False, False)
         self.names = [self.model.geom(i).name or "" for i in range(self.model.ngeom)]
+        if centered:
+            self._place_on_table_center(removable_tray)
         self.advance(0.65)
         self.started_closed = self.covered
+
+    def _place_on_table_center(self, removable_tray):
+        center = self.data.geom("worktop").xpos[:2].copy()
+        turn = [math.sqrt(.5), 0, 0, math.sqrt(.5)]
+        key = self.model.key("ready")
+        shift = center - self.data.body("cooker").xpos[:2]
+        self.model.camera("cooker_detail").pos[:2] += shift
+        self.model.body("egg_rest").pos[:2] = center + [-.15, 0]
+        offsets = {"cooker_joint": 0, "lid_joint": 0, "egg_joint": -.15, "cup_joint": .15}
+        if removable_tray:
+            offsets["tray_joint"] = 0
+        for name, offset in offsets.items():
+            start = int(self.model.joint(name).qposadr[0])
+            key.qpos[start:start + 2] = center + [offset, 0]
+            if name in ("cooker_joint", "lid_joint", "tray_joint"):
+                key.qpos[start + 3:start + 7] = turn
+        mujoco.mj_resetDataKeyframe(self.model, self.data, key.id)
+        mujoco.mj_forward(self.model, self.data)
+
+    @classmethod
+    def from_recording(cls, path):
+        metadata = Path(path) / "scene-layout.json"
+        if metadata.is_file():
+            layout = json.loads(metadata.read_text(encoding="utf8"))
+            return cls(removable_tray=layout["removable_tray"], centered=layout["centered"])
+        return cls(removable_tray=(Path(path) / "pan-impacts.json").is_file())
 
     def advance(self, seconds, thermal_rate=1.):
         steps = round(seconds / self.model.opt.timestep)

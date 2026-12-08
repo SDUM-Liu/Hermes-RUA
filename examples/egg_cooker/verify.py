@@ -10,8 +10,8 @@ from embodied.egg_cooker import EggCookerScene
 
 def verify(path):
     path=Path(path)
-    removable=(path/'pan-impacts.json').is_file()
-    simulation=EggCookerScene(removable_tray=removable)
+    simulation=EggCookerScene.from_recording(path)
+    removable=simulation.fluid.removable_tray
     model,data=simulation.model,simulation.data
     with np.load(path/'states.npz') as archive:
         trajectory=archive['qpos']

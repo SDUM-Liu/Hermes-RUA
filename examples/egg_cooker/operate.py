@@ -13,10 +13,12 @@ from scipy.spatial.transform import Rotation
 from embodied.egg_cooker import EggCookerScene
 
 
-def main(directory):
+def main(directory, recorded_layout=False):
     out=Path(directory)
     out.mkdir(parents=True,exist_ok=True)
-    scene=EggCookerScene()
+    layout = dict(removable_tray=recorded_layout, centered=not recorded_layout)
+    scene=EggCookerScene(**layout)
+    (out/"scene-layout.json").write_text(json.dumps(layout), encoding="utf8")
     m,d=scene.model,scene.data
     renderer=mujoco.Renderer(m,height=480,width=640)
     fluid_frames=[]
@@ -101,11 +103,14 @@ def main(directory):
                         overlay=[x[2:] for x in states])
     with gzip.open(out/'fluid.json.gz','wt',encoding='utf8') as fp:
         json.dump(fluid_frames,fp,separators=(',',':'))
-    output('pan-impacts.json',{'columns':['simulation_s','pan_x_m','pan_y_m','volume_ml'],
+    if scene.fluid.removable_tray:
+        output('pan-impacts.json',{'columns':['simulation_s','pan_x_m','pan_y_m','volume_ml'],
                                'impacts':scene.fluid.open_impacts})
     if scene.switch_sample is not None:
         np.savez_compressed(out/'key-contact.npz',**scene.switch_sample)
     renderer.close()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('directory');main(p.parse_args().directory)
+    p=argparse.ArgumentParser();p.add_argument('directory')
+    p.add_argument('--recorded-layout',action='store_true',help='Use the archived tray-off demonstration layout.')
+    args=p.parse_args();main(args.directory,args.recorded_layout)

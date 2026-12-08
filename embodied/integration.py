@@ -20,17 +20,18 @@ def build(home, device_config=None):
         from .piper_scene import PiperScene
 
         variant = os.environ.get("EMBODIED_PIPER_SCENE", "table")
-        if variant not in {"table", "shuttle", "shuttle-left", "shuttle-oracle", "egg-cooker"}:
+        cooker_scene = variant == "egg-cooker"
+        if not cooker_scene and variant not in {"table", "shuttle", "shuttle-left", "shuttle-oracle"}:
             raise ValueError("unknown PiPER simulation scene")
         scene = None
-        if variant == "egg-cooker":
+        if cooker_scene:
             from .egg_cooker import EggCookerScene
-            backend = EggCookerScene()
+            backend = EggCookerScene(removable_tray=False, centered=True)
             backend.config["variant"] = variant
         elif variant != "table":
             directory = "shuttle_left" if variant == "shuttle-left" else "shuttle"
             scene = Path(__file__).parent / "scenes" / directory / "scene.xml"
-        if variant != "egg-cooker":
+        if not cooker_scene:
             backend = PiperScene(scene)
         if scene is not None:
             backend.config["variant"] = variant
@@ -69,7 +70,7 @@ def build(home, device_config=None):
     if selection == "piper_sim" and variant == "shuttle-oracle":
         from .shuttle_motion import add
         add(catalog, backend)
-    if selection == "piper_sim" and variant == "egg-cooker":
+    if selection == "piper_sim" and cooker_scene:
         from .tools import fields
 
         def wait_for_cooker(seconds):

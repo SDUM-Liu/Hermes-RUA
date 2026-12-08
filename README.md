@@ -19,7 +19,7 @@ Set `EMBODIED_PIPER_SCENE=shuttle-left` to place the shuttle and a custom 85 × 
 
 ## Egg cooker
 
-Set `EMBODIED_BACKEND=piper_sim` and `EMBODIED_PIPER_SCENE=egg-cooker` to load the two-arm station. The cooker starts covered. The recorded agent lifts off the lid and removable egg rack, pours into the open pan, reinstalls the rack, loads an egg and replaces the lid. The left arm braces the movable housing while the right presses its spring-loaded switch. The recorded run ends at automatic cutoff. [Video](examples/egg_cooker/tray-off-run/boil-egg.mp4) · [Task, model and verification](examples/egg_cooker/README.md)
+Set `EMBODIED_BACKEND=piper_sim` and `EMBODIED_PIPER_SCENE=egg-cooker` to load the two-arm station. The covered cooker starts at the center of the tabletop, with the egg and its stand 15 cm to one side and the measuring cup 15 cm to the other. The default uses the original rack fixed to the housing. In the earlier removable-rack layout, the recorded agent lifts off the lid and removable egg rack, pours into the open pan, reinstalls the rack, loads an egg and replaces the lid. The left arm braces the movable housing while the right presses its spring-loaded switch. The recorded run ends at automatic cutoff. [Video](examples/egg_cooker/tray-off-run/boil-egg.mp4) · [Task, model and verification](examples/egg_cooker/README.md)
 
 ## Recording and replay
 

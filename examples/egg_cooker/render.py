@@ -14,7 +14,7 @@ from embodied.egg_cooker import EggCookerScene
 
 
 def render(path):
-    scene=EggCookerScene(removable_tray=(path/'pan-impacts.json').is_file())
+    scene=EggCookerScene.from_recording(path)
     m,d=scene.model,scene.data
     renderer=mujoco.Renderer(m,height=480,width=640)
     # Presentation camera includes the entire cup. The three sensor views retain original poses.
