@@ -1,5 +1,6 @@
 """Independent final geometry, retained contacts, switch, and water-balance checks."""
 import json
+import gzip
 from pathlib import Path
 
 import mujoco
@@ -12,8 +13,15 @@ def verify(path):
     simulation=EggCookerScene()
     model,data=simulation.model,simulation.data
     with np.load(path/'states.npz') as archive:
-        data.qpos[:]=archive['qpos'][-1]
-        key_trace=archive['qpos'][:,int(model.joint('switch_travel').qposadr[0])]
+        trajectory=archive['qpos']
+        dynamic=trajectory.shape[1]==model.nq
+        if not dynamic:
+            base=int(model.joint('cooker_joint').qposadr[0])
+            trajectory=np.column_stack((trajectory[:,:base],
+                                        np.tile(model.qpos0[base:base+7],(len(trajectory),1)),
+                                        trajectory[:,base:]))
+        data.qpos[:]=trajectory[-1]
+        key_trace=trajectory[:,int(model.joint('switch_travel').qposadr[0])]
         elapsed=float(archive['time'][-1])
     mujoco.mj_forward(model,data)
     result=json.loads((path/'score.json').read_text())
@@ -35,7 +43,8 @@ def verify(path):
     egg_radial=float(np.linalg.norm(egg_xy-seats[seat])*1000)
     egg_contacts=contacts('egg_shell_geom',f'seat{seat}_')
     lid_contacts=contacts('cover_section_0',('lid_ledge','rim_support','tray_tile'))
-    ledger_error=abs(55-sum(result[k] for k in ('pan_ml','cup_ml','evaporated_ml','spilled_ml')))
+    ledger_error=abs(55-sum(result.get(k,0) for k in
+                           ('pan_ml','cup_ml','evaporated_ml','spilled_ml','tray_retained_ml','airborne_ml')))
     switch=[e for e in events if e.get('event')=='switch_closed_by_finger']
     cutoff=[e for e in events if e.get('event')=='automatic_dry_cutoff']
     checks=dict(egg_in_seat=bool(egg_contacts and egg_radial<12),
@@ -44,10 +53,47 @@ def verify(path):
                 switch_then_auto_off=bool(switch and cutoff and cutoff[-1]['time']>switch[0]['time'] and not result['power']),
                 heat_cycle=bool(result['covered_steam_s']>=180 and result['egg_core_model_c']>=80),
                 water_accounted=bool(ledger_error<.001 and result['evaporated_ml']>0))
+    evidence={}
+    if dynamic:
+        addr=int(model.joint('cooker_joint').qposadr[0]);cover=int(model.joint('lid_joint').qposadr[0])
+        delta=trajectory[:,cover:cover+3]-trajectory[:,addr:addr+3]
+        centered=np.linalg.norm(delta[:,:2],axis=1)<.007
+        landed=centered & (abs(delta[:,2]-.055)<.004)
+        with gzip.open(path/'fluid.json.gz','rt',encoding='utf8') as fp:
+            flow=json.load(fp)
+        assert len(flow)==len(trajectory)
+        flying=np.array([sum(p[2] for p in f['air']) for f in flow])
+        balances=[abs(55-f['cup']-f['pan']-f['spill']-f['evaporated']-air-sum(v for _,v in f['film']))
+                  for f,air in zip(flow,flying)]
+        checks['lid_closed_open_and_reseated']=bool(landed[0] and landed[-1] and
+            np.any((np.linalg.norm(delta[:,:2],axis=1)>.10)&(flying>.1)))
+        checks['water_in_flight_and_conserved']=bool(flying.max()>.1 and max(balances)<.001)
+        force=0.;right_key=False
+        if (path/'key-contact.npz').is_file():
+            with np.load(path/'key-contact.npz') as key:
+                if 'qpos' in key:
+                    for name in ('qpos','qvel','act','ctrl','qfrc_applied','xfrc_applied','qacc_warmstart'):
+                        getattr(data,name)[:]=key[name]
+                    data.time=float(key['time'])
+                else:
+                    mujoco.mj_setState(model,data,key['state'],mujoco.mjtState.mjSTATE_INTEGRATION)
+            mujoco.mj_forward(model,data)
+            for i,c in enumerate(data.contact):
+                for u,v in ((c.geom1,c.geom2),(c.geom2,c.geom1)):
+                    finger=model.geom(u).name or ''
+                    reaction=np.zeros(6)
+                    mujoco.mj_contactForce(model,data,i,reaction)
+                    if model.geom(v).name=='orange_key' and finger.startswith(('right_link7','right_link8','right_pad')):
+                        right_key|=reaction[0]>.01
+                    if model.geom_bodyid[v]==model.body('cooker').id and finger.startswith(('left_link7','left_link8','left_pad')):
+                        force+=reaction[0]
+        checks['simultaneous_opposed_hands']=bool(right_key and force>.01)
+        evidence=dict(reconstructed_left_normal_force_n=float(force),peak_airborne_ml=float(max(flying)),
+                      max_sample_water_balance_error_ml=float(max(balances)))
     return dict(success=all(checks.values()),checks=checks,seat_index=seat,egg_offset_mm=egg_radial,
                 lid_offset_mm=lid_radial,lid_tilt_deg=lid_angle,egg_contacts=egg_contacts,
                 lid_contacts=lid_contacts,water_balance_error_ml=ledger_error,simulation_sample_end_s=elapsed,
-                sampled_max_key_travel_mm=float(max(key_trace)*1000),cycle=result)
+                sampled_max_key_travel_mm=float(max(key_trace)*1000),cycle=result,**evidence)
 
 
 if __name__=='__main__':

@@ -19,7 +19,7 @@ Set `EMBODIED_PIPER_SCENE=shuttle-left` to place the shuttle and a custom 85 × 
 
 ## Egg cooker
 
-Set `EMBODIED_BACKEND=piper_sim` and `EMBODIED_PIPER_SCENE=egg-cooker` to load the two-arm station. Hermes selects demonstrated motions to pour water, seat an egg, fit the lid and press the power key. The recorded run ends at automatic cutoff. [Video](examples/egg_cooker/success-run/boil-egg.mp4) · [Task, model and verification](examples/egg_cooker/README.md)
+Set `EMBODIED_BACKEND=piper_sim` and `EMBODIED_PIPER_SCENE=egg-cooker` to load the two-arm station. The cooker starts covered. Hermes selects demonstrated motions to remove the lid, pour through the egg rack, load an egg and replace the lid. The left arm braces the movable housing while the right presses its spring-loaded switch. The recorded run ends at automatic cutoff. [Video](examples/egg_cooker/success-run/boil-egg.mp4) · [Task, model and verification](examples/egg_cooker/README.md)
 
 ## Recording and replay
 

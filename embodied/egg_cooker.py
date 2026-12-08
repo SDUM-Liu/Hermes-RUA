@@ -6,12 +6,18 @@ import mujoco
 import numpy as np
 
 from .piper_scene import PiperScene
+from .cooker_water import Pour
 
 
 class EggCookerScene(PiperScene):
     def __init__(self):
         super().__init__(Path(__file__).with_name("scenes") / "egg_cooker" / "scene.xml")
         self.sensor_only = True
+        self.fluid = Pour()
+        self.opened = self.reclosed = self.bimanual_press = False
+        self.started_closed = False
+        self.brace_force_n = 0.
+        self.switch_sample = None
         self.cup_ml = 55.
         self.pan_ml = self.spilled_ml = self.evaporated_ml = 0.
         self.pan_c = self.egg_c = 23.
@@ -24,6 +30,7 @@ class EggCookerScene(PiperScene):
         self._last_conditions = (False, False, False, False)
         self.names = [self.model.geom(i).name or "" for i in range(self.model.ngeom)]
         self.advance(0.65)
+        self.started_closed = self.covered
 
     def advance(self, seconds, thermal_rate=1.):
         steps = round(seconds / self.model.opt.timestep)
@@ -42,32 +49,45 @@ class EggCookerScene(PiperScene):
             return any((x.startswith(a) and y.startswith(b)) or
                        (y.startswith(a) and x.startswith(b)) for x,y in pairs)
         pot = d.body("cooker").xpos
-        cup = d.body("cup")
-        axis = cup.xmat.reshape(3,3)[:,2]
-        tilt = math.acos(np.clip(axis[2],-1,1))
-        horizontal = np.linalg.norm(axis[:2])
-        if tilt > math.radians(55) and self.cup_ml > 0 and horizontal > .01:
-            # Lowest lip of a tipped cylinder. Transfer only its vertical discharge into the pan.
-            down = np.array([0.,0.,-1.]) + axis[2]*axis
-            lip = cup.xpos + .058*axis + .025*down/np.linalg.norm(down)
-            poured = min(self.cup_ml, 40 * max(0., math.sin(tilt-math.radians(55))) * dt)
-            self.cup_ml -= poured
-            if lip[2] > pot[2]+.053 and np.linalg.norm(lip[:2]-pot[:2]) < .067 and not self.covered:
-                self.pan_ml += poured
-            else:
-                self.spilled_ml += poured
+        self.fluid.step(d,dt)
+        self.pan_ml=self.fluid.pan
+        self.cup_ml=self.fluid.cup
+        self.spilled_ml=self.fluid.spill
+        for body,ml in (('cup',self.cup_ml),('cooker',self.pan_ml)):
+            d.xfrc_applied[m.body(body).id,2]=-.00981*ml
         self.seated = touching('egg_shell_geom','seat') and not any(touching('egg_shell_geom',p) for p in ('left_', 'right_'))
         lid = d.body('lid')
         self.covered = bool(np.linalg.norm(lid.xpos[:2]-pot[:2]) < .007 and
                             abs(lid.xpos[2]-pot[2]-.055) < .004 and
                             lid.xmat[8]>.994 and any(touching('cover_section_0',p)
                                                      for p in ('rim_support','lid_ledge','tray_tile')))
+        if self.started_closed:
+            if not self.covered and lid.xpos[2]>pot[2]+.10:
+                self.opened=True
+            if self.opened and self.covered and self.seated:
+                self.reclosed=True
         travel = d.joint('switch_travel').qpos[0]
         self.max_switch_mm=max(self.max_switch_mm,1000*float(travel))
         down = travel > .0015 and any(touching('orange_key',side) for side in ('left_', 'right_'))
         if down and not self.pressed and not self.on and self.pan_ml>.1:
             self.on = True
-            self.events.append(dict(time=d.time,event="switch_closed_by_finger"))
+            right_key=any(touching('orange_key',p) for p in ('right_link7','right_link8','right_pad'))
+            braces=[]
+            for i,c in enumerate(d.contact):
+                a,b=self.names[c.geom1],self.names[c.geom2]
+                if any((u.startswith(('left_pad','left_link7','left_link8')) and
+                        m.geom_bodyid[v]==m.body('cooker').id) for u,v in ((a,c.geom2),(b,c.geom1))):
+                    force=np.zeros(6)
+                    mujoco.mj_contactForce(m,d,i,force)
+                    if force[0]>.01:braces.append((a,b,float(force[0])))
+            self.brace_force_n=sum(e[2] for e in braces)
+            self.bimanual_press=bool(braces and right_key)
+            self.switch_sample={name:getattr(d,name).copy() for name in
+                                ('qpos','qvel','act','ctrl','qfrc_applied','xfrc_applied','qacc_warmstart')}
+            self.switch_sample['time']=d.time
+            self.events.append(dict(time=d.time,event="switch_closed_by_finger",right_finger=right_key,
+                                    left_housing_contacts=braces,key_travel_mm=1000*float(travel),
+                                    cooker_xyz_m=pot.tolist()))
         self.pressed=down
         self.thermal_s += dt*rate
         if self.on:
@@ -87,15 +107,21 @@ class EggCookerScene(PiperScene):
             if self.pan_ml <= .0001:
                 self.cutoff,self.on=True,False
                 self.events.append(dict(time=d.time,event="automatic_dry_cutoff"))
+        self.fluid.pan=self.pan_ml
         m.geom('pilot').rgba[:]=[1,.29,.035,1] if self.on else [.23,.08,.03,1]
-        m.geom('water_surface').rgba[3]=.58 if self.pan_ml>.1 else 0
+        m.geom('water_surface').rgba[3]=.44 if self.pan_ml>.1 else 0
         m.geom('water_surface').pos[2]=.0315+self.pan_ml*1e-6/(math.pi*.067**2)
-        m.geom('cup_water').rgba[3]=.61 if self.cup_ml>.1 else 0
+        m.geom('cup_water').rgba[3]=0
+        m.geom('liquid_volume').rgba[3]=.54 if self.cup_ml>.025 else 0
         m.geom('cup_water').pos[2]=.003+self.cup_ml*1e-6/(math.pi*.023**2)
         conditions=(bool(self.on),bool(self.seated),bool(self.covered),bool(self.cutoff))
         if conditions!=self._last_conditions:
             self.events.append(dict(time=d.time,heater=conditions[0],seated=conditions[1],covered=conditions[2],cutoff=conditions[3]))
             self._last_conditions=conditions
+
+    def update_camera_scene(self,renderer,camera):
+        super().update_camera_scene(renderer,camera)
+        self.fluid.draw(renderer,self.model,self.data)
 
     def submit(self, arm, kind, target):
         if kind=="move":
@@ -110,7 +136,12 @@ class EggCookerScene(PiperScene):
             super().submit(arm,kind,target)
 
     def score(self):
-        return dict(success=bool(self.seated and self.covered and self.cutoff and
+        return dict(started_closed=self.started_closed, opened=self.opened,reclosed=self.reclosed,
+                    simultaneous_brace_and_press=self.bimanual_press,brace_normal_force_n=self.brace_force_n,
+                    through_holes_ml=self.fluid.captured_via_hole,directly_through_holes_ml=self.fluid.direct,
+                    tray_impact_ml=self.fluid.tray_hits,tray_retained_ml=sum(v for _,v in self.fluid.film),
+                    airborne_ml=sum(row[2] for row in self.fluid.air),longest_flight_s=self.fluid.max_flight,
+                    success=bool(self.started_closed and self.opened and self.reclosed and self.bimanual_press and self.seated and self.covered and self.cutoff and
                                  not self.on and self.egg_c>=80 and self.boil_s>=180 and
                                  any(e.get("event")=="switch_closed_by_finger" for e in self.events)),
                     seated=self.seated,covered=self.covered,cutoff=self.cutoff,power=self.on,

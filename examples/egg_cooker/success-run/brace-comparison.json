@@ -1,0 +1,19 @@
+{
+  "protocol": "Same pre-brace MuJoCo integration state and right-arm inputs up to the fifth press command. Peak xy displacement measured from the cooker base immediately before bracing. Only the left rear brace differs. One matched pair in the demonstrated layout.",
+  "unbraced": {
+    "offset": null,
+    "switched": false,
+    "left_contact": 0.0,
+    "simultaneous": false,
+    "max_mm": 15.964150941164313,
+    "switch_mm": 0.0860380518223781
+  },
+  "braced": {
+    "offset": 0.003,
+    "switched": true,
+    "left_contact": 7.67723073275011,
+    "simultaneous": true,
+    "max_mm": 9.711884049181116,
+    "switch_mm": 1.7229216971874908
+  }
+}

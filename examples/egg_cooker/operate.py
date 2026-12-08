@@ -1,5 +1,6 @@
 """Interactive RGB-D PiPER episode. Accept JSON batches in inbox.json; record public notes and motions."""
 import argparse
+import gzip
 import json
 import time
 from pathlib import Path
@@ -18,21 +19,23 @@ def main(directory):
     scene=EggCookerScene()
     m,d=scene.model,scene.data
     renderer=mujoco.Renderer(m,height=480,width=640)
+    fluid_frames=[]
     states=[]
     notes=[]
     last=-1
     title=""
     def save_sample():
         nonlocal last
-        if d.time-last<.115:
+        if d.time-last<(.034 if scene.fluid.air else .115):
             return
         last=d.time
+        fluid_frames.append(dict(scene.fluid.snapshot(),evaporated=scene.evaporated_ml))
         states.append((d.time,d.qpos.copy(),m.geom('cup_water').pos[2],m.geom('water_surface').pos[2],
                        m.geom('cup_water').rgba[3],m.geom('water_surface').rgba[3],
                        scene.on,scene.cutoff,scene.thermal_s,len(notes)-1))
     scene.on_sample=save_sample
     def frame(cam):
-        renderer.update_scene(d,camera=cam)
+        scene.update_camera_scene(renderer,cam)
         return renderer.render().copy()
     def observe():
         cv2.imwrite(str(out/'detail.jpg'),cv2.cvtColor(frame('cooker_detail'),cv2.COLOR_RGB2BGR))
@@ -45,7 +48,7 @@ def main(directory):
         cv2.imwrite(str(out/'top-grid.jpg'),cv2.cvtColor(im,cv2.COLOR_RGB2BGR))
         cv2.imwrite(str(out/'wrists.jpg'),cv2.cvtColor(np.hstack([cv2.resize(i,(400,300)) for i in imgs[1:]]),cv2.COLOR_RGB2BGR))
     def measure(u,v,cam='top'):
-        renderer.update_scene(d,camera=cam)
+        scene.update_camera_scene(renderer,cam)
         camera=renderer.scene.camera[0]
         near=camera.frustum_near
         frustum=480*near/(camera.frustum_top-camera.frustum_bottom)
@@ -96,6 +99,10 @@ def main(directory):
             break
     np.savez_compressed(out/'states.npz',time=[x[0] for x in states],qpos=[x[1] for x in states],
                         overlay=[x[2:] for x in states])
+    with gzip.open(out/'fluid.json.gz','wt',encoding='utf8') as fp:
+        json.dump(fluid_frames,fp,separators=(',',':'))
+    if scene.switch_sample is not None:
+        np.savez_compressed(out/'key-contact.npz',**scene.switch_sample)
     renderer.close()
 
 if __name__=='__main__':

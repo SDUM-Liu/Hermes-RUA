@@ -136,11 +136,14 @@ class PiperScene:
             name = f"{arm}_joint{i}"
             self.data.ctrl[self.model.actuator(name).id] = self.data.joint(name).qpos[0]
 
+    def update_camera_scene(self, renderer, camera):
+        renderer.update_scene(self.data,camera=camera)
+
     def rgb(self, role, depth=False):
         calibrated = role in self.cameras
         w, h = self.cameras[role]["image_size"] if calibrated else (640, 480)
         with mj.Renderer(self.model, height=h, width=w) as renderer:
-            renderer.update_scene(self.data, camera=role)
+            self.update_camera_scene(renderer,role)
             if calibrated:
                 focal, pixel_map = self.maps[role]
                 for eye in renderer.scene.camera:

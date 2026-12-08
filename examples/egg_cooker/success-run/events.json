@@ -1,63 +1,224 @@
 [
   {
-    "time": 34.92599999998474,
+    "time": 0.012000000000000007,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 4.086000000000455,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 4.158000000000415,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 4.662000000000136,
+    "heater": false,
+    "seated": false,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 45.77400000003654,
     "heater": false,
     "seated": true,
     "covered": false,
     "cutoff": false
   },
   {
-    "time": 45.59000000003566,
+    "time": 56.448000000087504,
+    "heater": false,
+    "seated": false,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 56.45000000008751,
     "heater": false,
     "seated": true,
     "covered": true,
     "cutoff": false
   },
   {
-    "time": 45.61400000003577,
+    "time": 66.17000000013392,
     "heater": false,
     "seated": true,
     "covered": false,
     "cutoff": false
   },
   {
-    "time": 45.734000000036346,
+    "time": 66.18200000013398,
     "heater": false,
     "seated": true,
     "covered": true,
     "cutoff": false
   },
   {
-    "time": 45.7460000000364,
+    "time": 66.28600000013448,
     "heater": false,
     "seated": true,
     "covered": false,
     "cutoff": false
   },
   {
-    "time": 45.95000000003738,
+    "time": 66.29800000013454,
     "heater": false,
     "seated": true,
     "covered": true,
     "cutoff": false
   },
   {
-    "time": 57.282000000091486,
-    "event": "switch_closed_by_finger"
+    "time": 72.56600000016446,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
   },
   {
-    "time": 57.282000000091486,
+    "time": 72.57800000016452,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 72.91400000016613,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 72.91600000016614,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 72.94000000016625,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 72.94200000016626,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 73.01800000016662,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 73.02000000016663,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 73.17000000016735,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 73.1820000001674,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 73.21800000016758,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 73.23000000016764,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 73.24200000016769,
+    "heater": false,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 73.25400000016775,
+    "heater": false,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 73.3260000001681,
+    "event": "switch_closed_by_finger",
+    "right_finger": true,
+    "left_housing_contacts": [
+      [
+        "left_link7_mesh",
+        "lid_ledge_section_0_5",
+        7.67723073275011
+      ]
+    ],
+    "key_travel_mm": 1.5088782286268083,
+    "cooker_xyz_m": [
+      0.32174044099327853,
+      0.48253365603463694,
+      -0.006242881755222925
+    ]
+  },
+  {
+    "time": 73.3260000001681,
     "heater": true,
     "seated": true,
     "covered": true,
     "cutoff": false
   },
   {
-    "time": 75.29800000017751,
+    "time": 73.50800000016896,
+    "heater": true,
+    "seated": true,
+    "covered": false,
+    "cutoff": false
+  },
+  {
+    "time": 73.52200000016903,
+    "heater": true,
+    "seated": true,
+    "covered": true,
+    "cutoff": false
+  },
+  {
+    "time": 90.05400000024797,
     "event": "automatic_dry_cutoff"
   },
   {
-    "time": 75.29800000017751,
+    "time": 90.05400000024797,
     "heater": false,
     "seated": true,
     "covered": true,

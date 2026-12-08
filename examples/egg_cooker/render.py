@@ -1,5 +1,6 @@
 """Render archived MuJoCo poses and time-aligned public notes to H.264."""
 import argparse
+import gzip
 import json
 import shutil
 import subprocess
@@ -18,6 +19,11 @@ def render(path):
     renderer=mujoco.Renderer(m,height=480,width=640)
     # Presentation camera includes the entire cup. The three sensor views retain original poses.
     m.cam_fovy[m.camera('cooker_detail').id]=46
+    fluid_path=path/'fluid.json.gz'
+    liquid=None
+    if fluid_path.is_file():
+        with gzip.open(fluid_path,'rt',encoding='utf8') as fp:
+            liquid=json.load(fp)
     notes=json.loads((path/'public-notes.json').read_text(encoding='utf8'))
     events=json.loads((path/'events.json').read_text())
     score=json.loads((path/'score.json').read_text())
@@ -30,10 +36,11 @@ def render(path):
         import imageio_ffmpeg
         ff=imageio_ffmpeg.get_ffmpeg_exe()
     video=path/'boil-egg.mp4'
-    fps=12
+    fps=24
     cmd=[ff,'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','1152x768','-framerate',str(fps),'-i','-','-vf','format=yuv420p','-c:v','libx264','-preset','fast','-crf','19','-movflags','+faststart',str(video)]
     def rgb(camera):
         renderer.update_scene(d,camera=camera)
+        if liquid is not None:scene.fluid.draw(renderer,m,d,liquid[sample])
         return renderer.render().copy()
     def wrapped(text,draw,width):
         line=''
@@ -46,9 +53,13 @@ def render(path):
     start_thermal=None
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as encoder:
         emitted=0
-        for sim_t,q,row in zip(a['time'],a['qpos'],a['overlay']):
+        for sample,(sim_t,q,row) in enumerate(zip(a['time'],a['qpos'],a['overlay'])):
             cup_z,pan_z,cup_a,pan_a,power,off,thermal,idx=row
+            if len(q)==m.nq-7:
+                q=np.r_[q[:16],m.qpos0[16:23],q[16:]]
             d.qpos[:]=q
+            d.time=sim_t
+            m.geom('liquid_volume').rgba[3]=.54 if liquid and liquid[sample]['cup']>.025 else 0
             for name,z,alpha in [('cup_water',cup_z,cup_a),('water_surface',pan_z,pan_a)]:
                 m.geom(name).pos[2]=z;m.geom(name).rgba[3]=alpha
             m.geom('pilot').rgba[:]=[1,.29,.035,1] if power else [.23,.08,.03,1]
